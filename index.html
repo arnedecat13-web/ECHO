@@ -46,16 +46,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
+      width: 100%; max-width: 100vw; overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: var(--font-scale);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100dvh;
-      -webkit-tap-highlight-color: transparent;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      min-height: 100dvh; -webkit-tap-highlight-color: transparent;
     }
 
     button, input, textarea, select { font: inherit; color: inherit; font-size: 0.96rem; }
@@ -70,7 +65,7 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #111316; border-color: var(--accent); font-weight: 600; }
     button.danger { background: rgba(224,108,117,0.14); border-color: var(--danger); color: var(--danger); font-weight: 600; }
-    button.icon-btn { min-height: 38px; padding: 6px 11px; font-size: 0.88rem; border-radius: 999px; }
+    button.icon-btn { min-height: 36px; padding: 5px 10px; font-size: 0.85rem; border-radius: 999px; }
     button.icon-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
     input, textarea, select {
@@ -81,19 +76,15 @@
     textarea { resize: vertical; min-height: 84px; }
     .hidden { display: none !important; }
 
-    /* Brand logo */
     .brand-lockup { display: inline-flex; align-items: center; gap: 9px; }
     .kader-logo { width: 30px; height: 30px; flex-shrink: 0; }
     .kader-logo.lg { width: 42px; height: 42px; }
 
     /* Auth */
     #auth-view { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
-    .auth-card {
-      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 24px; display: grid; gap: 16px;
-    }
+    .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: grid; gap: 16px; }
     .brand-title { font-size: 1.45rem; letter-spacing: 0.18em; font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tabs button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
     .field { display: grid; gap: 6px; }
@@ -132,18 +123,35 @@
     .row-nowrap { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 
     .avatar {
-      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      position: relative; width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
       background: var(--surface-2); border: 2px solid var(--border);
       display: grid; place-items: center; font-weight: 700; flex-shrink: 0; overflow: hidden;
     }
     .avatar.lg { width: 82px; height: 82px; font-size: 1.5rem; }
+    .online-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); margin-left: 4px; }
+    .offline-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--border); margin-left: 4px; }
     .post-media { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; background: #0d1013; margin-top: 6px; }
     .tag-list { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tag {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 12px; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;
-    }
+    .tag { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; }
+    .badge-pill { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; }
     .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 4px; }
+
+    /* Stories (24 uur) */
+    .stories-bar { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .story-bubble { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; min-width: 68px; padding: 2px; }
+    .story-ring { width: 58px; height: 58px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, var(--accent), #e06c75); display: grid; place-items: center; }
+    .story-ring.add { background: var(--surface-2); border: 2px dashed var(--accent); }
+    .story-ring .avatar { width: 100%; height: 100%; border: 2px solid var(--surface); }
+    .story-label { font-size: 0.76rem; color: var(--text); max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Poll */
+    .poll-option {
+      width: 100%; justify-content: space-between; text-align: left; position: relative; overflow: hidden;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .poll-option.voted { border-color: var(--accent); font-weight: 600; }
+    .poll-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-soft); z-index: 0; pointer-events: none; }
+    .poll-option span { position: relative; z-index: 1; }
 
     .user-result-card {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -158,22 +166,29 @@
     .thread-list { display: grid; gap: 8px; align-content: start; }
     .thread-btn { width: 100%; text-align: left; justify-content: flex-start; gap: 10px; padding: 8px 10px; }
     .thread-btn.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
-    .chat-panel { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-height: 460px; }
+    .chat-panel { display: grid; grid-template-rows: auto 1fr auto auto; gap: 10px; min-height: 460px; }
     .messages-box {
-      display: grid; gap: 10px; align-content: start; max-height: 52dvh; overflow-y: auto;
+      display: grid; gap: 10px; align-content: start; max-height: 50dvh; overflow-y: auto;
       padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
     }
     .msg {
-      max-width: 84%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2);
-      border: 1px solid var(--border); word-break: break-word; display: grid; gap: 6px;
+      max-width: 86%; padding: 9px 12px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--border); word-break: break-word; display: grid; gap: 5px;
     }
     .msg.mine { justify-self: end; background: var(--accent-soft); border-color: var(--accent); }
     .msg img { max-width: 240px; max-height: 260px; border-radius: 8px; object-fit: cover; }
     .msg audio { width: 220px; max-width: 100%; height: 36px; }
-    .shared-short-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
-      display: grid; gap: 6px; max-width: 250px;
+    .msg-reply-quote {
+      border-left: 3px solid var(--accent); padding: 3px 8px; font-size: 0.8rem; color: var(--muted);
+      background: rgba(0,0,0,0.16); border-radius: 4px;
     }
+    .msg-meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.78rem; }
+    .msg-react-btn { min-height: 26px; padding: 2px 7px; font-size: 0.78rem; border-radius: 999px; background: var(--bg); }
+    .reply-preview-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 0.85rem;
+    }
+    .shared-short-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: grid; gap: 6px; max-width: 250px; }
     .shared-short-box video { width: 100%; max-height: 200px; border-radius: 8px; background: #000; }
 
     /* Profile */
@@ -197,10 +212,10 @@
     .video-overlay-text.pos-center { top: 50%; transform: translateY(-50%); }
     .video-overlay-text.pos-bottom { bottom: 52px; }
     .short-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .comment-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; }
+    .comment-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 12, 0.78); display: grid; place-items: center; padding: 14px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 12, 0.82); display: grid; place-items: center; padding: 14px; }
     .modal-card { width: 100%; max-width: 500px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
 
     /* Toast */
@@ -218,32 +233,19 @@
       padding: 20px 14px calc(24px + env(safe-area-inset-bottom));
     }
     .call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-    .call-remote-dim {
-      position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      backdrop-filter: blur(18px) brightness(0.65);
-      -webkit-backdrop-filter: blur(18px) brightness(0.65);
-      background: rgba(8, 10, 14, 0.35);
-    }
+    .call-remote-dim { position: absolute; inset: 0; z-index: 1; pointer-events: none; backdrop-filter: blur(18px) brightness(0.65); -webkit-backdrop-filter: blur(18px) brightness(0.65); background: rgba(8, 10, 14, 0.35); }
     .call-local-wrap {
       position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px;
       width: 100px; height: 140px; border-radius: 14px; overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.45); background: #181c22; z-index: 3;
-      display: grid; place-items: center;
+      border: 2px solid rgba(255,255,255,0.45); background: #181c22; z-index: 3; display: grid; place-items: center;
     }
     .call-local-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .call-local-video.dimmed { filter: brightness(0.6) contrast(0.95); }
-    .call-local-avatar-fallback {
-      width: 100%; height: 100%; display: grid; place-items: center;
-      font-weight: 700; font-size: 1.4rem; background: var(--surface-2);
-    }
+    .call-local-avatar-fallback { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 700; font-size: 1.4rem; background: var(--surface-2); }
     .call-local-avatar-fallback img { width: 100%; height: 100%; object-fit: cover; }
     .call-audio-stage { position: relative; z-index: 2; margin-top: 12vh; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
     .call-avatars-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
-    .call-avatar-lg {
-      width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
-      background: var(--surface-2); border: 3px solid var(--accent);
-      display: grid; place-items: center; font-size: 1.9rem; font-weight: 700; overflow: hidden;
-    }
+    .call-avatar-lg { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 3px solid var(--accent); display: grid; place-items: center; font-size: 1.9rem; font-weight: 700; overflow: hidden; }
     .call-controls { position: relative; z-index: 4; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
     .call-btn-hangup { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
     .call-btn-accept { background: #3f9c60 !important; border-color: #3f9c60 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
@@ -252,7 +254,6 @@
       width: min(94vw, 380px); z-index: 120; background: var(--surface); border: 2px solid var(--accent);
       border-radius: 18px; padding: 16px; display: grid; gap: 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.65);
     }
-
     .rec-active { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; }
   </style>
 </head>
@@ -319,11 +320,18 @@
     </header>
 
     <main class="container">
-      <!-- HOME -->
+      <!-- HOME (Stories + Feed + Polls) -->
       <section id="route-home" class="route stack">
+        <div class="card stack" style="padding:12px 14px;">
+          <strong style="font-size:0.88rem;">Stories (24 uur zichtbaar)</strong>
+          <div id="stories-bar" class="stories-bar"></div>
+        </div>
         <div class="section-head">
           <h2>Online feed</h2>
-          <button id="btn-open-post-modal" class="primary" type="button">+ Bericht</button>
+          <div class="row">
+            <button id="btn-open-poll-modal" type="button">+ Poll</button>
+            <button id="btn-open-post-modal" class="primary" type="button">+ Bericht</button>
+          </div>
         </div>
         <div id="feed-list" class="stack"></div>
       </section>
@@ -333,30 +341,33 @@
         <div class="section-head">
           <div>
             <h2>Shorts</h2>
-            <p class="muted">Like, reageer, bewaar of stuur door naar vrienden.</p>
+            <p class="muted">Like, reageer, bewaar, meld of stuur door.</p>
           </div>
           <button id="btn-open-video-modal" class="primary" type="button">+ Short</button>
         </div>
         <div id="video-feed" class="video-feed"></div>
       </section>
 
-      <!-- CHATS -->
+      <!-- CHATS (1-op-1 & Groepschats + Emoji + Reply + Typen-indicator) -->
       <section id="route-chats" class="route stack hidden">
         <div class="section-head">
           <div>
             <h2>Chats &amp; Bellen</h2>
-            <p class="muted">Stuur tekst, foto's, spraakberichten of Shorts.</p>
+            <p class="muted">1-op-1 en groepschats met emoji-reacties, spraak &amp; foto's.</p>
           </div>
+          <button id="btn-new-group" class="primary" type="button">+ Groep</button>
         </div>
         <div class="chat-layout">
           <div class="card stack" style="align-content:start;">
-            <strong style="font-size:0.9rem;">Vrienden</strong>
+            <strong style="font-size:0.88rem;">Vrienden</strong>
             <div id="chat-threads" class="thread-list"></div>
+            <strong style="font-size:0.88rem;margin-top:6px;">Groepen</strong>
+            <div id="group-threads" class="thread-list"></div>
           </div>
           <div class="card chat-panel">
             <div class="section-head" style="margin-bottom:0;">
               <div>
-                <strong id="active-chat-title">Kies een vriend</strong>
+                <strong id="active-chat-title">Kies een chat</strong>
                 <div id="active-chat-sub" class="muted"></div>
               </div>
               <div class="row">
@@ -366,6 +377,10 @@
               </div>
             </div>
             <div id="chat-messages" class="messages-box"></div>
+            <div id="reply-preview-bar" class="reply-preview-bar hidden">
+              <span id="reply-preview-text"></span>
+              <button id="btn-cancel-reply" type="button" style="min-height:28px;padding:2px 8px;">✕</button>
+            </div>
             <div class="row-nowrap">
               <input id="chat-photo-input" type="file" accept="image/*" class="hidden" />
               <button id="btn-chat-photo" type="button" title="Foto sturen" disabled>Foto</button>
@@ -377,13 +392,12 @@
         </div>
       </section>
 
-      <!-- VRIENDEN (Live zoeken + Vriendschapsverzoeken) -->
+      <!-- VRIENDEN -->
       <section id="route-friends" class="route stack hidden">
         <div id="incoming-requests-card" class="card stack hidden">
           <h3>Vriendschapsverzoeken</h3>
           <div id="incoming-requests-list" class="stack"></div>
         </div>
-
         <div class="card stack">
           <div>
             <h2>Vrienden zoeken</h2>
@@ -392,7 +406,6 @@
           <input id="friend-search-input" type="search" autocapitalize="none" placeholder="Zoek op naam of gebruikersnaam..." />
           <div id="friend-search-results" class="stack"></div>
         </div>
-
         <div class="card stack">
           <h3>Jouw vrienden</h3>
           <div id="friends-list" class="stack"></div>
@@ -407,7 +420,10 @@
             <div class="row" style="align-items:flex-end;">
               <div id="profile-avatar" class="avatar lg"></div>
               <div>
-                <h2 id="profile-display-name"></h2>
+                <div class="row">
+                  <h2 id="profile-display-name"></h2>
+                  <span id="profile-badge" class="badge-pill hidden"></span>
+                </div>
                 <div id="profile-handle" class="muted"></div>
               </div>
             </div>
@@ -420,12 +436,7 @@
         </div>
 
         <div class="card stack">
-          <div class="section-head" style="margin-bottom:0;">
-            <div>
-              <h3>Opgeslagen Shorts (privé)</h3>
-              <p class="muted">Alleen jij kunt jouw opgeslagen filmpjes zien.</p>
-            </div>
-          </div>
+          <h3>Opgeslagen Shorts (privé)</h3>
           <div id="saved-shorts-list" class="saved-grid"></div>
         </div>
 
@@ -442,34 +453,28 @@
       <section id="route-settings" class="route stack hidden">
         <div class="card stack">
           <h2>Weergave &amp; Personalisatie</h2>
+          <div class="field"><label for="set-theme">Thema</label><select id="set-theme"><option value="dark">Donker</option><option value="light">Licht</option></select></div>
+          <div class="field"><label for="set-accent">Accentkleur</label><select id="set-accent"><option value="gold">Goud</option><option value="blue">Blauw</option><option value="green">Groen</option><option value="purple">Paars</option></select></div>
+          <div class="field"><label for="set-size">Tekstgrootte</label><select id="set-size"><option value="normal">Normaal</option><option value="large">Groot (makkelijker lezen)</option></select></div>
+          <div class="field"><label for="set-motion">Bewegingen &amp; animaties</label><select id="set-motion"><option value="normal">Normaal</option><option value="reduced">Verminderd (rustiger scherm)</option></select></div>
+        </div>
+
+        <div class="card stack">
+          <h2>Privacy &amp; Schermtijd</h2>
           <div class="field">
-            <label for="set-theme">Thema</label>
-            <select id="set-theme">
-              <option value="dark">Donker</option>
-              <option value="light">Licht</option>
+            <label for="set-privacy">Account-privacy</label>
+            <select id="set-privacy">
+              <option value="public">Openbaar (iedereen ziet je berichten &amp; Shorts)</option>
+              <option value="private">Privé (alleen geaccepteerde vrienden)</option>
             </select>
           </div>
           <div class="field">
-            <label for="set-accent">Accentkleur</label>
-            <select id="set-accent">
-              <option value="gold">Goud</option>
-              <option value="blue">Blauw</option>
-              <option value="green">Groen</option>
-              <option value="purple">Paars</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="set-size">Tekstgrootte</label>
-            <select id="set-size">
-              <option value="normal">Normaal</option>
-              <option value="large">Groot (makkelijker lezen)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="set-motion">Bewegingen &amp; animaties</label>
-            <select id="set-motion">
-              <option value="normal">Normaal</option>
-              <option value="reduced">Verminderd (rustiger scherm)</option>
+            <label for="set-screentime">Schermtijd-herinnering</label>
+            <select id="set-screentime">
+              <option value="0">Uit</option>
+              <option value="15">Na 15 minuten</option>
+              <option value="30">Na 30 minuten</option>
+              <option value="60">Na 60 minuten</option>
             </select>
           </div>
         </div>
@@ -480,31 +485,21 @@
             <button id="btn-enable-notif" class="primary" type="button">Meldingen aanzetten</button>
             <span id="notif-status" class="muted"></span>
           </div>
-          <div class="row">
-            <button id="btn-logout" type="button">Uitloggen</button>
-          </div>
+          <div class="row"><button id="btn-logout" type="button">Uitloggen</button></div>
         </div>
       </section>
     </main>
   </section>
 
-  <!-- Live berichtmelding -->
   <div id="msg-toast" class="toast-banner hidden">
-    <div>
-      <strong id="msg-toast-from">Nieuw bericht</strong>
-      <div id="msg-toast-text" class="muted"></div>
-    </div>
+    <div><strong id="msg-toast-from">Nieuw bericht</strong><div id="msg-toast-text" class="muted"></div></div>
     <span style="color:var(--accent);font-weight:600;">Open</span>
   </div>
 
-  <!-- Inkomende oproep melding -->
   <div id="incoming-call-banner" class="incoming-call-card hidden">
     <div class="row" style="align-items:center; gap:12px;">
       <div id="incoming-caller-avatar" class="avatar" style="width:52px;height:52px;"></div>
-      <div>
-        <strong id="incoming-caller-name">Inkomende oproep</strong>
-        <div id="incoming-caller-type" class="muted">Audio-oproep...</div>
-      </div>
+      <div><strong id="incoming-caller-name">Inkomende oproep</strong><div id="incoming-caller-type" class="muted">Audio-oproep...</div></div>
     </div>
     <div class="row" style="justify-content:space-between;">
       <button id="btn-decline-call" class="call-btn-hangup" type="button" style="flex:1;">Weigeren</button>
@@ -512,29 +507,21 @@
     </div>
   </div>
 
-  <!-- Volledig belscherm -->
   <div id="fullscreen-call" class="call-fullscreen hidden">
     <video id="fs-remote-video" class="call-remote-video hidden" autoplay playsinline></video>
     <div id="fs-remote-dim" class="call-remote-dim hidden"></div>
-
     <div id="fs-local-wrap" class="call-local-wrap hidden">
       <video id="fs-local-video" class="call-local-video" autoplay muted playsinline></video>
       <div id="fs-local-fallback" class="call-local-avatar-fallback hidden"></div>
     </div>
-
     <audio id="fs-remote-audio" autoplay playsinline></audio>
-
     <div id="fs-audio-stage" class="call-audio-stage">
       <div class="call-avatars-row">
         <div id="fs-remote-avatar" class="call-avatar-lg"></div>
         <div id="fs-local-avatar" class="call-avatar-lg" style="width:68px;height:68px;font-size:1.2rem;"></div>
       </div>
-      <div>
-        <h2 id="fs-call-title">Bellen...</h2>
-        <div id="fs-call-status" class="muted">Verbinden...</div>
-      </div>
+      <div><h2 id="fs-call-title">Bellen...</h2><div id="fs-call-status" class="muted">Verbinden...</div></div>
     </div>
-
     <div class="call-controls">
       <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 16px;">Dempen</button>
       <button id="btn-fs-cam" type="button" style="border-radius:999px;padding:12px 16px;">Camera uit</button>
@@ -574,26 +561,10 @@
       iceServers: [
         { urls: "stun:stun.relay.metered.ca:80" },
         { urls: "stun:stun.l.google.com:19302" },
-        {
-          urls: "turn:global.relay.metered.ca:80",
-          username: "e89da50f2750964858c05dcd",
-          credential: "aAfQ2ScXB0q28bj6"
-        },
-        {
-          urls: "turn:global.relay.metered.ca:80?transport=tcp",
-          username: "e89da50f2750964858c05dcd",
-          credential: "aAfQ2ScXB0q28bj6"
-        },
-        {
-          urls: "turn:global.relay.metered.ca:443",
-          username: "e89da50f2750964858c05dcd",
-          credential: "aAfQ2ScXB0q28bj6"
-        },
-        {
-          urls: "turns:global.relay.metered.ca:443?transport=tcp",
-          username: "e89da50f2750964858c05dcd",
-          credential: "aAfQ2ScXB0q28bj6"
-        }
+        { urls: "turn:global.relay.metered.ca:80", username: "e89da50f2750964858c05dcd", credential: "aAfQ2ScXB0q28bj6" },
+        { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "e89da50f2750964858c05dcd", credential: "aAfQ2ScXB0q28bj6" },
+        { urls: "turn:global.relay.metered.ca:443", username: "e89da50f2750964858c05dcd", credential: "aAfQ2ScXB0q28bj6" },
+        { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "e89da50f2750964858c05dcd", credential: "aAfQ2ScXB0q28bj6" }
       ]
     };
 
@@ -621,13 +592,22 @@
     let currentRoute = "home";
     let allUsersCache = [];
     let allVideosCache = [];
+    let allStoriesCache = [];
+    let allGroupsCache = [];
     let incomingRequestsCache = [];
     let outgoingRequestsCache = [];
+
+    let activeChatType = null; // "dm" | "group"
+    let activeChatId = null;
     let activeChatUid = null;
     let activeChatUser = null;
+    let activeReply = null;
     let unsubChat = null;
+    let unsubTyping = null;
+    let typingTimeout = null;
     let toastTimer = null;
     let toastSenderUid = null;
+    let screenTimer = null;
 
     let mediaRecorder = null;
     let voiceChunks = [];
@@ -647,28 +627,14 @@
     let isCleaningUp = false;
     const appStartTime = Date.now();
 
-    function isUserBlocked(uid) {
-      return Array.isArray(currentProfile?.blockedUsers) && currentProfile.blockedUsers.includes(uid);
-    }
-
-    function loadPreferences() {
-      const html = document.documentElement;
-      const theme = localStorage.getItem("kader-theme") || "dark";
-      const accent = localStorage.getItem("kader-accent") || "gold";
-      const size = localStorage.getItem("kader-size") || "normal";
-      const motion = localStorage.getItem("kader-motion") || "normal";
-      html.dataset.theme = theme; html.dataset.accent = accent; html.dataset.size = size; html.dataset.motion = motion;
-      document.getElementById("set-theme").value = theme;
-      document.getElementById("set-accent").value = accent;
-      document.getElementById("set-size").value = size;
-      document.getElementById("set-motion").value = motion;
-    }
-
-    function bindPreferences() {
-      document.getElementById("set-theme").addEventListener("change", (e) => { document.documentElement.dataset.theme = e.target.value; localStorage.setItem("kader-theme", e.target.value); });
-      document.getElementById("set-accent").addEventListener("change", (e) => { document.documentElement.dataset.accent = e.target.value; localStorage.setItem("kader-accent", e.target.value); });
-      document.getElementById("set-size").addEventListener("change", (e) => { document.documentElement.dataset.size = e.target.value; localStorage.setItem("kader-size", e.target.value); });
-      document.getElementById("set-motion").addEventListener("change", (e) => { document.documentElement.dataset.motion = e.target.value; localStorage.setItem("kader-motion", e.target.value); });
+    function isUserBlocked(uid) { return Array.isArray(currentProfile?.blockedUsers) && currentProfile.blockedUsers.includes(uid); }
+    function isOnline(u) { return u && u.lastActiveMs && (Date.now() - u.lastActiveMs < 120000); }
+    function canViewContent(ownerUid) {
+      if (!ownerUid || ownerUid === currentUser?.uid) return true;
+      if (isUserBlocked(ownerUid)) return false;
+      const owner = allUsersCache.find(u => u.uid === ownerUid);
+      if (owner?.isPrivate && !(currentProfile?.friends || []).includes(ownerUid)) return false;
+      return true;
     }
 
     function toEmail(username) { return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local"; }
@@ -677,6 +643,49 @@
     function setAvatarBox(el, name, avatarUrl) {
       if (avatarUrl) el.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />`;
       else el.textContent = initials(name || "?");
+    }
+
+    // Schermtijd-herinnering
+    function startScreenTimer() {
+      if (screenTimer) { clearTimeout(screenTimer); screenTimer = null; }
+      const mins = parseInt(localStorage.getItem("kader-screentime") || "0", 10);
+      if (mins > 0) {
+        screenTimer = setTimeout(() => {
+          alert(`Je zit al ${mins} minuten op KADER. Tijd voor een korte pauze van je scherm!`);
+          startScreenTimer();
+        }, mins * 60000);
+      }
+    }
+
+    function loadPreferences() {
+      const html = document.documentElement;
+      const theme = localStorage.getItem("kader-theme") || "dark";
+      const accent = localStorage.getItem("kader-accent") || "gold";
+      const size = localStorage.getItem("kader-size") || "normal";
+      const motion = localStorage.getItem("kader-motion") || "normal";
+      const st = localStorage.getItem("kader-screentime") || "0";
+      html.dataset.theme = theme; html.dataset.accent = accent; html.dataset.size = size; html.dataset.motion = motion;
+      document.getElementById("set-theme").value = theme;
+      document.getElementById("set-accent").value = accent;
+      document.getElementById("set-size").value = size;
+      document.getElementById("set-motion").value = motion;
+      document.getElementById("set-screentime").value = st;
+      if (currentProfile) document.getElementById("set-privacy").value = currentProfile.isPrivate ? "private" : "public";
+      startScreenTimer();
+    }
+
+    function bindPreferences() {
+      document.getElementById("set-theme").addEventListener("change", (e) => { document.documentElement.dataset.theme = e.target.value; localStorage.setItem("kader-theme", e.target.value); });
+      document.getElementById("set-accent").addEventListener("change", (e) => { document.documentElement.dataset.accent = e.target.value; localStorage.setItem("kader-accent", e.target.value); });
+      document.getElementById("set-size").addEventListener("change", (e) => { document.documentElement.dataset.size = e.target.value; localStorage.setItem("kader-size", e.target.value); });
+      document.getElementById("set-motion").addEventListener("change", (e) => { document.documentElement.dataset.motion = e.target.value; localStorage.setItem("kader-motion", e.target.value); });
+      document.getElementById("set-screentime").addEventListener("change", (e) => { localStorage.setItem("kader-screentime", e.target.value); startScreenTimer(); });
+      document.getElementById("set-privacy").addEventListener("change", async (e) => {
+        if (!currentUser) return;
+        const isPrivate = e.target.value === "private";
+        await updateDoc(doc(db, "users", currentUser.uid), { isPrivate });
+        currentProfile.isPrivate = isPrivate;
+      });
     }
 
     function playMessageTone() {
@@ -711,8 +720,7 @@
           });
         } catch (e) {}
       };
-      ringOnce();
-      ringtoneTimer = setInterval(ringOnce, 1800);
+      ringOnce(); ringtoneTimer = setInterval(ringOnce, 1800);
     }
     function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
 
@@ -745,8 +753,7 @@
       toastSenderUid = senderUid;
       document.getElementById("msg-toast-from").textContent = senderName;
       document.getElementById("msg-toast-text").textContent = text;
-      const el = document.getElementById("msg-toast");
-      el.classList.remove("hidden");
+      const el = document.getElementById("msg-toast"); el.classList.remove("hidden");
       playMessageTone();
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 5000);
@@ -763,79 +770,119 @@
       if (s.exists()) { openChat(s.data()); navigate("chats"); }
     });
 
+    // --- MELDEN (Rapporteren) ---
+    async function reportItem(type, targetId, targetText) {
+      const reason = prompt("Waarom wil je dit melden? (bijv. pesten, haat, spam)");
+      if (!reason) return;
+      await addDoc(collection(db, "reports"), {
+        reporterUid: currentUser.uid,
+        type, targetId, targetText: String(targetText || "").slice(0, 120),
+        reason, createdAt: serverTimestamp()
+      });
+      alert("Bedankt voor je melding. We hebben deze veilig opgeslagen.");
+    }
+
     // --- BLOKKEREN & DEBLOKKEREN ---
     async function blockUser(targetUid, targetName) {
       if (!targetUid || targetUid === currentUser.uid) return;
       if (!confirm(`Weet je zeker dat je ${targetName || "deze gebruiker"} wilt blokkeren? Jullie worden uit elkaars vrienden gehaald.`)) return;
-
-      await updateDoc(doc(db, "users", currentUser.uid), {
-        blockedUsers: arrayUnion(targetUid),
-        friends: arrayRemove(targetUid)
-      });
-      await updateDoc(doc(db, "users", targetUid), {
-        friends: arrayRemove(currentUser.uid)
-      }).catch(() => {});
-
+      await updateDoc(doc(db, "users", currentUser.uid), { blockedUsers: arrayUnion(targetUid), friends: arrayRemove(targetUid) });
+      await updateDoc(doc(db, "users", targetUid), { friends: arrayRemove(currentUser.uid) }).catch(() => {});
       currentProfile.blockedUsers = Array.from(new Set([...(currentProfile.blockedUsers || []), targetUid]));
       currentProfile.friends = (currentProfile.friends || []).filter(id => id !== targetUid);
-
       if (activeChatUid === targetUid) {
-        activeChatUid = null; activeChatUser = null;
+        activeChatUid = null; activeChatUser = null; activeChatId = null; activeChatType = null;
         if (unsubChat) { unsubChat(); unsubChat = null; }
-        document.getElementById("active-chat-title").textContent = "Kies een vriend";
+        document.getElementById("active-chat-title").textContent = "Kies een chat";
         document.getElementById("active-chat-sub").textContent = "";
         document.getElementById("chat-messages").innerHTML = "";
-        document.getElementById("btn-audio-call").disabled = true;
-        document.getElementById("btn-video-call").disabled = true;
-        document.getElementById("btn-chat-photo").disabled = true;
-        document.getElementById("btn-chat-voice").disabled = true;
-        document.getElementById("btn-block-chat").disabled = true;
+        ["btn-audio-call","btn-video-call","btn-chat-photo","btn-chat-voice","btn-block-chat"].forEach(id => document.getElementById(id).disabled = true);
       }
-
-      renderChatThreads();
-      renderFriends();
-      renderUserSearchResults();
-      renderBlockedUsers();
-      alert("Gebruiker geblokkeerd. Je kunt dit altijd weer ongedaan maken bij je Profiel.");
+      renderChatThreads(); renderFriends(); renderUserSearchResults(); renderBlockedUsers();
+      alert("Gebruiker geblokkeerd.");
     }
 
     async function unblockUser(targetUid) {
-      await updateDoc(doc(db, "users", currentUser.uid), {
-        blockedUsers: arrayRemove(targetUid)
-      });
+      await updateDoc(doc(db, "users", currentUser.uid), { blockedUsers: arrayRemove(targetUid) });
       currentProfile.blockedUsers = (currentProfile.blockedUsers || []).filter(id => id !== targetUid);
-      renderBlockedUsers();
-      renderUserSearchResults();
+      renderBlockedUsers(); renderUserSearchResults();
       alert("Gebruiker gedeblokkeerd!");
     }
 
     function renderBlockedUsers() {
-      const el = document.getElementById("blocked-users-list");
-      if (!el) return;
+      const el = document.getElementById("blocked-users-list"); if (!el) return;
       el.innerHTML = "";
       const blocked = currentProfile?.blockedUsers || [];
-      if (!blocked.length) {
-        el.innerHTML = `<p class="muted">Je hebt momenteel niemand geblokkeerd.</p>`;
-        return;
-      }
+      if (!blocked.length) { el.innerHTML = `<p class="muted">Je hebt momenteel niemand geblokkeerd.</p>`; return; }
       blocked.forEach(buid => {
         const u = allUsersCache.find(x => x.uid === buid) || { uid: buid, displayName: "Gebruiker", username: "onbekend" };
-        const row = document.createElement("div");
-        row.className = "user-result-card";
-        row.style.cursor = "default";
-        row.innerHTML = `
-          <div class="row-nowrap">
-            <div class="avatar" data-av="1"></div>
-            <div>
-              <strong>${escapeHtml(u.displayName || u.username)}</strong>
-              <div class="muted">@${escapeHtml(u.username)}</div>
-            </div>
-          </div>
-          <button type="button" class="primary" style="min-height:36px;padding:6px 12px;">Deblokkeren</button>
-        `;
+        const row = document.createElement("div"); row.className = "user-result-card"; row.style.cursor = "default";
+        row.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><strong>${escapeHtml(u.displayName || u.username)}</strong><div class="muted">@${escapeHtml(u.username)}</div></div></div><button type="button" class="primary" style="min-height:36px;padding:6px 12px;">Deblokkeren</button>`;
         setAvatarBox(row.querySelector('[data-av="1"]'), u.displayName || u.username, u.avatarUrl);
         row.querySelector("button").addEventListener("click", () => unblockUser(buid));
         el.appendChild(row);
+      });
+    }
+
+    // --- STORIES (24 uur zichtbaar) ---
+    function renderStoriesBar() {
+      const bar = document.getElementById("stories-bar"); if (!bar) return;
+      bar.innerHTML = "";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button"; addBtn.className = "story-bubble";
+      addBtn.innerHTML = `<div class="story-ring add"><span style="font-size:1.5rem;">+</span></div><span class="story-label">Jouw story</span>`;
+      addBtn.addEventListener("click", openAddStoryModal);
+      bar.appendChild(addBtn);
+
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+      const active = allStoriesCache.filter(s => (s.createdAtMs || 0) >= cutoff && canViewContent(s.uid));
+      active.forEach(st => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "story-bubble";
+        btn.innerHTML = `<div class="story-ring"><div class="avatar" data-av="1"></div></div><span class="story-label">@${escapeHtml(st.username)}</span>`;
+        setAvatarBox(btn.querySelector('[data-av="1"]'), st.username, st.avatarUrl || "");
+        btn.addEventListener("click", () => openViewStoryModal(st));
+        bar.appendChild(btn);
+      });
+    }
+
+    function openAddStoryModal() {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Story (24 uur)</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Foto</label><input id="story-file" type="file" accept="image/*" /></div>
+          <div class="field"><label>Korte tekst (optioneel)</label><input id="story-text" type="text" placeholder="Wat ben je aan het doen?" /></div>
+          <button id="btn-save-story" class="primary" type="button">Plaats Story</button>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-save-story").addEventListener("click", async () => {
+          const file = card.querySelector("#story-file").files[0];
+          const text = card.querySelector("#story-text").value.trim();
+          if (!file && !text) return;
+          const imageData = file ? await compressImage(file) : "";
+          await addDoc(collection(db, "stories"), {
+            uid: currentUser.uid, username: currentProfile.username, avatarUrl: currentProfile.avatarUrl || "",
+            imageData, text, createdAtMs: Date.now(), createdAt: serverTimestamp()
+          });
+          closeModal();
+        });
+      });
+    }
+
+    function openViewStoryModal(st) {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;">
+          <strong>@${escapeHtml(st.username)}</strong>
+          <div class="row">
+            <button type="button" class="icon-btn" id="btn-rep-story">Meld</button>
+            <button type="button" data-close-modal>Sluit</button>
+          </div>
+        </div>
+        ${st.imageData ? `<img src="${st.imageData}" style="width:100%;max-height:60dvh;object-fit:contain;border-radius:12px;background:#000;" />` : ""}
+        ${st.text ? `<p style="text-align:center;font-size:1.05rem;">${escapeHtml(st.text)}</p>` : ""}
+      `, (card) => {
+        card.querySelector("#btn-rep-story").addEventListener("click", () => reportItem("story", st.id, st.text || "Foto-story"));
       });
     }
 
@@ -843,20 +890,15 @@
     function showCallUI(withVideo, otherName, otherAvatar, statusText) {
       isMuted = false; isCamOff = false; isBgDimmed = false;
       document.getElementById("btn-fs-mute").textContent = "Dempen";
-      const camBtn = document.getElementById("btn-fs-cam");
-      const dimBtn = document.getElementById("btn-fs-dim");
-      camBtn.textContent = "Camera uit";
-      dimBtn.textContent = "Achtergrond dimmen";
-      camBtn.classList.toggle("hidden", !withVideo);
-      dimBtn.classList.toggle("hidden", !withVideo);
-
+      const camBtn = document.getElementById("btn-fs-cam"); const dimBtn = document.getElementById("btn-fs-dim");
+      camBtn.textContent = "Camera uit"; dimBtn.textContent = "Achtergrond dimmen";
+      camBtn.classList.toggle("hidden", !withVideo); dimBtn.classList.toggle("hidden", !withVideo);
       document.getElementById("fullscreen-call").classList.remove("hidden");
       document.getElementById("fs-call-title").textContent = otherName || "Gesprek";
       document.getElementById("fs-call-status").textContent = statusText || "Verbinden...";
       setAvatarBox(document.getElementById("fs-remote-avatar"), otherName, otherAvatar);
       setAvatarBox(document.getElementById("fs-local-avatar"), currentProfile?.displayName, currentProfile?.avatarUrl);
       setAvatarBox(document.getElementById("fs-local-fallback"), currentProfile?.displayName, currentProfile?.avatarUrl);
-
       document.getElementById("fs-remote-video").classList.toggle("hidden", !withVideo);
       document.getElementById("fs-remote-dim").classList.add("hidden");
       document.getElementById("fs-local-wrap").classList.toggle("hidden", !withVideo);
@@ -879,77 +921,48 @@
       const connection = new RTCPeerConnection(RTC_CONFIG);
       const rVid = document.getElementById("fs-remote-video");
       const rAud = document.getElementById("fs-remote-audio");
-
       connection.ontrack = (event) => {
         const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
         document.getElementById("fs-call-status").textContent = "Verbonden!";
-        if (event.track.kind === "audio" || !withVideo) {
-          rAud.srcObject = stream; rAud.muted = false; rAud.volume = 1.0; rAud.play().catch(() => {});
-        }
-        if (withVideo && event.track.kind === "video") {
-          rVid.srcObject = stream; rVid.muted = true; rVid.play().catch(() => {});
-        }
+        if (event.track.kind === "audio" || !withVideo) { rAud.srcObject = stream; rAud.muted = false; rAud.volume = 1.0; rAud.play().catch(() => {}); }
+        if (withVideo && event.track.kind === "video") { rVid.srcObject = stream; rVid.muted = true; rVid.play().catch(() => {}); }
       };
-
       connection.oniceconnectionstatechange = () => {
-        const st = connection.iceConnectionState;
-        const el = document.getElementById("fs-call-status");
+        const st = connection.iceConnectionState; const el = document.getElementById("fs-call-status");
         if (st === "connected" || st === "completed") el.textContent = "Verbonden!";
         else if (st === "failed") el.textContent = "Verbinding mislukt";
       };
-
       connection.onconnectionstatechange = () => {
-        const st = connection.connectionState;
-        const el = document.getElementById("fs-call-status");
+        const st = connection.connectionState; const el = document.getElementById("fs-call-status");
         if (st === "connected") el.textContent = "Verbonden!";
         else if (st === "connecting") el.textContent = "Verbinden...";
         else if (st === "failed") el.textContent = "Verbinding mislukt";
         else if (st === "disconnected" || st === "closed") endCall(false);
       };
-
       return connection;
     }
 
     async function startCall(withVideo) {
-      if (!activeChatUid || isUserBlocked(activeChatUid)) return;
+      if (activeChatType !== "dm" || !activeChatUid || isUserBlocked(activeChatUid)) return;
       await endCall(false);
       showCallUI(withVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "", "Starten...");
-
       try {
         localStream = await getMediaStream(withVideo);
         const hasVideo = localStream.getVideoTracks().length > 0;
-        if (hasVideo) {
-          const lVid = document.getElementById("fs-local-video");
-          lVid.srcObject = localStream; lVid.play().catch(() => {});
-        }
-
+        if (hasVideo) { const lVid = document.getElementById("fs-local-video"); lVid.srcObject = localStream; lVid.play().catch(() => {}); }
         pc = createPeerConnection(hasVideo);
         localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-
-        const callRef = doc(collection(db, "calls"));
-        activeCallDocId = callRef.id;
-        pendingCandidates = [];
+        const callRef = doc(collection(db, "calls")); activeCallDocId = callRef.id; pendingCandidates = [];
         const callerCandidatesCol = collection(callRef, "callerCandidates");
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
-
         pc.onicecandidate = (e) => { if (e.candidate) addDoc(callerCandidatesCol, e.candidate.toJSON()).catch(() => {}); };
-
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-
+        const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
         await setDoc(callRef, {
-          fromUid: currentUser.uid,
-          fromName: currentProfile?.displayName || currentProfile?.username,
-          fromAvatar: currentProfile?.avatarUrl || "",
-          toUid: activeChatUid,
-          video: hasVideo,
-          status: "ringing",
-          createdAtMs: Date.now(),
-          offer: { type: offer.type, sdp: offer.sdp }
+          fromUid: currentUser.uid, fromName: currentProfile?.displayName || currentProfile?.username,
+          fromAvatar: currentProfile?.avatarUrl || "", toUid: activeChatUid, video: hasVideo, status: "ringing",
+          createdAtMs: Date.now(), offer: { type: offer.type, sdp: offer.sdp }
         });
-
         document.getElementById("fs-call-status").textContent = "Overgaan...";
-
         unsubCallDoc = onSnapshot(callRef, async (snap) => {
           if (!snap.exists()) { endCall(false); return; }
           const data = snap.data();
@@ -960,7 +973,6 @@
             pendingCandidates = [];
           }
         });
-
         unsubCandidates = onSnapshot(calleeCandidatesCol, (snap) => {
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
@@ -970,44 +982,27 @@
             }
           });
         });
-      } catch (err) {
-        alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ").");
-        endCall(true);
-      }
+      } catch (err) { alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ")."); endCall(true); }
     }
 
     async function answerCall(callDocId, data) {
-      stopRingtone();
-      document.getElementById("incoming-call-banner").classList.add("hidden");
-      if (!data || !data.offer || !data.offer.type) {
-        alert("Oproep is verlopen of onvolledig. Laat de ander opnieuw bellen.");
-        endCall(true); return;
-      }
+      stopRingtone(); document.getElementById("incoming-call-banner").classList.add("hidden");
+      if (!data || !data.offer || !data.offer.type) { alert("Oproep is verlopen."); endCall(true); return; }
       showCallUI(Boolean(data.video), data.fromName, data.fromAvatar, "Opnemen...");
-
       activeCallDocId = callDocId; pendingIncomingCall = null; pendingCandidates = [];
       const callRef = doc(db, "calls", callDocId);
-
       try {
         localStream = await getMediaStream(Boolean(data.video));
         const hasVideo = localStream.getVideoTracks().length > 0;
-        if (hasVideo) {
-          const lVid = document.getElementById("fs-local-video");
-          lVid.srcObject = localStream; lVid.play().catch(() => {});
-        }
+        if (hasVideo) { const lVid = document.getElementById("fs-local-video"); lVid.srcObject = localStream; lVid.play().catch(() => {}); }
         pc = createPeerConnection(hasVideo);
         localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-
         const callerCandidatesCol = collection(callRef, "callerCandidates");
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
-
         pc.onicecandidate = (e) => { if (e.candidate) addDoc(calleeCandidatesCol, e.candidate.toJSON()).catch(() => {}); };
-
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
+        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
         await updateDoc(callRef, { status: "accepted", answer: { type: answer.type, sdp: answer.sdp } });
-
         unsubCallDoc = onSnapshot(callRef, (snap) => { if (!snap.exists()) endCall(false); });
         unsubCandidates = onSnapshot(callerCandidatesCol, (snap) => {
           snap.docChanges().forEach(change => {
@@ -1018,16 +1013,11 @@
             }
           });
         });
-      } catch (err) {
-        alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ").");
-        endCall(true);
-      }
+      } catch (err) { alert("Geen toegang tot microfoon/camera."); endCall(true); }
     }
 
     async function endCall(notifyFirestore = true) {
-      if (isCleaningUp) return;
-      isCleaningUp = true;
-      stopRingtone();
+      if (isCleaningUp) return; isCleaningUp = true; stopRingtone();
       document.getElementById("incoming-call-banner").classList.add("hidden");
       document.getElementById("fullscreen-call").classList.add("hidden");
       if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; }
@@ -1044,54 +1034,22 @@
     document.getElementById("btn-decline-call").addEventListener("click", () => endCall(true));
     document.getElementById("btn-accept-call").addEventListener("click", () => { if (pendingIncomingCall) answerCall(pendingIncomingCall.id, pendingIncomingCall.data); });
     document.getElementById("btn-fs-hangup").addEventListener("click", () => endCall(true));
-    document.getElementById("btn-fs-mute").addEventListener("click", () => {
-      if (!localStream) return;
-      isMuted = !isMuted;
-      localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
-      document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen";
-    });
-    document.getElementById("btn-fs-cam").addEventListener("click", () => {
-      if (!localStream) return;
-      const tracks = localStream.getVideoTracks();
-      if (!tracks.length) return;
-      isCamOff = !isCamOff;
-      tracks.forEach(t => { t.enabled = !isCamOff; });
-      document.getElementById("btn-fs-cam").textContent = isCamOff ? "Camera aan" : "Camera uit";
-      document.getElementById("fs-local-video").classList.toggle("hidden", isCamOff);
-      document.getElementById("fs-local-fallback").classList.toggle("hidden", !isCamOff);
-    });
-    document.getElementById("btn-fs-dim").addEventListener("click", () => {
-      isBgDimmed = !isBgDimmed;
-      document.getElementById("fs-remote-dim").classList.toggle("hidden", !isBgDimmed);
-      document.getElementById("fs-local-video").classList.toggle("dimmed", isBgDimmed);
-      document.getElementById("btn-fs-dim").textContent = isBgDimmed ? "Dimmen uit" : "Achtergrond dimmen";
-    });
-    document.getElementById("fullscreen-call").addEventListener("click", () => {
-      const rv = document.getElementById("fs-remote-video");
-      const ra = document.getElementById("fs-remote-audio");
-      if (ra && ra.srcObject) ra.play().catch(() => {});
-      if (rv && rv.srcObject) rv.play().catch(() => {});
-    });
+    document.getElementById("btn-fs-mute").addEventListener("click", () => { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach(t => t.enabled = !isMuted); document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen"; });
+    document.getElementById("btn-fs-cam").addEventListener("click", () => { if (!localStream) return; const tracks = localStream.getVideoTracks(); if (!tracks.length) return; isCamOff = !isCamOff; tracks.forEach(t => t.enabled = !isCamOff); document.getElementById("btn-fs-cam").textContent = isCamOff ? "Camera aan" : "Camera uit"; document.getElementById("fs-local-video").classList.toggle("hidden", isCamOff); document.getElementById("fs-local-fallback").classList.toggle("hidden", !isCamOff); });
+    document.getElementById("btn-fs-dim").addEventListener("click", () => { isBgDimmed = !isBgDimmed; document.getElementById("fs-remote-dim").classList.toggle("hidden", !isBgDimmed); document.getElementById("fs-local-video").classList.toggle("dimmed", isBgDimmed); document.getElementById("btn-fs-dim").textContent = isBgDimmed ? "Dimmen uit" : "Achtergrond dimmen"; });
+    document.getElementById("fullscreen-call").addEventListener("click", () => { const rv = document.getElementById("fs-remote-video"); const ra = document.getElementById("fs-remote-audio"); if (ra && ra.srcObject) ra.play().catch(() => {}); if (rv && rv.srcObject) rv.play().catch(() => {}); });
 
     // Modal
     const modalBackdrop = document.getElementById("modal-backdrop");
     const modalCard = document.getElementById("modal-card");
-    function openModal(html, onReady) {
-      modalCard.innerHTML = html; modalBackdrop.classList.remove("hidden");
-      modalCard.querySelector("[data-close-modal]")?.addEventListener("click", closeModal);
-      if (onReady) onReady(modalCard);
-    }
+    function openModal(html, onReady) { modalCard.innerHTML = html; modalBackdrop.classList.remove("hidden"); modalCard.querySelector("[data-close-modal]")?.addEventListener("click", closeModal); if (onReady) onReady(modalCard); }
     function closeModal() { modalBackdrop.classList.add("hidden"); modalCard.innerHTML = ""; }
     modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
 
     // Auth UI
-    const authView = document.getElementById("auth-view");
-    const appView = document.getElementById("app-view");
-    const tabLogin = document.getElementById("tab-login");
-    const tabRegister = document.getElementById("tab-register");
-    const loginBox = document.getElementById("login-box");
-    const registerBox = document.getElementById("register-box");
-
+    const authView = document.getElementById("auth-view"); const appView = document.getElementById("app-view");
+    const tabLogin = document.getElementById("tab-login"); const tabRegister = document.getElementById("tab-register");
+    const loginBox = document.getElementById("login-box"); const registerBox = document.getElementById("register-box");
     tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginBox.classList.remove("hidden"); registerBox.classList.add("hidden"); });
     tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerBox.classList.remove("hidden"); loginBox.classList.add("hidden"); });
 
@@ -1100,16 +1058,15 @@
       const displayName = document.getElementById("reg-name").value.trim();
       const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/^@+/, "");
       const password = document.getElementById("reg-password").value;
-      if (!displayName || !/^[a-z0-9._-]{2,24}$/.test(username) || password.length < 6) {
-        errEl.textContent = "Vul een naam, geldige gebruikersnaam (min. 2) en wachtwoord (min. 6) in."; return;
-      }
+      if (!displayName || !/^[a-z0-9._-]{2,24}$/.test(username) || password.length < 6) { errEl.textContent = "Vul een naam, geldige gebruikersnaam (min. 2) en wachtwoord (min. 6) in."; return; }
       try {
         const snap = await getDocs(query(collection(db, "users"), where("username", "==", username)));
         if (!snap.empty) { errEl.textContent = "Deze gebruikersnaam is al in gebruik."; return; }
         const cred = await createUserWithEmailAndPassword(auth, toEmail(username), password);
         await setDoc(doc(db, "users", cred.user.uid), {
           uid: cred.user.uid, displayName, username, bio: "", interests: [], avatarUrl: "",
-          bannerPreset: "default", friends: [], savedVideos: [], blockedUsers: [], createdAt: serverTimestamp()
+          badge: "", isPrivate: false, bannerPreset: "default", friends: [], savedVideos: [], blockedUsers: [],
+          lastActiveMs: Date.now(), createdAt: serverTimestamp()
         });
       } catch (err) { errEl.textContent = "Fout bij registreren: " + (err.message || err.code); }
     });
@@ -1124,21 +1081,17 @@
     });
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        currentUser = null; currentProfile = null;
-        authView.classList.remove("hidden"); appView.classList.add("hidden");
-        return;
-      }
+      if (!user) { currentUser = null; currentProfile = null; authView.classList.remove("hidden"); appView.classList.add("hidden"); return; }
       currentUser = user;
       const snap = await getDoc(doc(db, "users", user.uid));
       currentProfile = snap.exists() ? snap.data() : { uid: user.uid, username: user.email.split("@")[0], displayName: user.email.split("@")[0], friends: [], savedVideos: [], blockedUsers: [] };
-      if (!currentProfile.savedVideos) currentProfile.savedVideos = [];
-      if (!currentProfile.blockedUsers) currentProfile.blockedUsers = [];
-      if (!currentProfile.friends) currentProfile.friends = [];
+      ["savedVideos","blockedUsers","friends"].forEach(k => { if (!currentProfile[k]) currentProfile[k] = []; });
       if (!currentProfile.bannerPreset) currentProfile.bannerPreset = "default";
       document.getElementById("current-user-pill").textContent = "@" + currentProfile.username;
       authView.classList.add("hidden"); appView.classList.remove("hidden");
       loadPreferences();
+      updateDoc(doc(db, "users", user.uid), { lastActiveMs: Date.now() }).catch(() => {});
+      setInterval(() => { if (currentUser) updateDoc(doc(db, "users", currentUser.uid), { lastActiveMs: Date.now() }).catch(() => {}); }, 60000);
       subscribeAll();
       navigate(currentRoute);
       updateNotifStatus();
@@ -1151,80 +1104,102 @@
       document.querySelectorAll(".route").forEach(r => r.classList.toggle("hidden", r.id !== "route-" + route));
       if (route === "profile") renderProfile();
       if (route === "friends") { renderIncomingRequests(); renderUserSearchResults(); renderFriends(); }
-      if (route === "chats") renderChatThreads();
+      if (route === "chats") { renderChatThreads(); renderGroupThreads(); }
       if (route === "settings") updateNotifStatus();
     }
 
     let listenersStarted = false;
     function subscribeAll() {
-      if (listenersStarted) return;
-      listenersStarted = true;
+      if (listenersStarted) return; listenersStarted = true;
 
       onSnapshot(collection(db, "users"), (snap) => {
-        allUsersCache = [];
-        snap.forEach(d => allUsersCache.push(d.data()));
+        allUsersCache = []; snap.forEach(d => allUsersCache.push(d.data()));
         if (currentRoute === "friends") { renderUserSearchResults(); renderFriends(); }
+        if (currentRoute === "chats") renderChatThreads();
         if (currentRoute === "profile") renderBlockedUsers();
       });
 
-      // Live inkomende vriendschapsverzoeken
+      onSnapshot(query(collection(db, "stories"), orderBy("createdAtMs", "desc")), (snap) => {
+        allStoriesCache = []; snap.forEach(d => allStoriesCache.push({ id: d.id, ...d.data() }));
+        renderStoriesBar();
+      });
+
+      onSnapshot(query(collection(db, "groups"), where("members", "array-contains", currentUser.uid)), (snap) => {
+        allGroupsCache = []; snap.forEach(d => allGroupsCache.push({ id: d.id, ...d.data() }));
+        if (currentRoute === "chats") renderGroupThreads();
+      });
+
       onSnapshot(query(collection(db, "friendRequests"), where("toUid", "==", currentUser.uid)), (snap) => {
-        incomingRequestsCache = [];
-        snap.forEach(d => incomingRequestsCache.push({ id: d.id, ...d.data() }));
+        incomingRequestsCache = []; snap.forEach(d => incomingRequestsCache.push({ id: d.id, ...d.data() }));
         renderIncomingRequests();
       });
 
-      // Live uitgaande vriendschapsverzoeken
       onSnapshot(query(collection(db, "friendRequests"), where("fromUid", "==", currentUser.uid)), (snap) => {
-        outgoingRequestsCache = [];
-        snap.forEach(d => outgoingRequestsCache.push({ id: d.id, ...d.data() }));
+        outgoingRequestsCache = []; snap.forEach(d => outgoingRequestsCache.push({ id: d.id, ...d.data() }));
         if (currentRoute === "friends") renderUserSearchResults();
       });
 
+      // Feed (berichten + polls + privacy-check + melden)
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
         const el = document.getElementById("feed-list"); el.innerHTML = "";
         if (snap.empty) { el.innerHTML = `<div class="card"><p class="muted">Nog geen berichten geplaatst.</p></div>`; return; }
         snap.forEach(d => {
-          const p = d.data();
-          if (isUserBlocked(p.uid)) return;
+          const p = { id: d.id, ...d.data() };
+          if (!canViewContent(p.uid)) return;
           const card = document.createElement("article"); card.className = "card stack";
-          card.innerHTML = `<div><strong>${escapeHtml(p.displayName || p.username)}</strong> <span class="muted">@${escapeHtml(p.username)}</span></div>` +
-            (p.text ? `<p>${escapeHtml(p.text)}</p>` : "") +
-            (p.imageData ? `<img src="${p.imageData}" class="post-media" alt="" />` : "");
+          let inner = `<div class="section-head" style="margin-bottom:0;"><div><strong>${escapeHtml(p.displayName || p.username)}</strong> <span class="muted">@${escapeHtml(p.username)}</span></div><button type="button" class="icon-btn" data-rep="1">Meld</button></div>`;
+          if (p.type === "poll" && Array.isArray(p.options)) {
+            inner += `<strong>${escapeHtml(p.question || "")}</strong><div class="stack" data-poll-box="1"></div>`;
+          } else {
+            if (p.text) inner += `<p>${escapeHtml(p.text)}</p>`;
+            if (p.imageData) inner += `<img src="${p.imageData}" class="post-media" alt="" />`;
+          }
+          card.innerHTML = inner;
+          card.querySelector('[data-rep="1"]').addEventListener("click", () => reportItem("post", p.id, p.text || p.question || "Bericht"));
+
+          const pollBox = card.querySelector('[data-poll-box="1"]');
+          if (pollBox) {
+            const votes = p.votes || {};
+            const totalVotes = Object.keys(votes).length;
+            const myVote = votes[currentUser.uid];
+            p.options.forEach((optText, idx) => {
+              const count = Object.values(votes).filter(v => v === idx).length;
+              const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+              const btn = document.createElement("button");
+              btn.type = "button"; btn.className = "poll-option" + (myVote === idx ? " voted" : "");
+              btn.innerHTML = `<div class="poll-bar" style="width:${pct}%"></div><span>${escapeHtml(optText)}</span><span>${pct}% (${count})</span>`;
+              btn.addEventListener("click", async () => {
+                const upd = {}; upd[`votes.${currentUser.uid}`] = idx;
+                await updateDoc(doc(db, "posts", p.id), upd);
+              });
+              pollBox.appendChild(btn);
+            });
+          }
           el.appendChild(card);
         });
       });
 
       onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), (snap) => {
-        allVideosCache = [];
-        snap.forEach(d => allVideosCache.push({ id: d.id, ...d.data() }));
+        allVideosCache = []; snap.forEach(d => allVideosCache.push({ id: d.id, ...d.data() }));
         renderShortsFeed();
         if (currentRoute === "profile") renderSavedShorts();
       });
 
       onSnapshot(query(collection(db, "calls"), where("toUid", "==", currentUser.uid)), (snap) => {
         snap.docChanges().forEach(change => {
-          const data = change.doc.data();
-          if (isUserBlocked(data.fromUid)) return;
+          const data = change.doc.data(); if (isUserBlocked(data.fromUid)) return;
           if (change.type === "added" && data.status === "ringing") {
             if (data.createdAtMs && data.createdAtMs < appStartTime - 5000) return;
-            if (!data.offer || !data.offer.type) return;
-            if (activeCallDocId || pendingIncomingCall) return;
-
+            if (!data.offer || !data.offer.type || activeCallDocId || pendingIncomingCall) return;
             pendingIncomingCall = { id: change.doc.id, data };
             document.getElementById("incoming-caller-name").textContent = data.fromName || "Vriend";
             document.getElementById("incoming-caller-type").textContent = data.video ? "Videogesprek..." : "Audio-oproep...";
             setAvatarBox(document.getElementById("incoming-caller-avatar"), data.fromName, data.fromAvatar);
             document.getElementById("incoming-call-banner").classList.remove("hidden");
             playRingtoneLoop();
-            sendBrowserNotification(
-              (data.fromName || "Vriend") + " belt je",
-              data.video ? "Videogesprek op KADER — tik om op te nemen" : "Audio-oproep op KADER — tik om op te nemen"
-            );
+            sendBrowserNotification((data.fromName || "Vriend") + " belt je", data.video ? "Videogesprek op KADER" : "Audio-oproep op KADER");
           }
-          if (change.type === "removed" && (pendingIncomingCall?.id === change.doc.id || activeCallDocId === change.doc.id)) {
-            endCall(false);
-          }
+          if (change.type === "removed" && (pendingIncomingCall?.id === change.doc.id || activeCallDocId === change.doc.id)) endCall(false);
         });
       });
 
@@ -1245,76 +1220,39 @@
       const card = document.getElementById("incoming-requests-card");
       const list = document.getElementById("incoming-requests-list");
       if (!card || !list) return;
-
       const visible = incomingRequestsCache.filter(r => !isUserBlocked(r.fromUid));
-      if (!visible.length) {
-        card.classList.add("hidden");
-        list.innerHTML = "";
-        return;
-      }
-      card.classList.remove("hidden");
-      list.innerHTML = "";
-
+      if (!visible.length) { card.classList.add("hidden"); list.innerHTML = ""; return; }
+      card.classList.remove("hidden"); list.innerHTML = "";
       visible.forEach(req => {
-        const row = document.createElement("div");
-        row.className = "user-result-card";
-        row.style.cursor = "default";
-        row.innerHTML = `
-          <div class="row-nowrap">
-            <div class="avatar" data-av="1"></div>
-            <div>
-              <strong>${escapeHtml(req.fromName || req.fromUsername)}</strong>
-              <div class="muted">@${escapeHtml(req.fromUsername || "")} wil vrienden worden</div>
-            </div>
-          </div>
-          <div class="row">
-            <button type="button" class="primary" style="min-height:36px;padding:6px 12px;" data-req="accept">Accepteren</button>
-            <button type="button" style="min-height:36px;padding:6px 12px;" data-req="decline">Weigeren</button>
-          </div>
-        `;
+        const row = document.createElement("div"); row.className = "user-result-card"; row.style.cursor = "default";
+        row.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><strong>${escapeHtml(req.fromName || req.fromUsername)}</strong><div class="muted">@${escapeHtml(req.fromUsername || "")} wil vrienden worden</div></div></div><div class="row"><button type="button" class="primary" style="min-height:36px;padding:6px 12px;" data-req="accept">Accepteren</button><button type="button" style="min-height:36px;padding:6px 12px;" data-req="decline">Weigeren</button></div>`;
         setAvatarBox(row.querySelector('[data-av="1"]'), req.fromName || req.fromUsername, req.fromAvatar || "");
-
         row.querySelector('[data-req="accept"]').addEventListener("click", async () => {
           await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(req.fromUid) });
           await updateDoc(doc(db, "users", req.fromUid), { friends: arrayUnion(currentUser.uid) });
           await deleteDoc(doc(db, "friendRequests", req.id));
           currentProfile.friends = Array.from(new Set([...(currentProfile.friends || []), req.fromUid]));
           renderFriends(); renderUserSearchResults();
-          await addDoc(collection(db, "notifications"), {
-            toUid: req.fromUid, fromUid: currentUser.uid,
-            fromName: currentProfile.displayName || currentProfile.username,
-            text: "Heeft je vriendschapsverzoek geaccepteerd!", createdAt: serverTimestamp()
-          });
         });
-
-        row.querySelector('[data-req="decline"]').addEventListener("click", async () => {
-          await deleteDoc(doc(db, "friendRequests", req.id));
-        });
-
+        row.querySelector('[data-req="decline"]').addEventListener("click", async () => { await deleteDoc(doc(db, "friendRequests", req.id)); });
         list.appendChild(row);
       });
     }
 
     // --- SHORTS ---
     function renderShortsFeed() {
-      const el = document.getElementById("video-feed");
-      el.innerHTML = "";
-      if (!allVideosCache.length) {
-        el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`;
-        return;
-      }
+      const el = document.getElementById("video-feed"); el.innerHTML = "";
+      if (!allVideosCache.length) { el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`; return; }
       const savedSet = new Set(currentProfile?.savedVideos || []);
       allVideosCache.forEach(v => {
-        if (isUserBlocked(v.uid)) return;
+        if (!canViewContent(v.uid)) return;
         const likes = Array.isArray(v.likes) ? v.likes : [];
         const isLiked = currentUser && likes.includes(currentUser.uid);
         const isSaved = savedSet.has(v.id);
         const commentCount = Array.isArray(v.comments) ? v.comments.length : 0;
-
-        const slide = document.createElement("div");
-        slide.className = "video-slide";
+        const slide = document.createElement("div"); slide.className = "video-slide";
         slide.innerHTML = `
-          <div class="section-head" style="margin-bottom:0;"><strong>@${escapeHtml(v.username)}</strong></div>
+          <div class="section-head" style="margin-bottom:0;"><strong>@${escapeHtml(v.username)}</strong><button type="button" class="icon-btn" data-act="report">Meld</button></div>
           <div class="video-stage">
             <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
             ${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}
@@ -1325,27 +1263,15 @@
             <button type="button" class="icon-btn" data-act="comment">Reacties (${commentCount})</button>
             <button type="button" class="icon-btn ${isSaved ? "active" : ""}" data-act="save">${isSaved ? "Opgeslagen" : "Opslaan"}</button>
             <button type="button" class="icon-btn" data-act="share">Doorsturen →</button>
-          </div>
-        `;
-
-        slide.querySelector('[data-act="like"]').addEventListener("click", async () => {
-          const ref = doc(db, "videos", v.id);
-          await updateDoc(ref, { likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
-        });
-
+          </div>`;
+        slide.querySelector('[data-act="report"]').addEventListener("click", () => reportItem("short", v.id, v.title || v.url));
+        slide.querySelector('[data-act="like"]').addEventListener("click", async () => { await updateDoc(doc(db, "videos", v.id), { likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) }); });
         slide.querySelector('[data-act="save"]').addEventListener("click", async () => {
           const uref = doc(db, "users", currentUser.uid);
-          if (isSaved) {
-            await updateDoc(uref, { savedVideos: arrayRemove(v.id) });
-            currentProfile.savedVideos = (currentProfile.savedVideos || []).filter(id => id !== v.id);
-          } else {
-            await updateDoc(uref, { savedVideos: arrayUnion(v.id) });
-            currentProfile.savedVideos = Array.from(new Set([...(currentProfile.savedVideos || []), v.id]));
-          }
-          renderShortsFeed();
-          if (currentRoute === "profile") renderSavedShorts();
+          if (isSaved) { await updateDoc(uref, { savedVideos: arrayRemove(v.id) }); currentProfile.savedVideos = currentProfile.savedVideos.filter(id => id !== v.id); }
+          else { await updateDoc(uref, { savedVideos: arrayUnion(v.id) }); currentProfile.savedVideos = Array.from(new Set([...currentProfile.savedVideos, v.id])); }
+          renderShortsFeed(); if (currentRoute === "profile") renderSavedShorts();
         });
-
         slide.querySelector('[data-act="comment"]').addEventListener("click", () => openCommentsModal(v));
         slide.querySelector('[data-act="share"]').addEventListener("click", () => openShareShortModal(v));
         el.appendChild(slide);
@@ -1355,30 +1281,22 @@
     function openCommentsModal(video) {
       const comments = (Array.isArray(video.comments) ? video.comments : []).filter(c => !isUserBlocked(c.uid));
       const listHtml = comments.length
-        ? comments.map(c => `<div class="comment-item"><strong>@${escapeHtml(c.username)}</strong>: ${escapeHtml(c.text)}</div>`).join("")
+        ? comments.map((c, idx) => `<div class="comment-item"><span><strong>@${escapeHtml(c.username)}</strong>: ${escapeHtml(c.text)}</span><button type="button" class="msg-react-btn" data-rep-c="${idx}">Meld</button></div>`).join("")
         : `<p class="muted">Nog geen reacties. Wees de eerste!</p>`;
-
       openModal(`
         <div class="section-head" style="margin-bottom:0;"><h3>Reacties</h3><button type="button" data-close-modal>Sluit</button></div>
         <div class="stack" style="max-height:40dvh;overflow-y:auto;">${listHtml}</div>
-        <div class="stack">
-          <div class="row-nowrap">
-            <input id="comment-input" type="text" placeholder="Schrijf een vriendelijke reactie..." />
-            <button id="btn-post-comment" class="primary" type="button">Plaats</button>
-          </div>
-          <div id="comment-err" class="error-msg"></div>
-        </div>
+        <div class="stack"><div class="row-nowrap"><input id="comment-input" type="text" placeholder="Schrijf een vriendelijke reactie..." /><button id="btn-post-comment" class="primary" type="button">Plaats</button></div><div id="comment-err" class="error-msg"></div></div>
       `, (card) => {
+        card.querySelectorAll("[data-rep-c]").forEach(b => b.addEventListener("click", () => {
+          const c = comments[parseInt(b.dataset.repC, 10)];
+          reportItem("comment", video.id, c?.text || "Reactie");
+        }));
         card.querySelector("#btn-post-comment").addEventListener("click", async () => {
-          const inp = card.querySelector("#comment-input");
-          const err = card.querySelector("#comment-err");
-          const text = inp.value.trim();
-          err.textContent = "";
+          const text = card.querySelector("#comment-input").value.trim(); const err = card.querySelector("#comment-err"); err.textContent = "";
           if (!text) return;
-          if (containsHate(text)) { err.textContent = "Je reactie bevat woorden die niet zijn toegestaan. Houd het vriendelijk!"; return; }
-          await updateDoc(doc(db, "videos", video.id), {
-            comments: arrayUnion({ uid: currentUser.uid, username: currentProfile.username, text, ts: Date.now() })
-          });
+          if (containsHate(text)) { err.textContent = "Je reactie bevat woorden die niet zijn toegestaan."; return; }
+          await updateDoc(doc(db, "videos", video.id), { comments: arrayUnion({ uid: currentUser.uid, username: currentProfile.username, text, ts: Date.now() }) });
           closeModal();
         });
       });
@@ -1386,80 +1304,42 @@
 
     async function openShareShortModal(video) {
       const ids = (currentProfile.friends || []).filter(id => !isUserBlocked(id));
-      if (!ids.length) { alert("Voeg eerst een vriend toe bij Vrienden om Shorts door te sturen."); return; }
-      const friends = [];
-      for (const fuid of ids) {
-        const s = await getDoc(doc(db, "users", fuid));
-        if (s.exists()) friends.push(s.data());
-      }
-      const buttonsHtml = friends.map(f =>
-        `<button type="button" class="user-result-card" data-share-uid="${escapeHtml(f.uid)}">
-          <span><strong>${escapeHtml(f.displayName)}</strong> <span class="muted">@${escapeHtml(f.username)}</span></span>
-          <span style="color:var(--accent);font-weight:600;">Stuur →</span>
-        </button>`
-      ).join("");
-
-      openModal(`
-        <div class="section-head" style="margin-bottom:0;"><h3>Short doorsturen naar...</h3><button type="button" data-close-modal>Sluit</button></div>
-        <div class="stack">${buttonsHtml}</div>
-      `, (card) => {
-        card.querySelectorAll("[data-share-uid]").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const targetUid = btn.dataset.shareUid;
-            const chatId = [currentUser.uid, targetUid].sort().join("_");
-            await addDoc(collection(db, "chats", chatId, "messages"), {
-              senderUid: currentUser.uid, type: "short", text: "Stuurde een Short",
-              shortUrl: video.url, shortTitle: video.title || "", shortAuthor: video.username || "", createdAt: serverTimestamp()
-            });
-            await addDoc(collection(db, "notifications"), {
-              toUid: targetUid, fromUid: currentUser.uid,
-              fromName: currentProfile?.displayName || currentProfile?.username, text: "Stuurde je een Short", createdAt: serverTimestamp()
-            });
-            closeModal();
-            alert("Short doorgestuurd!");
-          });
-        });
+      if (!ids.length) { alert("Voeg eerst een vriend toe."); return; }
+      const friends = []; for (const fuid of ids) { const s = await getDoc(doc(db, "users", fuid)); if (s.exists()) friends.push(s.data()); }
+      const buttonsHtml = friends.map(f => `<button type="button" class="user-result-card" data-share-uid="${escapeHtml(f.uid)}"><span><strong>${escapeHtml(f.displayName)}</strong> <span class="muted">@${escapeHtml(f.username)}</span></span><span style="color:var(--accent);font-weight:600;">Stuur →</span></button>`).join("");
+      openModal(`<div class="section-head" style="margin-bottom:0;"><h3>Short doorsturen naar...</h3><button type="button" data-close-modal>Sluit</button></div><div class="stack">${buttonsHtml}</div>`, (card) => {
+        card.querySelectorAll("[data-share-uid]").forEach(btn => btn.addEventListener("click", async () => {
+          const targetUid = btn.dataset.shareUid; const chatId = [currentUser.uid, targetUid].sort().join("_");
+          await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, senderName: currentProfile.username, type: "short", text: "Stuurde een Short", shortUrl: video.url, shortTitle: video.title || "", shortAuthor: video.username || "", reactions: {}, createdAt: serverTimestamp() });
+          await addDoc(collection(db, "notifications"), { toUid: targetUid, fromUid: currentUser.uid, fromName: currentProfile.displayName || currentProfile.username, text: "Stuurde je een Short", createdAt: serverTimestamp() });
+          closeModal(); alert("Short doorgestuurd!");
+        }));
       });
     }
 
     // --- VRIENDEN ZOEKEN ---
     document.getElementById("friend-search-input").addEventListener("input", renderUserSearchResults);
-
     function renderUserSearchResults() {
-      const container = document.getElementById("friend-search-results");
-      if (!container) return;
+      const container = document.getElementById("friend-search-results"); if (!container) return;
       const q = (document.getElementById("friend-search-input").value || "").trim().toLowerCase().replace(/^@+/, "");
       container.innerHTML = "";
       if (!allUsersCache.length) { container.innerHTML = `<p class="muted">Gebruikers laden...</p>`; return; }
-
       const others = allUsersCache.filter(u => u.uid !== currentUser?.uid && !isUserBlocked(u.uid));
       const filtered = q
-        ? others
-            .filter(u => String(u.username || "").toLowerCase().includes(q) || String(u.displayName || "").toLowerCase().includes(q))
-            .sort((a, b) => {
-              const aExact = (a.username || "").toLowerCase() === q ? 0 : (a.username || "").toLowerCase().startsWith(q) ? 1 : 2;
-              const bExact = (b.username || "").toLowerCase() === q ? 0 : (b.username || "").toLowerCase().startsWith(q) ? 1 : 2;
-              return aExact - bExact;
-            })
+        ? others.filter(u => String(u.username || "").toLowerCase().includes(q) || String(u.displayName || "").toLowerCase().includes(q))
+          .sort((a, b) => {
+            const ae = (a.username || "").toLowerCase() === q ? 0 : (a.username || "").toLowerCase().startsWith(q) ? 1 : 2;
+            const be = (b.username || "").toLowerCase() === q ? 0 : (b.username || "").toLowerCase().startsWith(q) ? 1 : 2;
+            return ae - be;
+          })
         : others.slice(0, 12);
-
-      if (!filtered.length) { container.innerHTML = `<p class="muted">Geen gebruikers gevonden voor "${escapeHtml(q)}".</p>`; return; }
-
+      if (!filtered.length) { container.innerHTML = `<p class="muted">Geen gebruikers gevonden.</p>`; return; }
       filtered.forEach(u => {
         const isFriend = (currentProfile.friends || []).includes(u.uid);
         const isSent = outgoingRequestsCache.some(r => r.toUid === u.uid);
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "user-result-card";
-        btn.innerHTML = `
-          <div class="row-nowrap">
-            <div class="avatar" data-av="1"></div>
-            <div>
-              <div><strong>${escapeHtml(u.displayName || u.username)}</strong></div>
-              <div class="muted">@${escapeHtml(u.username)}</div>
-            </div>
-          </div>
-          <span class="muted" style="font-size:0.82rem;">${isFriend ? "Vriend ✓" : isSent ? "Verzoek verstuurd" : "Bekijk profiel"}</span>
-        `;
+        const dot = isOnline(u) ? `<span class="online-dot" title="Online"></span>` : `<span class="offline-dot" title="Offline"></span>`;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "user-result-card";
+        btn.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><div><strong>${escapeHtml(u.displayName || u.username)}</strong>${dot}</div><div class="muted">@${escapeHtml(u.username)}</div></div></div><span class="muted" style="font-size:0.82rem;">${isFriend ? "Vriend ✓" : isSent ? "Verzoek verstuurd" : "Bekijk profiel"}</span>`;
         setAvatarBox(btn.querySelector('[data-av="1"]'), u.displayName || u.username, u.avatarUrl);
         btn.addEventListener("click", () => openUserProfilePreview(u));
         container.appendChild(btn);
@@ -1471,54 +1351,25 @@
       const isSent = outgoingRequestsCache.some(r => r.toUid === u.uid);
       const bannerBg = BANNER_PRESETS[u.bannerPreset || "default"] || BANNER_PRESETS.default;
       const tagsHtml = (u.interests || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
-
       openModal(`
-        <div class="section-head" style="margin-bottom:0;">
-          <h3>Profiel bekijken</h3>
-          <button type="button" data-close-modal>Sluit</button>
-        </div>
+        <div class="section-head" style="margin-bottom:0;"><h3>Profiel bekijken</h3><button type="button" data-close-modal>Sluit</button></div>
         <div style="height:90px;border-radius:12px;background:${bannerBg};margin-bottom:-44px;"></div>
-        <div class="row" style="align-items:flex-end;padding:0 8px;">
-          <div id="preview-av" class="avatar lg"></div>
-          <div>
-            <h3>${escapeHtml(u.displayName || u.username)}</h3>
-            <div class="muted">@${escapeHtml(u.username)}</div>
-          </div>
-        </div>
+        <div class="row" style="align-items:flex-end;padding:0 8px;"><div id="preview-av" class="avatar lg"></div><div><div class="row"><h3>${escapeHtml(u.displayName || u.username)}</h3>${u.badge ? `<span class="badge-pill">${escapeHtml(u.badge)}</span>` : ""}</div><div class="muted">@${escapeHtml(u.username)}</div></div></div>
         <p>${escapeHtml(u.bio || "Geen bio ingesteld.")}</p>
         ${tagsHtml ? `<div class="tag-list">${tagsHtml}</div>` : ""}
         <div class="row">
-          ${isFriend
-            ? `<button id="btn-prev-chat" class="primary" type="button" style="flex:1;">Stuur bericht</button>`
-            : isSent
-              ? `<button type="button" style="flex:1;" disabled>Verzoek verstuurd</button>`
-              : `<button id="btn-prev-req" class="primary" type="button" style="flex:1;">Vriendschapsverzoek sturen</button>`
-          }
+          ${isFriend ? `<button id="btn-prev-chat" class="primary" type="button" style="flex:1;">Stuur bericht</button>` : isSent ? `<button type="button" style="flex:1;" disabled>Verzoek verstuurd</button>` : `<button id="btn-prev-req" class="primary" type="button" style="flex:1;">Vriendschapsverzoek sturen</button>`}
           <button id="btn-prev-block" class="danger" type="button">Blokkeer</button>
         </div>
       `, (card) => {
         setAvatarBox(card.querySelector("#preview-av"), u.displayName || u.username, u.avatarUrl);
         card.querySelector("#btn-prev-chat")?.addEventListener("click", () => { closeModal(); openChat(u); navigate("chats"); });
         card.querySelector("#btn-prev-req")?.addEventListener("click", async () => {
-          await addDoc(collection(db, "friendRequests"), {
-            fromUid: currentUser.uid,
-            fromUsername: currentProfile.username,
-            fromName: currentProfile.displayName || currentProfile.username,
-            fromAvatar: currentProfile.avatarUrl || "",
-            toUid: u.uid,
-            createdAt: serverTimestamp()
-          });
-          await addDoc(collection(db, "notifications"), {
-            toUid: u.uid, fromUid: currentUser.uid,
-            fromName: currentProfile.displayName || currentProfile.username,
-            text: "Stuurde je een vriendschapsverzoek", createdAt: serverTimestamp()
-          });
-          closeModal();
-          alert("Vriendschapsverzoek verstuurd naar @" + u.username + "!");
+          await addDoc(collection(db, "friendRequests"), { fromUid: currentUser.uid, fromUsername: currentProfile.username, fromName: currentProfile.displayName || currentProfile.username, fromAvatar: currentProfile.avatarUrl || "", toUid: u.uid, createdAt: serverTimestamp() });
+          await addDoc(collection(db, "notifications"), { toUid: u.uid, fromUid: currentUser.uid, fromName: currentProfile.displayName || currentProfile.username, text: "Stuurde je een vriendschapsverzoek", createdAt: serverTimestamp() });
+          closeModal(); alert("Vriendschapsverzoek verstuurd!");
         });
-        card.querySelector("#btn-prev-block")?.addEventListener("click", () => {
-          closeModal(); blockUser(u.uid, u.displayName || u.username);
-        });
+        card.querySelector("#btn-prev-block")?.addEventListener("click", () => { closeModal(); blockUser(u.uid, u.displayName || u.username); });
       });
     }
 
@@ -1527,102 +1378,213 @@
       const ids = (currentProfile.friends || []).filter(id => !isUserBlocked(id));
       if (!ids.length) { list.innerHTML = `<p class="muted">Nog geen vrienden toegevoegd.</p>`; return; }
       for (const fuid of ids) {
-        const s = await getDoc(doc(db, "users", fuid));
-        if (!s.exists()) continue;
-        const fu = s.data();
+        const fu = allUsersCache.find(x => x.uid === fuid) || (await getDoc(doc(db, "users", fuid))).data();
+        if (!fu) continue;
+        const dot = isOnline(fu) ? `<span class="online-dot"></span>` : `<span class="offline-dot"></span>`;
         const btn = document.createElement("button"); btn.type = "button"; btn.className = "user-result-card";
-        btn.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><strong>${escapeHtml(fu.displayName)}</strong><div class="muted">@${escapeHtml(fu.username)}</div></div></div><span style="color:var(--accent);">Chat →</span>`;
+        btn.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><strong>${escapeHtml(fu.displayName)}</strong>${dot}<div class="muted">@${escapeHtml(fu.username)}</div></div></div><span style="color:var(--accent);">Chat →</span>`;
         setAvatarBox(btn.querySelector('[data-av="1"]'), fu.displayName, fu.avatarUrl);
         btn.addEventListener("click", () => { openChat(fu); navigate("chats"); });
         list.appendChild(btn);
       }
     }
 
-    // --- CHATS ---
+    // --- CHATS & GROEPSCHATS ---
     async function renderChatThreads() {
       const el = document.getElementById("chat-threads"); el.innerHTML = "";
       const ids = (currentProfile.friends || []).filter(id => !isUserBlocked(id));
-      if (!ids.length) { el.innerHTML = `<p class="muted">Voeg eerst een vriend toe bij Vrienden.</p>`; return; }
+      if (!ids.length) { el.innerHTML = `<p class="muted">Voeg eerst vrienden toe.</p>`; return; }
       for (const fuid of ids) {
-        const s = await getDoc(doc(db, "users", fuid));
-        if (!s.exists()) continue;
-        const fu = s.data();
+        const fu = allUsersCache.find(x => x.uid === fuid) || (await getDoc(doc(db, "users", fuid))).data();
+        if (!fu) continue;
+        const dot = isOnline(fu) ? `<span class="online-dot"></span>` : "";
         const btn = document.createElement("button"); btn.type = "button";
-        btn.className = "thread-btn" + (activeChatUid === fu.uid ? " active" : "");
-        btn.innerHTML = `<div class="avatar" style="width:34px;height:34px;font-size:0.8rem;" data-av="1"></div><span>@${escapeHtml(fu.username)}</span>`;
+        btn.className = "thread-btn" + (activeChatType === "dm" && activeChatUid === fu.uid ? " active" : "");
+        btn.innerHTML = `<div class="avatar" style="width:34px;height:34px;font-size:0.8rem;" data-av="1"></div><span>@${escapeHtml(fu.username)}${dot}</span>`;
         setAvatarBox(btn.querySelector('[data-av="1"]'), fu.displayName, fu.avatarUrl);
         btn.addEventListener("click", () => openChat(fu));
         el.appendChild(btn);
       }
     }
 
+    function renderGroupThreads() {
+      const el = document.getElementById("group-threads"); if (!el) return;
+      el.innerHTML = "";
+      if (!allGroupsCache.length) { el.innerHTML = `<p class="muted">Nog geen groepen.</p>`; return; }
+      allGroupsCache.forEach(g => {
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "thread-btn" + (activeChatType === "group" && activeChatId === g.id ? " active" : "");
+        btn.textContent = `# ${g.name} (${(g.members || []).length})`;
+        btn.addEventListener("click", () => openGroupChat(g));
+        el.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btn-new-group").addEventListener("click", () => {
+      const fids = (currentProfile.friends || []).filter(id => !isUserBlocked(id));
+      if (!fids.length) { alert("Voeg eerst vrienden toe om een groep te maken."); return; }
+      const checks = fids.map(id => {
+        const u = allUsersCache.find(x => x.uid === id) || { uid: id, username: "vriend" };
+        return `<label class="row" style="cursor:pointer;"><input type="checkbox" value="${escapeHtml(u.uid)}" style="width:auto;" /><span>@${escapeHtml(u.username)}</span></label>`;
+      }).join("");
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe groepschat</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Groepsnaam</label><input id="grp-name" type="text" placeholder="Bijv. Vriendengroep" /></div>
+          <div class="field"><label>Kies leden</label><div class="stack">${checks}</div></div>
+          <button id="btn-create-grp" class="primary" type="button">Groep maken</button>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-create-grp").addEventListener("click", async () => {
+          const name = card.querySelector("#grp-name").value.trim();
+          const selected = Array.from(card.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+          if (!name || !selected.length) return;
+          const members = Array.from(new Set([currentUser.uid, ...selected]));
+          await addDoc(collection(db, "groups"), { name, members, createdBy: currentUser.uid, createdAt: serverTimestamp() });
+          closeModal();
+        });
+      });
+    });
+
+    function clearReply() {
+      activeReply = null;
+      document.getElementById("reply-preview-bar").classList.add("hidden");
+    }
+    document.getElementById("btn-cancel-reply").addEventListener("click", clearReply);
+
     function openChat(friendUser) {
       if (isUserBlocked(friendUser.uid)) { alert("Je hebt deze gebruiker geblokkeerd."); return; }
-      activeChatUid = friendUser.uid;
-      activeChatUser = friendUser;
+      activeChatType = "dm"; activeChatUid = friendUser.uid; activeChatUser = friendUser;
+      activeChatId = [currentUser.uid, friendUser.uid].sort().join("_");
+      clearReply();
       document.getElementById("active-chat-title").textContent = friendUser.displayName;
-      document.getElementById("active-chat-sub").textContent = "@" + friendUser.username;
-      document.getElementById("btn-audio-call").disabled = false;
-      document.getElementById("btn-video-call").disabled = false;
-      document.getElementById("btn-chat-photo").disabled = false;
-      document.getElementById("btn-chat-voice").disabled = false;
-      document.getElementById("btn-block-chat").disabled = false;
-      renderChatThreads();
+      document.getElementById("active-chat-sub").textContent = "@" + friendUser.username + (isOnline(friendUser) ? " • Online" : "");
+      ["btn-audio-call","btn-video-call","btn-chat-photo","btn-chat-voice","btn-block-chat"].forEach(id => document.getElementById(id).disabled = false);
+      renderChatThreads(); renderGroupThreads();
+      subscribeChatMessages(collection(db, "chats", activeChatId, "messages"), "chats", activeChatId);
+    }
 
-      const chatId = [currentUser.uid, friendUser.uid].sort().join("_");
+    function openGroupChat(group) {
+      activeChatType = "group"; activeChatUid = null; activeChatUser = null;
+      activeChatId = group.id;
+      clearReply();
+      document.getElementById("active-chat-title").textContent = group.name;
+      document.getElementById("active-chat-sub").textContent = `${(group.members || []).length} leden`;
+      ["btn-audio-call","btn-video-call","btn-block-chat"].forEach(id => document.getElementById(id).disabled = true);
+      ["btn-chat-photo","btn-chat-voice"].forEach(id => document.getElementById(id).disabled = false);
+      renderChatThreads(); renderGroupThreads();
+      subscribeChatMessages(collection(db, "groups", group.id, "messages"), "groups", group.id);
+    }
+
+    function subscribeChatMessages(colRef, rootCol, docId) {
       if (unsubChat) unsubChat();
+      if (unsubTyping) { unsubTyping(); unsubTyping = null; }
       const box = document.getElementById("chat-messages");
-      unsubChat = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
+      unsubChat = onSnapshot(query(colRef, orderBy("createdAt", "asc")), (snap) => {
         box.innerHTML = "";
         snap.forEach(d => {
           const m = d.data();
+          const msgRef = doc(db, rootCol, docId, "messages", d.id);
+          const isMine = m.senderUid === currentUser.uid;
           const div = document.createElement("div");
-          div.className = "msg" + (m.senderUid === currentUser.uid ? " mine" : "");
-          if (m.type === "image" && m.imageData) div.innerHTML = `<img src="${m.imageData}" alt="Foto" />`;
-          else if (m.type === "audio" && m.audioData) div.innerHTML = `<span class="muted" style="font-size:0.75rem;">Spraakbericht</span><audio src="${m.audioData}" controls></audio>`;
-          else if (m.type === "short" && m.shortUrl) {
-            div.innerHTML = `<div class="shared-short-box"><span class="muted" style="font-size:0.78rem;">Short van @${escapeHtml(m.shortAuthor || "")}</span><video src="${escapeHtml(m.shortUrl)}" controls playsinline></video>${m.shortTitle ? `<div style="font-size:0.85rem;">${escapeHtml(m.shortTitle)}</div>` : ""}</div>`;
-          } else div.textContent = m.text || "";
+          div.className = "msg" + (isMine ? " mine" : "");
+
+          let bodyHtml = "";
+          if (activeChatType === "group" && !isMine) bodyHtml += `<strong style="font-size:0.78rem;color:var(--accent);">@${escapeHtml(m.senderName || "lid")}</strong>`;
+          if (m.replyToText) bodyHtml += `<div class="msg-reply-quote">${escapeHtml(m.replyToText)}</div>`;
+          if (m.type === "image" && m.imageData) bodyHtml += `<img src="${m.imageData}" alt="Foto" />`;
+          else if (m.type === "audio" && m.audioData) bodyHtml += `<span class="muted" style="font-size:0.75rem;">Spraakbericht</span><audio src="${m.audioData}" controls></audio>`;
+          else if (m.type === "short" && m.shortUrl) bodyHtml += `<div class="shared-short-box"><span class="muted" style="font-size:0.78rem;">Short van @${escapeHtml(m.shortAuthor || "")}</span><video src="${escapeHtml(m.shortUrl)}" controls playsinline></video>${m.shortTitle ? `<div style="font-size:0.85rem;">${escapeHtml(m.shortTitle)}</div>` : ""}</div>`;
+          else bodyHtml += `<span>${escapeHtml(m.text || "")}</span>`;
+
+          const reactions = m.reactions || {};
+          const reactPills = ["❤️","👍","😂","😮"].map(emo => {
+            const arr = Array.isArray(reactions[emo]) ? reactions[emo] : [];
+            return `<button type="button" class="msg-react-btn" data-emo="${emo}">${emo}${arr.length ? " " + arr.length : ""}</button>`;
+          }).join("");
+
+          div.innerHTML = bodyHtml + `<div class="msg-meta-row">${reactPills}<button type="button" class="msg-react-btn" data-reply="1">Beantwoord</button>${isMine ? `<button type="button" class="msg-react-btn" data-del="1">Verwijder</button>` : ""}</div>`;
+
+          div.querySelectorAll("[data-emo]").forEach(btn => btn.addEventListener("click", async () => {
+            const emo = btn.dataset.emo;
+            const arr = Array.isArray(reactions[emo]) ? reactions[emo] : [];
+            const upd = {}; upd[`reactions.${emo}`] = arr.includes(currentUser.uid) ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid);
+            await updateDoc(msgRef, upd);
+          }));
+          div.querySelector('[data-reply="1"]').addEventListener("click", () => {
+            activeReply = { text: (m.text || m.type || "bericht").slice(0, 60) };
+            document.getElementById("reply-preview-text").textContent = "Beantwoord: " + activeReply.text;
+            document.getElementById("reply-preview-bar").classList.remove("hidden");
+            document.getElementById("chat-text").focus();
+          });
+          div.querySelector('[data-del="1"]')?.addEventListener("click", async () => {
+            if (confirm("Bericht verwijderen?")) await deleteDoc(msgRef);
+          });
           box.appendChild(div);
         });
         box.scrollTop = box.scrollHeight;
       });
+
+      if (activeChatType === "dm") {
+        unsubTyping = onSnapshot(doc(db, "chats", docId), (snap) => {
+          const data = snap.data() || {};
+          const typing = data.typing || {};
+          const otherTyping = typing[activeChatUid] && (Date.now() - typing[activeChatUid] < 4000);
+          document.getElementById("active-chat-sub").textContent = otherTyping
+            ? "Aan het typen..."
+            : "@" + (activeChatUser?.username || "") + (isOnline(activeChatUser) ? " • Online" : "");
+        });
+      }
     }
 
-    document.getElementById("btn-block-chat").addEventListener("click", () => {
-      if (activeChatUid) blockUser(activeChatUid, activeChatUser?.displayName || activeChatUser?.username);
+    document.getElementById("chat-text").addEventListener("input", () => {
+      if (activeChatType !== "dm" || !activeChatId) return;
+      clearTimeout(typingTimeout);
+      const upd = {}; upd[`typing.${currentUser.uid}`] = Date.now();
+      setDoc(doc(db, "chats", activeChatId), upd, { merge: true }).catch(() => {});
+      typingTimeout = setTimeout(() => {}, 2500);
     });
 
+    document.getElementById("btn-block-chat").addEventListener("click", () => {
+      if (activeChatType === "dm" && activeChatUid) blockUser(activeChatUid, activeChatUser?.displayName || activeChatUser?.username);
+    });
+
+    async function sendChatPayload(payload) {
+      if (!activeChatId) return;
+      const rootCol = activeChatType === "group" ? "groups" : "chats";
+      await addDoc(collection(db, rootCol, activeChatId, "messages"), Object.assign({
+        senderUid: currentUser.uid,
+        senderName: currentProfile.username,
+        replyToText: activeReply ? activeReply.text : "",
+        reactions: {},
+        createdAt: serverTimestamp()
+      }, payload));
+      clearReply();
+      if (activeChatType === "dm" && activeChatUid) {
+        await addDoc(collection(db, "notifications"), {
+          toUid: activeChatUid, fromUid: currentUser.uid,
+          fromName: currentProfile.displayName || currentProfile.username,
+          text: payload.text || "Stuurde een bericht", createdAt: serverTimestamp()
+        });
+      }
+    }
+
     document.getElementById("btn-send-chat").addEventListener("click", async () => {
-      if (!activeChatUid || isUserBlocked(activeChatUid)) return;
-      const inp = document.getElementById("chat-text");
-      const text = inp.value.trim();
-      if (!text) return;
-      const chatId = [currentUser.uid, activeChatUid].sort().join("_");
-      await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, type: "text", text, createdAt: serverTimestamp() });
-      await addDoc(collection(db, "notifications"), {
-        toUid: activeChatUid, fromUid: currentUser.uid,
-        fromName: currentProfile?.displayName || currentProfile?.username, text, createdAt: serverTimestamp()
-      });
+      const inp = document.getElementById("chat-text"); const text = inp.value.trim(); if (!text || !activeChatId) return;
+      await sendChatPayload({ type: "text", text });
       inp.value = "";
     });
 
     document.getElementById("btn-chat-photo").addEventListener("click", () => document.getElementById("chat-photo-input").click());
     document.getElementById("chat-photo-input").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file || !activeChatUid || isUserBlocked(activeChatUid)) return;
+      const file = e.target.files[0]; if (!file || !activeChatId) return;
       const imageData = await compressImage(file);
-      const chatId = [currentUser.uid, activeChatUid].sort().join("_");
-      await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, type: "image", text: "Foto", imageData, createdAt: serverTimestamp() });
-      await addDoc(collection(db, "notifications"), {
-        toUid: activeChatUid, fromUid: currentUser.uid,
-        fromName: currentProfile?.displayName || currentProfile?.username, text: "Stuurde een foto", createdAt: serverTimestamp()
-      });
+      await sendChatPayload({ type: "image", text: "Foto", imageData });
       e.target.value = "";
     });
 
     document.getElementById("btn-chat-voice").addEventListener("click", async () => {
-      if (!activeChatUid || isUserBlocked(activeChatUid)) return;
+      if (!activeChatId) return;
       const btn = document.getElementById("btn-chat-voice");
       if (!isRecording) {
         try {
@@ -1633,18 +1595,11 @@
             stream.getTracks().forEach(t => t.stop());
             const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || "audio/webm" });
             const reader = new FileReader();
-            reader.onloadend = async () => {
-              const chatId = [currentUser.uid, activeChatUid].sort().join("_");
-              await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, type: "audio", text: "Spraakbericht", audioData: reader.result, createdAt: serverTimestamp() });
-              await addDoc(collection(db, "notifications"), {
-                toUid: activeChatUid, fromUid: currentUser.uid,
-                fromName: currentProfile?.displayName || currentProfile?.username, text: "Stuurde een spraakbericht", createdAt: serverTimestamp()
-              });
-            };
+            reader.onloadend = async () => { await sendChatPayload({ type: "audio", text: "Spraakbericht", audioData: reader.result }); };
             reader.readAsDataURL(blob);
           };
           mediaRecorder.start(); isRecording = true; btn.textContent = "Stop"; btn.classList.add("rec-active");
-        } catch (err) { alert("Geen toegang tot microfoon voor spraakbericht."); }
+        } catch (err) { alert("Geen toegang tot microfoon."); }
       } else {
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
         isRecording = false; btn.textContent = "Mic"; btn.classList.remove("rec-active");
@@ -1672,6 +1627,7 @@
       });
     }
 
+    // --- BERICHT, POLL & SHORT ---
     document.getElementById("btn-open-post-modal").addEventListener("click", () => {
       openModal(`
         <div class="section-head" style="margin-bottom:0;"><h3>Nieuw bericht</h3><button type="button" data-close-modal>Sluit</button></div>
@@ -1682,11 +1638,31 @@
         </div>
       `, (card) => {
         card.querySelector("#btn-save-post").addEventListener("click", async () => {
-          const text = card.querySelector("#post-text").value.trim();
-          const file = card.querySelector("#post-file").files[0];
+          const text = card.querySelector("#post-text").value.trim(); const file = card.querySelector("#post-file").files[0];
           if (!text && !file) return;
           const imageData = file ? await compressImage(file) : "";
-          await addDoc(collection(db, "posts"), { uid: currentUser.uid, username: currentProfile.username, displayName: currentProfile.displayName, text, imageData, createdAt: serverTimestamp() });
+          await addDoc(collection(db, "posts"), { type: "post", uid: currentUser.uid, username: currentProfile.username, displayName: currentProfile.displayName, text, imageData, createdAt: serverTimestamp() });
+          closeModal();
+        });
+      });
+    });
+
+    document.getElementById("btn-open-poll-modal").addEventListener("click", () => {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe poll</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Vraag</label><input id="poll-q" type="text" placeholder="Wat gaan we doen?" /></div>
+          <div class="field"><label>Optie 1</label><input id="poll-o1" type="text" /></div>
+          <div class="field"><label>Optie 2</label><input id="poll-o2" type="text" /></div>
+          <div class="field"><label>Optie 3 (optioneel)</label><input id="poll-o3" type="text" /></div>
+          <button id="btn-save-poll" class="primary" type="button">Poll plaatsen</button>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-save-poll").addEventListener("click", async () => {
+          const question = card.querySelector("#poll-q").value.trim();
+          const options = [card.querySelector("#poll-o1").value.trim(), card.querySelector("#poll-o2").value.trim(), card.querySelector("#poll-o3").value.trim()].filter(Boolean);
+          if (!question || options.length < 2) return;
+          await addDoc(collection(db, "posts"), { type: "poll", uid: currentUser.uid, username: currentProfile.username, displayName: currentProfile.displayName, question, options, votes: {}, createdAt: serverTimestamp() });
           closeModal();
         });
       });
@@ -1704,47 +1680,37 @@
         </div>
       `, (card) => {
         card.querySelector("#btn-save-vid").addEventListener("click", async () => {
-          const url = card.querySelector("#vid-url").value.trim();
-          if (!url) return;
-          await addDoc(collection(db, "videos"), {
-            uid: currentUser.uid, username: currentProfile.username, url,
-            title: card.querySelector("#vid-title").value.trim(),
-            overlayText: card.querySelector("#vid-overlay").value.trim(),
-            overlayPos: card.querySelector("#vid-pos").value,
-            likes: [], comments: [], createdAt: serverTimestamp()
-          });
+          const url = card.querySelector("#vid-url").value.trim(); if (!url) return;
+          await addDoc(collection(db, "videos"), { uid: currentUser.uid, username: currentProfile.username, url, title: card.querySelector("#vid-title").value.trim(), overlayText: card.querySelector("#vid-overlay").value.trim(), overlayPos: card.querySelector("#vid-pos").value, likes: [], comments: [], createdAt: serverTimestamp() });
           closeModal();
         });
       });
     });
 
+    // --- PROFIEL ---
     function renderProfile() {
-      const av = document.getElementById("profile-avatar");
-      setAvatarBox(av, currentProfile.displayName, currentProfile.avatarUrl);
+      setAvatarBox(document.getElementById("profile-avatar"), currentProfile.displayName, currentProfile.avatarUrl);
       document.getElementById("profile-banner").style.background = BANNER_PRESETS[currentProfile.bannerPreset || "default"] || BANNER_PRESETS.default;
       document.getElementById("profile-display-name").textContent = currentProfile.displayName;
-      document.getElementById("profile-handle").textContent = "@" + currentProfile.username;
+      document.getElementById("profile-handle").textContent = "@" + currentProfile.username + (currentProfile.isPrivate ? " • Privé-account" : "");
+      const badgeEl = document.getElementById("profile-badge");
+      if (currentProfile.badge) { badgeEl.textContent = currentProfile.badge; badgeEl.classList.remove("hidden"); } else { badgeEl.classList.add("hidden"); }
       document.getElementById("profile-bio").textContent = currentProfile.bio || "";
       const intEl = document.getElementById("profile-interests"); intEl.innerHTML = "";
       (currentProfile.interests || []).forEach(t => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; intEl.appendChild(s); });
-      renderSavedShorts();
-      renderBlockedUsers();
+      renderSavedShorts(); renderBlockedUsers();
     }
 
     function renderSavedShorts() {
-      const el = document.getElementById("saved-shorts-list");
-      if (!el) return;
-      el.innerHTML = "";
-      const savedIds = currentProfile?.savedVideos || [];
-      const saved = allVideosCache.filter(v => savedIds.includes(v.id));
-      if (!saved.length) { el.innerHTML = `<p class="muted">Je hebt nog geen Shorts opgeslagen. Tik bij Shorts op <strong>Opslaan</strong>.</p>`; return; }
+      const el = document.getElementById("saved-shorts-list"); if (!el) return; el.innerHTML = "";
+      const saved = allVideosCache.filter(v => (currentProfile?.savedVideos || []).includes(v.id));
+      if (!saved.length) { el.innerHTML = `<p class="muted">Je hebt nog geen Shorts opgeslagen.</p>`; return; }
       saved.forEach(v => {
-        const card = document.createElement("div");
-        card.className = "saved-card";
+        const card = document.createElement("div"); card.className = "saved-card";
         card.innerHTML = `<video src="${escapeHtml(v.url)}" controls playsinline></video><div style="font-size:0.86rem;"><strong>@${escapeHtml(v.username)}</strong>${v.title ? " — " + escapeHtml(v.title) : ""}</div><button type="button" class="icon-btn" data-unsave="1">Verwijderen</button>`;
         card.querySelector('[data-unsave="1"]').addEventListener("click", async () => {
           await updateDoc(doc(db, "users", currentUser.uid), { savedVideos: arrayRemove(v.id) });
-          currentProfile.savedVideos = (currentProfile.savedVideos || []).filter(id => id !== v.id);
+          currentProfile.savedVideos = currentProfile.savedVideos.filter(id => id !== v.id);
           renderSavedShorts(); renderShortsFeed();
         });
         el.appendChild(card);
@@ -1756,8 +1722,19 @@
         <div class="section-head" style="margin-bottom:0;"><h3>Profiel aanpassen</h3><button type="button" data-close-modal>Sluit</button></div>
         <div class="stack">
           <div class="field"><label>Weergavenaam</label><input id="ep-name" type="text" value="${escapeHtml(currentProfile.displayName)}" /></div>
-          <div class="field"><label>Bio (wat jij leuk vindt, hobby's...)</label><textarea id="ep-bio">${escapeHtml(currentProfile.bio || "")}</textarea></div>
-          <div class="field"><label>Interesses (gescheiden door komma's)</label><input id="ep-int" type="text" value="${escapeHtml((currentProfile.interests || []).join(", "))}" /></div>
+          <div class="field"><label>Bio</label><textarea id="ep-bio">${escapeHtml(currentProfile.bio || "")}</textarea></div>
+          <div class="field"><label>Interesses (komma's)</label><input id="ep-int" type="text" value="${escapeHtml((currentProfile.interests || []).join(", "))}" /></div>
+          <div class="field">
+            <label>Profiel-badge</label>
+            <select id="ep-badge">
+              <option value="" ${!currentProfile.badge ? "selected" : ""}>Geen</option>
+              <option value="Gamer" ${currentProfile.badge === "Gamer" ? "selected" : ""}>Gamer</option>
+              <option value="Muziek" ${currentProfile.badge === "Muziek" ? "selected" : ""}>Muziek</option>
+              <option value="Sport" ${currentProfile.badge === "Sport" ? "selected" : ""}>Sport</option>
+              <option value="Creatief" ${currentProfile.badge === "Creatief" ? "selected" : ""}>Creatief</option>
+              <option value="Auto's" ${currentProfile.badge === "Auto's" ? "selected" : ""}>Auto's</option>
+            </select>
+          </div>
           <div class="field">
             <label>Banner-kleur</label>
             <select id="ep-banner">
@@ -1776,11 +1753,12 @@
           const displayName = card.querySelector("#ep-name").value.trim() || currentProfile.displayName;
           const bio = card.querySelector("#ep-bio").value.trim();
           const interests = card.querySelector("#ep-int").value.split(",").map(s => s.trim()).filter(Boolean);
+          const badge = card.querySelector("#ep-badge").value;
           const bannerPreset = card.querySelector("#ep-banner").value;
           const file = card.querySelector("#ep-avatar").files[0];
           const avatarUrl = file ? await compressImage(file) : (currentProfile.avatarUrl || "");
-          await updateDoc(doc(db, "users", currentUser.uid), { displayName, bio, interests, bannerPreset, avatarUrl });
-          currentProfile = Object.assign(currentProfile, { displayName, bio, interests, bannerPreset, avatarUrl });
+          await updateDoc(doc(db, "users", currentUser.uid), { displayName, bio, interests, badge, bannerPreset, avatarUrl });
+          currentProfile = Object.assign(currentProfile, { displayName, bio, interests, badge, bannerPreset, avatarUrl });
           closeModal(); renderProfile();
         });
       });
