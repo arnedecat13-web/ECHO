@@ -440,25 +440,16 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // Plak hier je eigen TURN-gegevens als je er hebt voor 5G-verbindingen
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" },
-        {
-          urls: "turn:openrelay.metered.ca:80",
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        },
-        {
-          urls: "turn:openrelay.metered.ca:443",
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        },
-        {
-          urls: "turn:openrelay.metered.ca:443?transport=tcp",
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        }
+        { urls: "stun:stun1.l.google.com:19302" }
+        // ,{
+        //   urls: "PLAK_HIER_JOUW_TURN_URL",
+        //   username: "PLAK_HIER_JOUW_USERNAME",
+        //   credential: "PLAK_HIER_JOUW_CREDENTIAL"
+        // }
       ]
     };
 
