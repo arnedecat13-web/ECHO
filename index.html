@@ -227,14 +227,66 @@
     .profile-header-content { padding: 0 14px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 
-    /* Video feed */
-    .video-feed { display: grid; gap: 16px; max-height: 70dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; }
-    .video-slide { scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
-    .video-slide video { width: 100%; max-height: 52dvh; background: #090b0d; border-radius: 10px; object-fit: contain; }
+    /* Video / Shorts feed with Overlay */
+    .video-feed {
+      display: grid;
+      gap: 18px;
+      max-height: 74dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: y mandatory;
+    }
+
+    .video-slide {
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      background: #090b0d;
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .video-stage video {
+      width: 100%;
+      max-height: 56dvh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .video-overlay-text {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      pointer-events: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 6px 12px;
+      border-radius: 10px;
+      word-break: break-word;
+    }
+
+    .video-overlay-text.pos-top { top: 14px; }
+    .video-overlay-text.pos-center { top: 50%; transform: translateY(-50%); }
+    .video-overlay-text.pos-bottom { bottom: 52px; }
 
     /* Modal */
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 12, 0.78); display: grid; place-items: center; padding: 14px; }
-    .modal-card { width: 100%; max-width: 500px; max-height: 86dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
+    .modal-card { width: 100%; max-width: 500px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
   </style>
 </head>
 <body>
@@ -243,7 +295,7 @@
     <div class="auth-card">
       <div>
         <div class="brand-title">KADER</div>
-        <p class="muted">Lokale accounts, berichten, oproepen, verhalen en video's.</p>
+        <p class="muted">Lokale accounts, berichten, oproepen, verhalen en shorts.</p>
       </div>
 
       <div class="tabs">
@@ -293,7 +345,7 @@
       </div>
       <nav class="nav-list" aria-label="Hoofdnavigatie">
         <button class="nav-btn active" data-route="home" type="button">Home</button>
-        <button class="nav-btn" data-route="videos" type="button">Video's</button>
+        <button class="nav-btn" data-route="videos" type="button">Shorts</button>
         <button class="nav-btn" data-route="chats" type="button">Chats</button>
         <button class="nav-btn" data-route="chapters" type="button">Hoofdstuk</button>
         <button class="nav-btn" data-route="friends" type="button">Vrienden</button>
@@ -326,8 +378,8 @@
       <section id="route-videos" class="route stack hidden">
         <div class="section-head">
           <div>
-            <h2>Video's</h2>
-            <p class="muted">Scrol verticaal door filmpjes. Weergaven en kijktijd worden bijgehouden.</p>
+            <h2>Shorts</h2>
+            <p class="muted">Scrol verticaal door alle geposte filmpjes. Voeg tekst en muziek toe bij het uploaden.</p>
           </div>
           <div class="row">
             <select id="video-sort" style="width:auto;">
@@ -484,8 +536,8 @@
 
   <script>
     (function () {
-      const DB_KEY = "kader_local_db_v4";
-      const IDB_NAME = "kader_media_db_v4";
+      const DB_KEY = "kader_local_db_v5";
+      const IDB_NAME = "kader_media_db_v5";
       const IDB_STORE = "media";
 
       function emptyDb() {
@@ -922,20 +974,62 @@
         }
       }
 
+      // Shorts Upload + Editor (text overlay + music)
       document.getElementById("btn-open-video-modal").addEventListener("click", () => {
         openModal(`
-          <div class="section-head" style="margin-bottom:0;"><h3>Filmpje posten</h3><button type="button" data-close-modal>Sluit</button></div>
+          <div class="section-head" style="margin-bottom:0;">
+            <h3>Short uploaden &amp; bewerken</h3>
+            <button type="button" data-close-modal>Sluit</button>
+          </div>
           <div class="stack">
-            <div class="field"><label>Videobestand</label><input id="video-file" type="file" accept="video/*" /></div>
-            <div class="field"><label>Titel</label><input id="video-title" type="text" /></div>
+            <div class="field">
+              <label>Videobestand</label>
+              <input id="video-file" type="file" accept="video/*" />
+            </div>
+            <div class="field">
+              <label>Titel / bijschrift</label>
+              <input id="video-title" type="text" placeholder="Korte titel onder het filmpje" />
+            </div>
+            <div class="field">
+              <label>Tekst op het filmpje (optioneel)</label>
+              <input id="video-overlay-text" type="text" placeholder="Bijv. Kijk dit!" />
+            </div>
+            <div class="field">
+              <label>Positie van de tekst</label>
+              <select id="video-overlay-pos">
+                <option value="top">Boven</option>
+                <option value="center">Midden</option>
+                <option value="bottom" selected>Onder</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Muziekje / audio toevoegen (optioneel)</label>
+              <input id="video-music-file" type="file" accept="audio/*" />
+            </div>
+            <div id="video-modal-err" class="error-msg"></div>
             <button id="btn-save-video" class="primary" type="button">Publiceren</button>
           </div>
         `, (card) => {
           card.querySelector("#btn-save-video").addEventListener("click", async () => {
+            const errEl = card.querySelector("#video-modal-err");
+            errEl.textContent = "";
             const file = card.querySelector("#video-file").files[0];
-            if (!file) return;
+            if (!file) { errEl.textContent = "Kies eerst een videobestand."; return; }
+            const musicFile = card.querySelector("#video-music-file").files[0];
             const mediaId = await putMedia(file);
-            db.videos.unshift({ id: makeId("v"), userId: me().id, mediaId, title: card.querySelector("#video-title").value.trim(), views: 0, totalWatchSeconds: 0, createdAt: Date.now() });
+            const musicMediaId = musicFile ? await putMedia(musicFile) : null;
+            db.videos.unshift({
+              id: makeId("v"),
+              userId: me().id,
+              mediaId,
+              musicMediaId,
+              title: card.querySelector("#video-title").value.trim(),
+              overlayText: card.querySelector("#video-overlay-text").value.trim(),
+              overlayPos: card.querySelector("#video-overlay-pos").value || "bottom",
+              views: 0,
+              totalWatchSeconds: 0,
+              createdAt: Date.now()
+            });
             saveDb(); closeModal(); renderVideos();
           });
         });
@@ -946,6 +1040,7 @@
       function stopVideoWatchTracking() {
         if (videoObserver) { videoObserver.disconnect(); videoObserver = null; }
         if (activeWatchTimer) { clearInterval(activeWatchTimer); activeWatchTimer = null; }
+        document.querySelectorAll("#video-feed audio").forEach(a => { a.pause(); });
       }
 
       async function renderVideos() {
@@ -954,21 +1049,64 @@
         feed.innerHTML = "";
         const sortMode = document.getElementById("video-sort").value;
         const list = db.videos.slice().sort((a, b) => sortMode === "newest" ? b.createdAt - a.createdAt : (b.totalWatchSeconds - a.totalWatchSeconds || b.views - a.views));
-        if (!list.length) { feed.innerHTML = `<div class="card"><p class="muted">Nog geen filmpjes geplaatst.</p></div>`; return; }
+        if (!list.length) {
+          feed.innerHTML = `<div class="card"><p class="muted">Nog geen filmpjes geplaatst. Tik op <strong>+ Filmpje</strong> om er een te uploaden!</p></div>`;
+          return;
+        }
 
         const counted = new Set();
-        let currentVidEl = null, currentVidId = null;
+        let currentVidEl = null, currentAudioEl = null, currentVidId = null;
+
         for (const vid of list) {
           const author = db.users[vid.userId];
           const src = await getMedia(vid.mediaId);
           if (!src || !author) continue;
+          const musicSrc = vid.musicMediaId ? await getMedia(vid.musicMediaId) : null;
+
           const slide = document.createElement("div");
-          slide.className = "video-slide"; slide.dataset.videoId = vid.id;
+          slide.className = "video-slide";
+          slide.dataset.videoId = vid.id;
           slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>${escapeHtml(author.displayName)}</strong><span class="muted" id="vstats-${vid.id}">${vid.views}x • ${Math.round(vid.totalWatchSeconds)}s</span></div>`;
+
+          const stage = document.createElement("div");
+          stage.className = "video-stage";
+
           const vEl = document.createElement("video");
-          vEl.src = src; vEl.controls = true; vEl.playsInline = true; vEl.loop = true;
-          slide.appendChild(vEl);
-          if (vid.title) { const p = document.createElement("p"); p.textContent = vid.title; slide.appendChild(p); }
+          vEl.src = src;
+          vEl.controls = true;
+          vEl.playsInline = true;
+          vEl.loop = true;
+          stage.appendChild(vEl);
+
+          if (vid.overlayText) {
+            const ov = document.createElement("div");
+            ov.className = "video-overlay-text pos-" + (vid.overlayPos || "bottom");
+            ov.textContent = vid.overlayText;
+            stage.appendChild(ov);
+          }
+
+          let aEl = null;
+          if (musicSrc) {
+            aEl = document.createElement("audio");
+            aEl.src = musicSrc;
+            aEl.loop = true;
+            stage.appendChild(aEl);
+            vEl.addEventListener("play", () => { if (aEl) { aEl.currentTime = vEl.currentTime % (aEl.duration || 9999); aEl.play().catch(() => {}); } });
+            vEl.addEventListener("pause", () => { if (aEl) aEl.pause(); });
+          }
+
+          slide.appendChild(stage);
+          if (vid.title) {
+            const p = document.createElement("p");
+            p.textContent = vid.title;
+            slide.appendChild(p);
+          }
+          if (musicSrc) {
+            const mNote = document.createElement("span");
+            mNote.className = "muted";
+            mNote.textContent = "♪ Met toegevoegde muziek";
+            slide.appendChild(mNote);
+          }
           feed.appendChild(slide);
         }
 
@@ -976,20 +1114,32 @@
           videoObserver = new IntersectionObserver((entries) => {
             for (const entry of entries) {
               const vEl = entry.target.querySelector("video");
+              const aEl = entry.target.querySelector("audio");
               const vidId = entry.target.dataset.videoId;
               if (!vEl || !vidId) continue;
               if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-                if (currentVidEl && currentVidEl !== vEl) currentVidEl.pause();
+                if (currentVidEl && currentVidEl !== vEl) {
+                  currentVidEl.pause();
+                  if (currentAudioEl) currentAudioEl.pause();
+                }
                 vEl.play().catch(() => {});
-                currentVidEl = vEl; currentVidId = vidId;
+                currentVidEl = vEl;
+                currentAudioEl = aEl || null;
+                currentVidId = vidId;
                 if (!counted.has(vidId)) {
                   counted.add(vidId);
                   const t = db.videos.find(x => x.id === vidId);
-                  if (t) { t.views += 1; saveDb(); const st = document.getElementById("vstats-" + vidId); if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`; }
+                  if (t) {
+                    t.views += 1;
+                    saveDb();
+                    const st = document.getElementById("vstats-" + vidId);
+                    if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`;
+                  }
                 }
               } else if (!entry.isIntersecting) {
                 vEl.pause();
-                if (currentVidId === vidId) { currentVidId = null; currentVidEl = null; }
+                if (aEl) aEl.pause();
+                if (currentVidId === vidId) { currentVidId = null; currentVidEl = null; currentAudioEl = null; }
               }
             }
           }, { root: feed, threshold: [0, 0.65] });
@@ -1000,7 +1150,8 @@
           if (!currentVidId || !currentVidEl || currentVidEl.paused) return;
           const t = db.videos.find(x => x.id === currentVidId);
           if (!t) return;
-          t.totalWatchSeconds += 1; saveDb();
+          t.totalWatchSeconds += 1;
+          saveDb();
           const st = document.getElementById("vstats-" + currentVidId);
           if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`;
         }, 1000);
@@ -1250,6 +1401,32 @@
           editBtn.className = "primary"; editBtn.type = "button"; editBtn.textContent = "Aanpassen";
           editBtn.addEventListener("click", openEditProfileModal);
           actionsEl.appendChild(editBtn);
+        }
+
+        const postsGrid = document.getElementById("profile-posts-grid");
+        postsGrid.innerHTML = "";
+        const userPosts = db.posts.filter(p => p.userId === target.id);
+        for (const p of userPosts) {
+          const item = document.createElement("div");
+          item.className = "card stack";
+          if (p.mediaId) {
+            const src = await getMedia(p.mediaId);
+            if (src) item.innerHTML += `<img src="${src}" class="post-media" style="margin-top:0;max-height:180px;" />`;
+          }
+          if (p.text) item.innerHTML += `<p>${escapeHtml(p.text)}</p>`;
+          postsGrid.appendChild(item);
+        }
+
+        const videosGrid = document.getElementById("profile-videos-grid");
+        videosGrid.innerHTML = "";
+        const userVideos = db.videos.filter(v => v.userId === target.id);
+        for (const v of userVideos) {
+          const src = await getMedia(v.mediaId);
+          const item = document.createElement("div");
+          item.className = "card stack";
+          if (src) item.innerHTML += `<video src="${src}" controls playsinline style="width:100%;max-height:180px;border-radius:8px;background:#000;"></video>`;
+          item.innerHTML += `<div>${escapeHtml(v.title || "")}</div><span class="muted">${v.views}x • ${Math.round(v.totalWatchSeconds)}s</span>`;
+          videosGrid.appendChild(item);
         }
       }
 
