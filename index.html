@@ -437,6 +437,7 @@
     let currentCall = null;
     let activeLocalStream = null;
     let activeCallDocId = null;
+    let unsubCallStatus = null;
     let pendingIncomingCallDoc = null;
     let ringtoneTimer = null;
     let isMuted = false;
@@ -493,11 +494,7 @@
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
         const n = new Notification(title, { body, tag: "kader-alert", renotify: true });
-        n.onclick = () => {
-          window.focus();
-          n.close();
-          if (onClick) onClick();
-        };
+        n.onclick = () => { window.focus(); n.close(); if (onClick) onClick(); };
       } catch (e) {}
     }
 
@@ -542,8 +539,9 @@
       peer.on("disconnected", () => { setPeerBadge(false, "Herverbinden..."); try { peer.reconnect(); } catch (e) {} });
       peer.on("call", (call) => {
         if (activeLocalStream) {
+          const withVideo = activeLocalStream.getVideoTracks().length > 0;
           call.answer(activeLocalStream);
-          attachCallHandlers(call, activeLocalStream.getVideoTracks().length > 0, document.getElementById("fs-call-title").textContent, "");
+          attachCallHandlers(call, withVideo, document.getElementById("fs-call-title").textContent, "");
         }
       });
     }
@@ -565,7 +563,7 @@
 
     function attachCallHandlers(call, withVideo, otherName, otherAvatar) {
       if (currentCall && currentCall !== call) { try { currentCall.close(); } catch (e) {} }
-      currentCall = call;
+      if (call) currentCall = call;
       isMuted = false; isCamOff = false;
       document.getElementById("btn-fs-mute").textContent = "Dempen";
       const camBtn = document.getElementById("btn-fs-cam");
@@ -580,7 +578,9 @@
 
       fs.classList.remove("hidden");
       document.getElementById("fs-call-title").textContent = otherName || "Gesprek";
-      document.getElementById("fs-call-status").textContent = withVideo ? "Videogesprek actief" : "Audio-oproep actief";
+      if (call) {
+        document.getElementById("fs-call-status").textContent = withVideo ? "Videogesprek actief" : "Audio-oproep actief";
+      }
       setAvatarBox(document.getElementById("fs-remote-avatar"), otherName, otherAvatar);
       setAvatarBox(document.getElementById("fs-local-avatar"), currentProfile?.displayName, currentProfile?.avatarUrl);
 
@@ -589,12 +589,14 @@
       audioStage.classList.toggle("hidden", withVideo);
 
       if (activeLocalStream && withVideo) { lVid.srcObject = activeLocalStream; lVid.play().catch(() => {}); }
-      call.on("stream", (stream) => {
-        if (withVideo) { rVid.srcObject = stream; rVid.play().catch(() => {}); }
-        else { rAud.srcObject = stream; rAud.play().catch(() => {}); }
-      });
-      call.on("close", () => stopCall(false));
-      call.on("error", () => stopCall(false));
+      if (call) {
+        call.on("stream", (stream) => {
+          if (withVideo) { rVid.srcObject = stream; rVid.play().catch(() => {}); }
+          else { rAud.srcObject = stream; rAud.play().catch(() => {}); }
+        });
+        call.on("close", () => stopCall(false));
+        call.on("error", () => stopCall(false));
+      }
     }
 
     async function startCall(withVideo) {
@@ -616,10 +618,21 @@
         });
         activeCallDocId = callDoc.id;
 
-        const call = peer.call(toPeerId(activeChatUid), activeLocalStream, {
-          metadata: { video: hasVideo, callerName: currentProfile?.displayName || currentProfile?.username, callerAvatar: currentProfile?.avatarUrl || "" }
+        // Eerst "Overgaan..." tonen tot de andere opneemt
+        attachCallHandlers(null, hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
+        document.getElementById("fs-call-status").textContent = "Overgaan... wachten tot de ander opneemt";
+
+        if (unsubCallStatus) unsubCallStatus();
+        unsubCallStatus = onSnapshot(doc(db, "calls", callDoc.id), (s) => {
+          if (!s.exists()) { stopCall(false); return; }
+          if (s.data().status === "accepted") {
+            if (unsubCallStatus) { unsubCallStatus(); unsubCallStatus = null; }
+            const call = peer.call(toPeerId(activeChatUid), activeLocalStream, {
+              metadata: { video: hasVideo, callerName: currentProfile?.displayName || currentProfile?.username, callerAvatar: currentProfile?.avatarUrl || "" }
+            });
+            attachCallHandlers(call, hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
+          }
         });
-        attachCallHandlers(call, hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
       } catch (err) {
         alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
         stopCall(false);
@@ -628,6 +641,7 @@
 
     async function stopCall(notifyFirestore = true) {
       stopRingtone();
+      if (unsubCallStatus) { unsubCallStatus(); unsubCallStatus = null; }
       document.getElementById("incoming-call-banner").classList.add("hidden");
       document.getElementById("fullscreen-call").classList.add("hidden");
       if (notifyFirestore && activeCallDocId) {
@@ -665,11 +679,10 @@
       try {
         activeLocalStream = await getSafeStream(Boolean(data.video));
         const hasVideo = activeLocalStream.getVideoTracks().length > 0;
+        attachCallHandlers(null, hasVideo, data.fromName, data.fromAvatar);
+        document.getElementById("fs-call-status").textContent = "Verbinden...";
+        // De beller krijgt nu status 'accepted' door en start direct de audio/video-stroom
         await updateDoc(doc(db, "calls", activeCallDocId), { status: "accepted" });
-        const call = peer.call(toPeerId(data.fromUid), activeLocalStream, {
-          metadata: { video: hasVideo, callerName: currentProfile?.displayName || currentProfile?.username }
-        });
-        attachCallHandlers(call, hasVideo, data.fromName, data.fromAvatar);
       } catch (err) {
         alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
         stopCall(true);
