@@ -420,7 +420,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // STUN servers voor native WebRTC (zonder PeerJS)
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
@@ -443,13 +442,13 @@
     let localStream = null;
     let activeCallDocId = null;
     let pendingIncomingCall = null;
+    let pendingCandidates = [];
     let unsubCallDoc = null;
     let unsubCandidates = null;
     let ringtoneTimer = null;
     let isMuted = false;
     let isCamOff = false;
     let isCleaningUp = false;
-    // Voorkom dat oude oproepen uit Firestore afgaan bij het openen van de site
     const appStartTime = Date.now();
 
     function toEmail(username) { return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local"; }
@@ -465,8 +464,7 @@
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 zacht akkoord
-        notes.forEach((freq, i) => {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "triangle";
@@ -576,6 +574,9 @@
     }
 
     async function getMediaStream(withVideo) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Open de site via https:// in Chrome of Safari.");
+      }
       try {
         return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
       } catch (err) {
@@ -590,8 +591,7 @@
       const rAud = document.getElementById("fs-remote-audio");
 
       connection.ontrack = (event) => {
-        const stream = event.streams[0];
-        if (!stream) return;
+        const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
         document.getElementById("fs-call-status").textContent = "Verbonden!";
         if (withVideo) {
           rVid.srcObject = stream;
@@ -632,6 +632,7 @@
 
         const callRef = doc(collection(db, "calls"));
         activeCallDocId = callRef.id;
+        pendingCandidates = [];
         const callerCandidatesCol = collection(callRef, "callerCandidates");
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
 
@@ -655,28 +656,33 @@
 
         showCallUI(hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "", "Overgaan...");
 
-        // Luister naar antwoord of ophangen door de ander
         unsubCallDoc = onSnapshot(callRef, async (snap) => {
-          if (!snap.exists()) {
-            endCall(false);
-            return;
-          }
+          if (!snap.exists()) { endCall(false); return; }
           const data = snap.data();
           if (data.answer && pc && !pc.currentRemoteDescription) {
             document.getElementById("fs-call-status").textContent = "Verbinden...";
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            for (const c of pendingCandidates) {
+              pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+            }
+            pendingCandidates = [];
           }
         });
 
         unsubCandidates = onSnapshot(calleeCandidatesCol, (snap) => {
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
-              pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+              const data = change.doc.data();
+              if (pc.currentRemoteDescription) {
+                pc.addIceCandidate(new RTCIceCandidate(data)).catch(() => {});
+              } else {
+                pendingCandidates.push(data);
+              }
             }
           });
         });
       } catch (err) {
-        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
+        alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ").");
         endCall(true);
       }
     }
@@ -686,6 +692,7 @@
       document.getElementById("incoming-call-banner").classList.add("hidden");
       activeCallDocId = callDocId;
       pendingIncomingCall = null;
+      pendingCandidates = [];
       const callRef = doc(db, "calls", callDocId);
 
       try {
@@ -718,7 +725,6 @@
           answer: { type: answer.type, sdp: answer.sdp }
         });
 
-        // Als de beller aflegt (document verwijderd), leg hier ook direct af
         unsubCallDoc = onSnapshot(callRef, (snap) => {
           if (!snap.exists()) endCall(false);
         });
@@ -726,12 +732,17 @@
         unsubCandidates = onSnapshot(callerCandidatesCol, (snap) => {
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
-              pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+              const cdata = change.doc.data();
+              if (pc.currentRemoteDescription) {
+                pc.addIceCandidate(new RTCIceCandidate(cdata)).catch(() => {});
+              } else {
+                pendingCandidates.push(cdata);
+              }
             }
           });
         });
       } catch (err) {
-        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
+        alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ").");
         endCall(true);
       }
     }
@@ -749,6 +760,7 @@
       const idToDelete = activeCallDocId || pendingIncomingCall?.id;
       activeCallDocId = null;
       pendingIncomingCall = null;
+      pendingCandidates = [];
 
       if (pc) {
         try { pc.close(); } catch (e) {}
@@ -913,7 +925,6 @@
         snap.docChanges().forEach(change => {
           const data = change.doc.data();
           if (change.type === "added" && data.status === "ringing") {
-            // Voorkom dat oude oproepen uit de database automatisch afgaan bij openen
             if (data.createdAtMs && data.createdAtMs < appStartTime - 5000) return;
             if (activeCallDocId || pendingIncomingCall) return;
 
