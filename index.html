@@ -534,9 +534,23 @@
     function initPeer(uid) {
       if (typeof Peer === "undefined") { setPeerBadge(false, "Geen belserver"); return; }
       if (peer && !peer.destroyed) { if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } return; }
-      peer = new Peer(toPeerId(uid), { debug: 0 });
+      peer = new Peer(toPeerId(uid), {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" },
+            { urls: "stun:global.stun.twilio.com:3478" }
+          ]
+        }
+      });
       peer.on("open", () => setPeerBadge(true, "Cloud"));
       peer.on("disconnected", () => { setPeerBadge(false, "Herverbinden..."); try { peer.reconnect(); } catch (e) {} });
+      peer.on("error", (err) => {
+        console.error("PeerJS fout:", err);
+        const st = document.getElementById("fs-call-status");
+        if (st) st.textContent = "Verbindingsfout: " + (err.type || err.message);
+      });
       peer.on("call", (call) => {
         if (activeLocalStream) {
           const withVideo = activeLocalStream.getVideoTracks().length > 0;
@@ -579,7 +593,7 @@
       fs.classList.remove("hidden");
       document.getElementById("fs-call-title").textContent = otherName || "Gesprek";
       if (call) {
-        document.getElementById("fs-call-status").textContent = withVideo ? "Videogesprek actief" : "Audio-oproep actief";
+        document.getElementById("fs-call-status").textContent = withVideo ? "Videogesprek verbinden..." : "Audio-oproep verbinden...";
       }
       setAvatarBox(document.getElementById("fs-remote-avatar"), otherName, otherAvatar);
       setAvatarBox(document.getElementById("fs-local-avatar"), currentProfile?.displayName, currentProfile?.avatarUrl);
@@ -591,8 +605,18 @@
       if (activeLocalStream && withVideo) { lVid.srcObject = activeLocalStream; lVid.play().catch(() => {}); }
       if (call) {
         call.on("stream", (stream) => {
-          if (withVideo) { rVid.srcObject = stream; rVid.play().catch(() => {}); }
-          else { rAud.srcObject = stream; rAud.play().catch(() => {}); }
+          document.getElementById("fs-call-status").textContent = "Verbonden!";
+          if (withVideo) {
+            rVid.srcObject = stream;
+            rVid.muted = false;
+            rVid.play().catch(() => {
+              document.getElementById("fs-call-status").textContent = "Tik op het scherm voor beeld/geluid";
+            });
+          } else {
+            rAud.srcObject = stream;
+            rAud.muted = false;
+            rAud.play().catch(() => {});
+          }
         });
         call.on("close", () => stopCall(false));
         call.on("error", () => stopCall(false));
@@ -618,7 +642,6 @@
         });
         activeCallDocId = callDoc.id;
 
-        // Eerst "Overgaan..." tonen tot de andere opneemt
         attachCallHandlers(null, hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
         document.getElementById("fs-call-status").textContent = "Overgaan... wachten tot de ander opneemt";
 
@@ -681,7 +704,6 @@
         const hasVideo = activeLocalStream.getVideoTracks().length > 0;
         attachCallHandlers(null, hasVideo, data.fromName, data.fromAvatar);
         document.getElementById("fs-call-status").textContent = "Verbinden...";
-        // De beller krijgt nu status 'accepted' door en start direct de audio/video-stroom
         await updateDoc(doc(db, "calls", activeCallDocId), { status: "accepted" });
       } catch (err) {
         alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
@@ -703,6 +725,14 @@
       isCamOff = !isCamOff;
       tracks.forEach(t => { t.enabled = !isCamOff; });
       document.getElementById("btn-fs-cam").textContent = isCamOff ? "Camera aan" : "Camera uit";
+    });
+
+    // Tikken op het belscherm forceert afspelen op mobiele browsers als autoplay geblokkeerd was
+    document.getElementById("fullscreen-call").addEventListener("click", () => {
+      const rv = document.getElementById("fs-remote-video");
+      const ra = document.getElementById("fs-remote-audio");
+      if (rv && rv.srcObject) rv.play().catch(() => {});
+      if (ra && ra.srcObject) ra.play().catch(() => {});
     });
 
     // Modal
