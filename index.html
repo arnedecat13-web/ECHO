@@ -219,7 +219,7 @@
     <div class="auth-card">
       <div>
         <div class="brand-title">KADER</div>
-        <p class="muted">Online verbonden via Firebase — WebRTC met Debug.</p>
+        <p class="muted">Online verbonden via Firebase — WebRTC met eigen TURN.</p>
       </div>
       <div class="tabs">
         <button id="tab-login" class="active" type="button">Inloggen</button>
@@ -285,7 +285,7 @@
         <div class="section-head">
           <div>
             <h2>Live Chats &amp; Bellen</h2>
-            <p class="muted">WebRTC met live debug-logboek op het belscherm.</p>
+            <p class="muted">WebRTC met jouw eigen Metered TURN-server.</p>
           </div>
         </div>
         <div class="chat-layout">
@@ -440,16 +440,31 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Plak hier je eigen TURN-gegevens als je er hebt voor 5G-verbindingen
+    // Jouw eigen Metered TURN-server gegevens
     const RTC_CONFIG = {
       iceServers: [
+        { urls: "stun:stun.relay.metered.ca:80" },
         { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-        // ,{
-        //   urls: "PLAK_HIER_JOUW_TURN_URL",
-        //   username: "PLAK_HIER_JOUW_USERNAME",
-        //   credential: "PLAK_HIER_JOUW_CREDENTIAL"
-        // }
+        {
+          urls: "turn:global.relay.metered.ca:80",
+          username: "e89da50f2750964858c05dcd",
+          credential: "aAfQ2ScXB0q28bj6"
+        },
+        {
+          urls: "turn:global.relay.metered.ca:80?transport=tcp",
+          username: "e89da50f2750964858c05dcd",
+          credential: "aAfQ2ScXB0q28bj6"
+        },
+        {
+          urls: "turn:global.relay.metered.ca:443",
+          username: "e89da50f2750964858c05dcd",
+          credential: "aAfQ2ScXB0q28bj6"
+        },
+        {
+          urls: "turns:global.relay.metered.ca:443?transport=tcp",
+          username: "e89da50f2750964858c05dcd",
+          credential: "aAfQ2ScXB0q28bj6"
+        }
       ]
     };
 
