@@ -337,7 +337,11 @@
 
       <section id="route-settings" class="route stack hidden">
         <div class="card stack">
-          <h2>Weergave &amp; Account</h2>
+          <h2>Meldingen, Weergave &amp; Account</h2>
+          <div class="row">
+            <button id="btn-enable-notif" class="primary" type="button">Meldingen aanzetten</button>
+            <span id="notif-status" class="muted" style="font-size:0.88rem;"></span>
+          </div>
           <div class="row">
             <button id="btn-theme-toggle" type="button">Donker / Licht</button>
             <button id="btn-logout" type="button">Uitloggen</button>
@@ -475,6 +479,38 @@
     }
     function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
 
+    // Browser-meldingen (Notification API)
+    function updateNotifStatus() {
+      const el = document.getElementById("notif-status");
+      if (!el) return;
+      if (!("Notification" in window)) { el.textContent = "Niet ondersteund in deze browser."; return; }
+      if (Notification.permission === "granted") el.textContent = "Status: Aan";
+      else if (Notification.permission === "denied") el.textContent = "Status: Geblokkeerd in browser";
+      else el.textContent = "Status: Uit";
+    }
+
+    function sendBrowserNotification(title, body, onClick) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const n = new Notification(title, { body, tag: "kader-alert", renotify: true });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+          if (onClick) onClick();
+        };
+      } catch (e) {}
+    }
+
+    document.getElementById("btn-enable-notif").addEventListener("click", async () => {
+      if (!("Notification" in window)) { alert("Deze browser ondersteunt geen meldingen."); return; }
+      const perm = await Notification.requestPermission();
+      updateNotifStatus();
+      if (perm === "granted") {
+        playBeep(660, 0.15);
+        sendBrowserNotification("KADER", "Browser-meldingen staan aan!");
+      }
+    });
+
     function showMsgToast(senderUid, senderName, text) {
       toastSenderUid = senderUid;
       document.getElementById("msg-toast-from").textContent = senderName;
@@ -484,6 +520,11 @@
       playBeep(580, 0.16);
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 5000);
+
+      sendBrowserNotification(senderName, text, async () => {
+        const s = await getDoc(doc(db, "users", senderUid));
+        if (s.exists()) { openChat(s.data()); navigate("chats"); }
+      });
     }
 
     document.getElementById("msg-toast").addEventListener("click", async () => {
@@ -500,7 +541,6 @@
       peer.on("open", () => setPeerBadge(true, "Cloud"));
       peer.on("disconnected", () => { setPeerBadge(false, "Herverbinden..."); try { peer.reconnect(); } catch (e) {} });
       peer.on("call", (call) => {
-        // Automatisch opnemen wanneer de oproep al via Firestore is geaccepteerd
         if (activeLocalStream) {
           call.answer(activeLocalStream);
           attachCallHandlers(call, activeLocalStream.getVideoTracks().length > 0, document.getElementById("fs-call-title").textContent, "");
@@ -715,6 +755,7 @@
       initPeer(user.uid);
       subscribeAll();
       navigate(currentRoute);
+      updateNotifStatus();
     });
 
     document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => navigate(btn.dataset.route)));
@@ -725,6 +766,7 @@
       if (route === "profile") renderProfile();
       if (route === "friends") renderFriends();
       if (route === "chats") renderChatThreads();
+      if (route === "settings") updateNotifStatus();
     }
 
     let listenersStarted = false;
@@ -763,7 +805,7 @@
         });
       });
 
-      // Live inkomende oproepen via Firestore (werkt op ELKE pagina zonder verversen)
+      // Live inkomende oproepen via Firestore
       onSnapshot(query(collection(db, "calls"), where("toUid", "==", currentUser.uid)), (snap) => {
         snap.docChanges().forEach(change => {
           const data = change.doc.data();
@@ -774,6 +816,10 @@
             setAvatarBox(document.getElementById("incoming-caller-avatar"), data.fromName, data.fromAvatar);
             document.getElementById("incoming-call-banner").classList.remove("hidden");
             playRingtoneLoop();
+            sendBrowserNotification(
+              (data.fromName || "Vriend") + " belt je",
+              data.video ? "Videogesprek op KADER — tik om op te nemen" : "Audio-oproep op KADER — tik om op te nemen"
+            );
           }
           if (change.type === "removed" && (pendingIncomingCallDoc?.id === change.doc.id || activeCallDocId === change.doc.id)) {
             stopCall(false);
@@ -781,12 +827,12 @@
         });
       });
 
-      // Live meldingen voor nieuwe berichten (ook als je op een andere pagina zit!)
+      // Live meldingen voor nieuwe berichten
       onSnapshot(query(collection(db, "notifications"), where("toUid", "==", currentUser.uid)), (snap) => {
         snap.docChanges().forEach(async (change) => {
           if (change.type !== "added") return;
           const n = change.doc.data();
-          if (currentRoute !== "chats" || activeChatUid !== n.fromUid) {
+          if (currentRoute !== "chats" || activeChatUid !== n.fromUid || document.hidden) {
             showMsgToast(n.fromUid, n.fromName || "Nieuw bericht", n.text || "Stuurde een bericht");
           }
           try { await deleteDoc(doc(db, "notifications", change.doc.id)); } catch (e) {}
