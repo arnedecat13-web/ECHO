@@ -249,7 +249,8 @@
       position: relative;
       z-index: 3;
       display: flex;
-      gap: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
     }
@@ -259,7 +260,7 @@
       border-color: #d94c56 !important;
       color: #fff !important;
       border-radius: 999px;
-      padding: 12px 24px;
+      padding: 12px 22px;
       font-weight: 600;
     }
 
@@ -268,7 +269,7 @@
       border-color: #3f9c60 !important;
       color: #fff !important;
       border-radius: 999px;
-      padding: 12px 24px;
+      padding: 12px 22px;
       font-weight: 600;
     }
 
@@ -341,7 +342,7 @@
       <div class="row">
         <strong class="brand-title" style="font-size:1.1rem;">KADER</strong>
         <span id="current-user-pill" class="muted"></span>
-        <span class="muted" style="font-size:0.8rem;"><span class="status-dot online"></span>Cloud</span>
+        <span class="muted" style="font-size:0.8rem;"><span class="status-dot online" id="peer-dot"></span><span id="peer-status-text">Cloud</span></span>
       </div>
       <nav class="nav-list" aria-label="Hoofdnavigatie">
         <button class="nav-btn active" data-route="home" type="button">Home</button>
@@ -498,7 +499,8 @@
     </div>
 
     <div class="call-controls">
-      <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 18px;">Dempen</button>
+      <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 16px;">Dempen</button>
+      <button id="btn-fs-cam" type="button" style="border-radius:999px;padding:12px 16px;">Camera uit</button>
       <button id="btn-fs-hangup" class="call-btn-hangup" type="button">Ophangen</button>
     </div>
   </div>
@@ -555,13 +557,14 @@
     let activeChatUser = null;
     let unsubChat = null;
 
-    // PeerJS voor live bellen met volledig scherm & ringtoon
+    // PeerJS voor live bellen met volledig scherm, ringtoon, mute & camera uit
     let peer = null;
     let currentCall = null;
     let activeLocalStream = null;
     let pendingIncomingCall = null;
     let ringtoneTimer = null;
     let isMuted = false;
+    let isCamOff = false;
 
     function toEmail(username) {
       return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local";
@@ -574,6 +577,13 @@
     }
     function initials(name) {
       return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?";
+    }
+
+    function setPeerBadge(online, text) {
+      const dot = document.getElementById("peer-dot");
+      const label = document.getElementById("peer-status-text");
+      if (dot) dot.classList.toggle("online", Boolean(online));
+      if (label) label.textContent = text;
     }
 
     function playRingtoneLoop() {
@@ -611,8 +621,22 @@
     }
 
     function initPeer(uid) {
-      if (typeof Peer === "undefined" || (peer && !peer.destroyed)) return;
+      if (typeof Peer === "undefined") {
+        setPeerBadge(false, "Geen belserver");
+        return;
+      }
+      if (peer && !peer.destroyed) {
+        if (peer.disconnected) {
+          try { peer.reconnect(); } catch (e) {}
+        }
+        return;
+      }
       peer = new Peer(toPeerId(uid), { debug: 0 });
+      peer.on("open", () => setPeerBadge(true, "Cloud"));
+      peer.on("disconnected", () => {
+        setPeerBadge(false, "Herverbinden...");
+        try { peer.reconnect(); } catch (e) {}
+      });
       peer.on("call", (call) => {
         pendingIncomingCall = call;
         const callerName = (call.metadata && call.metadata.callerName) || "Vriend";
@@ -625,6 +649,18 @@
         document.getElementById("incoming-call-banner").classList.remove("hidden");
         playRingtoneLoop();
       });
+    }
+
+    async function getSafeStream(withVideo) {
+      try {
+        return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+      } catch (err) {
+        // Als camera even bezet is, val terug op alleen audio
+        if (withVideo) {
+          return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        }
+        throw err;
+      }
     }
 
     document.getElementById("btn-decline-call").addEventListener("click", () => {
@@ -643,20 +679,29 @@
       const callerName = (call.metadata && call.metadata.callerName) || "Vriend";
       const callerAvatar = (call.metadata && call.metadata.callerAvatar) || "";
       try {
-        activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantsVideo });
+        activeLocalStream = await getSafeStream(wantsVideo);
+        const hasVideo = activeLocalStream.getVideoTracks().length > 0;
         call.answer(activeLocalStream);
-        attachCallHandlers(call, wantsVideo, callerName, callerAvatar);
+        attachCallHandlers(call, hasVideo, callerName, callerAvatar);
       } catch (err) {
-        alert("Geef toestemming voor microfoon" + (wantsVideo ? " en camera" : "") + " in je browser.");
-        call.close();
+        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + "). Controleer je browserrechten.");
+        try { call.close(); } catch (e) {}
       }
     });
 
     function attachCallHandlers(call, withVideo, otherName, otherAvatar) {
-      if (currentCall && currentCall !== call) currentCall.close();
+      if (currentCall && currentCall !== call) {
+        try { currentCall.close(); } catch (e) {}
+      }
       currentCall = call;
       isMuted = false;
-      document.getElementById("btn-fs-mute").textContent = "Dempen";
+      isCamOff = false;
+
+      const muteBtn = document.getElementById("btn-fs-mute");
+      const camBtn = document.getElementById("btn-fs-cam");
+      muteBtn.textContent = "Dempen";
+      camBtn.textContent = "Camera uit";
+      camBtn.classList.toggle("hidden", !withVideo);
 
       const fs = document.getElementById("fullscreen-call");
       const rVid = document.getElementById("fs-remote-video");
@@ -694,20 +739,24 @@
     }
 
     async function startCall(withVideo) {
-      if (!activeChatUid || !peer) return;
+      if (!activeChatUid) return;
+      if (!peer || peer.destroyed) initPeer(currentUser.uid);
+      if (peer && peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+
       stopCall();
       try {
-        activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+        activeLocalStream = await getSafeStream(withVideo);
+        const hasVideoTrack = activeLocalStream.getVideoTracks().length > 0;
         const call = peer.call(toPeerId(activeChatUid), activeLocalStream, {
           metadata: {
-            video: withVideo,
+            video: hasVideoTrack,
             callerName: currentProfile?.displayName || currentProfile?.username || "Vriend",
             callerAvatar: currentProfile?.avatarUrl || ""
           }
         });
-        attachCallHandlers(call, withVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
+        attachCallHandlers(call, hasVideoTrack, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
       } catch (err) {
-        alert("Microfoon of camera is geblokkeerd. Sta toegang toe in je browserinstellingen.");
+        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + "). Controleer je browserrechten en probeer opnieuw.");
         stopCall();
       }
     }
@@ -717,18 +766,34 @@
       document.getElementById("incoming-call-banner").classList.add("hidden");
       document.getElementById("fullscreen-call").classList.add("hidden");
       if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
-      if (activeLocalStream) { activeLocalStream.getTracks().forEach(t => t.stop()); activeLocalStream = null; }
-      document.getElementById("fs-remote-video").srcObject = null;
-      document.getElementById("fs-local-video").srcObject = null;
-      document.getElementById("fs-remote-audio").srcObject = null;
+      if (activeLocalStream) {
+        activeLocalStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        activeLocalStream = null;
+      }
+      const rv = document.getElementById("fs-remote-video");
+      const lv = document.getElementById("fs-local-video");
+      const ra = document.getElementById("fs-remote-audio");
+      if (rv) rv.srcObject = null;
+      if (lv) lv.srcObject = null;
+      if (ra) ra.srcObject = null;
     }
 
     document.getElementById("btn-fs-hangup").addEventListener("click", stopCall);
+
     document.getElementById("btn-fs-mute").addEventListener("click", () => {
       if (!activeLocalStream) return;
       isMuted = !isMuted;
       activeLocalStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
       document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen";
+    });
+
+    document.getElementById("btn-fs-cam").addEventListener("click", () => {
+      if (!activeLocalStream) return;
+      const tracks = activeLocalStream.getVideoTracks();
+      if (!tracks.length) return;
+      isCamOff = !isCamOff;
+      tracks.forEach(t => { t.enabled = !isCamOff; });
+      document.getElementById("btn-fs-cam").textContent = isCamOff ? "Camera aan" : "Camera uit";
     });
 
     // Modal
