@@ -168,7 +168,7 @@
       cursor: pointer;
     }
 
-    /* Volledig belscherm (schoon, zonder debug-venster) */
+    /* Volledig belscherm */
     .call-fullscreen {
       position: fixed; inset: 0; z-index: 100; background: #0b0d10;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -422,9 +422,12 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // "all": verbindt eerst direct op wifi (sneller, geen haperingen) en via TURN op 5G
     const RTC_CONFIG = {
-      iceTransportPolicy: "relay",
+      iceTransportPolicy: "all",
       iceServers: [
+        { urls: "stun:stun.relay.metered.ca:80" },
+        { urls: "stun:stun.l.google.com:19302" },
         {
           urls: "turn:global.relay.metered.ca:80",
           username: "e89da50f2750964858c05dcd",
@@ -593,10 +596,15 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Open de site via https:// in Chrome of Safari.");
       }
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      };
       try {
-        return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+        return await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: withVideo });
       } catch (err) {
-        if (withVideo) return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        if (withVideo) return await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
         throw err;
       }
     }
