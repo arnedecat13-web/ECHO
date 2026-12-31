@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KADER</title>
-  <!-- PeerJS voor live audio- en videobellen -->
+  <!-- PeerJS voor audio- en videoverbinding -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -48,39 +48,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    button, input, textarea, select {
-      font: inherit;
-      color: inherit;
-      font-size: 16px;
-    }
-
+    button, input, textarea, select { font: inherit; color: inherit; font-size: 16px; }
     button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 12px;
-      min-height: 44px;
-      padding: 10px 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 12px; min-height: 44px; padding: 10px 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
-
     button:hover:not(:disabled) { border-color: var(--accent); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #111316; border-color: var(--accent); font-weight: 600; }
 
-    input, textarea, select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      outline: none;
-    }
-
+    input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; outline: none; }
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     textarea { resize: vertical; min-height: 84px; }
     .hidden { display: none !important; }
@@ -95,22 +74,18 @@
     .field { display: grid; gap: 6px; }
     .field label { font-size: 0.88rem; color: var(--muted); }
     .error-msg { color: var(--danger); font-size: 0.92rem; min-height: 1.2em; }
-    .ok-msg { color: var(--ok); font-size: 0.92rem; min-height: 1.2em; }
 
     /* Shell */
     #app-view { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; }
-
     header.topbar {
       position: sticky; top: 0; z-index: 30;
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 10px 18px; padding-top: calc(10px + env(safe-area-inset-top));
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
-
     .nav-list { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
     .nav-btn { min-height: 40px; padding: 8px 12px; font-size: 0.92rem; white-space: nowrap; }
     .nav-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-
     main.container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 18px 48px; }
 
     @media (max-width: 860px) {
@@ -149,7 +124,6 @@
     .thread-list { display: grid; gap: 8px; align-content: start; }
     .thread-btn { width: 100%; text-align: left; justify-content: flex-start; }
     .thread-btn.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
-
     .chat-panel { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-height: 420px; }
     .messages-box { display: grid; gap: 10px; align-content: start; max-height: 50dvh; overflow-y: auto; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
     .msg { max-width: 86%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); word-break: break-word; }
@@ -177,116 +151,52 @@
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 12, 0.78); display: grid; place-items: center; padding: 14px; }
     .modal-card { width: 100%; max-width: 500px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
 
-    /* Volledig belscherm + inkomende oproep */
-    .call-fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: #0b0d10;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
-    }
-
-    .call-remote-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #000;
-    }
-
-    .call-local-video {
-      position: absolute;
-      top: calc(18px + env(safe-area-inset-top));
-      right: 16px;
-      width: 112px;
-      height: 158px;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.45);
-      background: #111;
-      z-index: 2;
-      transform: scaleX(-1);
-    }
-
-    .call-audio-stage {
-      position: relative;
-      z-index: 2;
-      margin-top: 12vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      text-align: center;
-    }
-
-    .call-avatars-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 22px;
-    }
-
-    .call-avatar-lg {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--surface-2);
-      border: 3px solid var(--accent);
-      display: grid;
-      place-items: center;
-      font-size: 2rem;
-      font-weight: 700;
-      overflow: hidden;
-    }
-
-    .call-controls {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .call-btn-hangup {
-      background: #d94c56 !important;
-      border-color: #d94c56 !important;
-      color: #fff !important;
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-weight: 600;
-    }
-
-    .call-btn-accept {
-      background: #3f9c60 !important;
-      border-color: #3f9c60 !important;
-      color: #fff !important;
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-weight: 600;
-    }
-
-    .incoming-call-card {
+    /* Live berichtmelding */
+    .toast-banner {
       position: fixed;
       top: calc(16px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       width: min(94vw, 380px);
-      z-index: 120;
+      z-index: 110;
       background: var(--surface);
-      border: 2px solid var(--accent);
-      border-radius: 18px;
-      padding: 16px;
-      display: grid;
-      gap: 14px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      cursor: pointer;
+    }
+
+    /* Volledig belscherm + inkomende oproep */
+    .call-fullscreen {
+      position: fixed; inset: 0; z-index: 100; background: #0b0d10;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+    }
+    .call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+    .call-local-video {
+      position: absolute; top: calc(18px + env(safe-area-inset-top)); right: 16px;
+      width: 112px; height: 158px; object-fit: cover; border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.45); background: #111; z-index: 2; transform: scaleX(-1);
+    }
+    .call-audio-stage { position: relative; z-index: 2; margin-top: 12vh; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+    .call-avatars-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+    .call-avatar-lg {
+      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
+      background: var(--surface-2); border: 3px solid var(--accent);
+      display: grid; place-items: center; font-size: 2rem; font-weight: 700; overflow: hidden;
+    }
+    .call-controls { position: relative; z-index: 3; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    .call-btn-hangup { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
+    .call-btn-accept { background: #3f9c60 !important; border-color: #3f9c60 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
+    .incoming-call-card {
+      position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      width: min(94vw, 380px); z-index: 120; background: var(--surface); border: 2px solid var(--accent);
+      border-radius: 18px; padding: 16px; display: grid; gap: 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.65);
     }
   </style>
 </head>
@@ -296,40 +206,22 @@
     <div class="auth-card">
       <div>
         <div class="brand-title">KADER</div>
-        <p class="muted">Online verbonden via Firebase — werkt op laptop én gsm.</p>
+        <p class="muted">Online verbonden via Firebase — werkt live zonder verversen.</p>
       </div>
-
       <div class="tabs">
         <button id="tab-login" class="active" type="button">Inloggen</button>
         <button id="tab-register" type="button">Account maken</button>
       </div>
-
       <div id="login-box" class="stack">
-        <div class="field">
-          <label for="login-username">Gebruikersnaam</label>
-          <input id="login-username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="bijv. arne" />
-        </div>
-        <div class="field">
-          <label for="login-password">Wachtwoord</label>
-          <input id="login-password" type="password" autocomplete="current-password" placeholder="Je wachtwoord" />
-        </div>
+        <div class="field"><label for="login-username">Gebruikersnaam</label><input id="login-username" type="text" autocomplete="username" autocapitalize="none" placeholder="bijv. arne" /></div>
+        <div class="field"><label for="login-password">Wachtwoord</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Je wachtwoord" /></div>
         <div id="login-error" class="error-msg"></div>
         <button id="btn-do-login" class="primary" type="button">Inloggen</button>
       </div>
-
       <div id="register-box" class="stack hidden">
-        <div class="field">
-          <label for="reg-name">Weergavenaam</label>
-          <input id="reg-name" type="text" placeholder="Jouw naam" />
-        </div>
-        <div class="field">
-          <label for="reg-username">Gebruikersnaam (zonder @)</label>
-          <input id="reg-username" type="text" autocapitalize="none" autocorrect="off" placeholder="bijv. arne" />
-        </div>
-        <div class="field">
-          <label for="reg-password">Wachtwoord (min. 6 tekens)</label>
-          <input id="reg-password" type="password" autocomplete="new-password" placeholder="Minstens 6 tekens" />
-        </div>
+        <div class="field"><label for="reg-name">Weergavenaam</label><input id="reg-name" type="text" placeholder="Jouw naam" /></div>
+        <div class="field"><label for="reg-username">Gebruikersnaam (zonder @)</label><input id="reg-username" type="text" autocapitalize="none" placeholder="bijv. arne" /></div>
+        <div class="field"><label for="reg-password">Wachtwoord (min. 6 tekens)</label><input id="reg-password" type="password" autocomplete="new-password" placeholder="Minstens 6 tekens" /></div>
         <div id="reg-error" class="error-msg"></div>
         <button id="btn-do-register" class="primary" type="button">Account aanmaken</button>
       </div>
@@ -355,7 +247,6 @@
     </header>
 
     <main class="container">
-      <!-- HOME / FEED -->
       <section id="route-home" class="route stack">
         <div class="card stack">
           <div class="section-head" style="margin-bottom:0;">
@@ -366,7 +257,6 @@
         </div>
       </section>
 
-      <!-- SHORTS -->
       <section id="route-videos" class="route stack hidden">
         <div class="section-head">
           <div>
@@ -378,12 +268,11 @@
         <div id="video-feed" class="video-feed"></div>
       </section>
 
-      <!-- CHATS -->
       <section id="route-chats" class="route stack hidden">
         <div class="section-head">
           <div>
             <h2>Live Chats &amp; Bellen</h2>
-            <p class="muted">Berichten worden automatisch bewaard in Firestore.</p>
+            <p class="muted">Berichten en oproepen komen direct live binnen.</p>
           </div>
         </div>
         <div class="chat-layout">
@@ -391,7 +280,6 @@
             <strong style="font-size:0.9rem;">Vrienden</strong>
             <div id="chat-threads" class="thread-list"></div>
           </div>
-
           <div class="card chat-panel">
             <div class="section-head" style="margin-bottom:0;">
               <div>
@@ -403,9 +291,7 @@
                 <button id="btn-video-call" type="button" disabled>Video</button>
               </div>
             </div>
-
             <div id="chat-messages" class="messages-box"></div>
-
             <div class="row">
               <input id="chat-text" type="text" placeholder="Typ een bericht..." />
               <button id="btn-send-chat" class="primary" type="button">Stuur</button>
@@ -414,7 +300,6 @@
         </div>
       </section>
 
-      <!-- VRIENDEN -->
       <section id="route-friends" class="route stack hidden">
         <div class="card stack">
           <h2>Vriend zoeken op gebruikersnaam</h2>
@@ -430,7 +315,6 @@
         </div>
       </section>
 
-      <!-- PROFIEL -->
       <section id="route-profile" class="route stack hidden">
         <div class="card" style="padding:0; overflow:hidden;">
           <div id="profile-banner" class="profile-banner" style="background:linear-gradient(135deg, #252c36, #4b5d52);"></div>
@@ -442,9 +326,7 @@
                 <div id="profile-handle" class="muted"></div>
               </div>
             </div>
-            <div class="row">
-              <button id="btn-edit-profile" class="primary" type="button">Aanpassen</button>
-            </div>
+            <div class="row"><button id="btn-edit-profile" class="primary" type="button">Aanpassen</button></div>
           </div>
           <div class="stack" style="padding:0 14px 16px;">
             <p id="profile-bio"></p>
@@ -453,7 +335,6 @@
         </div>
       </section>
 
-      <!-- INSTELLINGEN -->
       <section id="route-settings" class="route stack hidden">
         <div class="card stack">
           <h2>Weergave &amp; Account</h2>
@@ -465,6 +346,15 @@
       </section>
     </main>
   </section>
+
+  <!-- Live berichtmelding -->
+  <div id="msg-toast" class="toast-banner hidden">
+    <div>
+      <strong id="msg-toast-from">Nieuw bericht</strong>
+      <div id="msg-toast-text" class="muted"></div>
+    </div>
+    <span style="color:var(--accent);font-weight:600;">Open</span>
+  </div>
 
   <!-- Inkomende oproep melding met ringtoon -->
   <div id="incoming-call-banner" class="incoming-call-card hidden">
@@ -481,12 +371,11 @@
     </div>
   </div>
 
-  <!-- Volledig belscherm (video of audio met profielfoto's) -->
+  <!-- Volledig belscherm -->
   <div id="fullscreen-call" class="call-fullscreen hidden">
     <video id="fs-remote-video" class="call-remote-video hidden" autoplay playsinline></video>
     <video id="fs-local-video" class="call-local-video hidden" autoplay muted playsinline></video>
     <audio id="fs-remote-audio" autoplay></audio>
-
     <div id="fs-audio-stage" class="call-audio-stage">
       <div class="call-avatars-row">
         <div id="fs-remote-avatar" class="call-avatar-lg"></div>
@@ -497,7 +386,6 @@
         <div id="fs-call-status" class="muted">Verbinden...</div>
       </div>
     </div>
-
     <div class="call-controls">
       <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 16px;">Dempen</button>
       <button id="btn-fs-cam" type="button" style="border-radius:999px;padding:12px 16px;">Camera uit</button>
@@ -511,31 +399,12 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      updateDoc,
-      collection,
-      addDoc,
-      query,
-      where,
-      orderBy,
-      onSnapshot,
-      arrayUnion,
-      getDocs,
-      serverTimestamp
+      getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
+      query, where, orderBy, onSnapshot, arrayUnion, getDocs, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // Jouw Firebase-configuratie (kader-6dab9)
     const firebaseConfig = {
       apiKey: "AIzaSyA8MV75nzuJXoL-kXD5IK06_lR0cRgrmXY",
       authDomain: "kader-6dab9.firebaseapp.com",
@@ -556,150 +425,110 @@
     let activeChatUid = null;
     let activeChatUser = null;
     let unsubChat = null;
+    let toastTimer = null;
+    let toastSenderUid = null;
 
-    // PeerJS voor live bellen met volledig scherm, ringtoon, mute & camera uit
+    // PeerJS + Firestore signaling voor bellen
     let peer = null;
     let currentCall = null;
     let activeLocalStream = null;
-    let pendingIncomingCall = null;
+    let activeCallDocId = null;
+    let pendingIncomingCallDoc = null;
     let ringtoneTimer = null;
     let isMuted = false;
     let isCamOff = false;
 
-    function toEmail(username) {
-      return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local";
-    }
-    function toPeerId(uid) {
-      return "kader-uid-" + String(uid || "").replace(/[^a-zA-Z0-9]/g, "");
-    }
-    function escapeHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function initials(name) {
-      return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?";
-    }
-
+    function toEmail(username) { return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local"; }
+    function toPeerId(uid) { return "kader-uid-" + String(uid || "").replace(/[^a-zA-Z0-9]/g, ""); }
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function initials(name) { return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?"; }
     function setPeerBadge(online, text) {
       const dot = document.getElementById("peer-dot");
       const label = document.getElementById("peer-status-text");
       if (dot) dot.classList.toggle("online", Boolean(online));
       if (label) label.textContent = text;
     }
+    function setAvatarBox(el, name, avatarUrl) {
+      if (avatarUrl) el.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />`;
+      else el.textContent = initials(name || "?");
+    }
 
-    function playRingtoneLoop() {
-      stopRingtone();
+    function playBeep(freq, dur) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const ringOnce = () => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(660, ctx.currentTime);
-          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.25);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.6);
-        };
-        ringOnce();
-        ringtoneTimer = setInterval(ringOnce, 1800);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
       } catch (e) {}
     }
 
-    function stopRingtone() {
-      if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+    function playRingtoneLoop() {
+      stopRingtone();
+      const ringOnce = () => { playBeep(660, 0.25); setTimeout(() => playBeep(880, 0.35), 240); };
+      ringOnce();
+      ringtoneTimer = setInterval(ringOnce, 1800);
+    }
+    function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
+
+    function showMsgToast(senderUid, senderName, text) {
+      toastSenderUid = senderUid;
+      document.getElementById("msg-toast-from").textContent = senderName;
+      document.getElementById("msg-toast-text").textContent = text;
+      const el = document.getElementById("msg-toast");
+      el.classList.remove("hidden");
+      playBeep(580, 0.16);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
-    function setAvatarBox(el, name, avatarUrl) {
-      if (avatarUrl) {
-        el.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />`;
-      } else {
-        el.textContent = initials(name || "?");
-      }
-    }
+    document.getElementById("msg-toast").addEventListener("click", async () => {
+      document.getElementById("msg-toast").classList.add("hidden");
+      if (!toastSenderUid) return;
+      const s = await getDoc(doc(db, "users", toastSenderUid));
+      if (s.exists()) { openChat(s.data()); navigate("chats"); }
+    });
 
     function initPeer(uid) {
-      if (typeof Peer === "undefined") {
-        setPeerBadge(false, "Geen belserver");
-        return;
-      }
-      if (peer && !peer.destroyed) {
-        if (peer.disconnected) {
-          try { peer.reconnect(); } catch (e) {}
-        }
-        return;
-      }
+      if (typeof Peer === "undefined") { setPeerBadge(false, "Geen belserver"); return; }
+      if (peer && !peer.destroyed) { if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } return; }
       peer = new Peer(toPeerId(uid), { debug: 0 });
       peer.on("open", () => setPeerBadge(true, "Cloud"));
-      peer.on("disconnected", () => {
-        setPeerBadge(false, "Herverbinden...");
-        try { peer.reconnect(); } catch (e) {}
-      });
+      peer.on("disconnected", () => { setPeerBadge(false, "Herverbinden..."); try { peer.reconnect(); } catch (e) {} });
       peer.on("call", (call) => {
-        pendingIncomingCall = call;
-        const callerName = (call.metadata && call.metadata.callerName) || "Vriend";
-        const wantsVideo = Boolean(call.metadata && call.metadata.video);
-        const callerAvatar = (call.metadata && call.metadata.callerAvatar) || "";
-
-        document.getElementById("incoming-caller-name").textContent = callerName;
-        document.getElementById("incoming-caller-type").textContent = wantsVideo ? "Videogesprek..." : "Audio-oproep...";
-        setAvatarBox(document.getElementById("incoming-caller-avatar"), callerName, callerAvatar);
-        document.getElementById("incoming-call-banner").classList.remove("hidden");
-        playRingtoneLoop();
+        // Automatisch opnemen wanneer de oproep al via Firestore is geaccepteerd
+        if (activeLocalStream) {
+          call.answer(activeLocalStream);
+          attachCallHandlers(call, activeLocalStream.getVideoTracks().length > 0, document.getElementById("fs-call-title").textContent, "");
+        }
       });
     }
 
     async function getSafeStream(withVideo) {
+      if (activeLocalStream) {
+        const hasV = activeLocalStream.getVideoTracks().length > 0;
+        if (!withVideo || hasV) return activeLocalStream;
+        activeLocalStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        activeLocalStream = null;
+      }
       try {
         return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
       } catch (err) {
-        // Als camera even bezet is, val terug op alleen audio
-        if (withVideo) {
-          return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        }
+        if (withVideo) return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         throw err;
       }
     }
 
-    document.getElementById("btn-decline-call").addEventListener("click", () => {
-      stopRingtone();
-      document.getElementById("incoming-call-banner").classList.add("hidden");
-      if (pendingIncomingCall) { try { pendingIncomingCall.close(); } catch (e) {} pendingIncomingCall = null; }
-    });
-
-    document.getElementById("btn-accept-call").addEventListener("click", async () => {
-      stopRingtone();
-      document.getElementById("incoming-call-banner").classList.add("hidden");
-      if (!pendingIncomingCall) return;
-      const call = pendingIncomingCall;
-      pendingIncomingCall = null;
-      const wantsVideo = Boolean(call.metadata && call.metadata.video);
-      const callerName = (call.metadata && call.metadata.callerName) || "Vriend";
-      const callerAvatar = (call.metadata && call.metadata.callerAvatar) || "";
-      try {
-        activeLocalStream = await getSafeStream(wantsVideo);
-        const hasVideo = activeLocalStream.getVideoTracks().length > 0;
-        call.answer(activeLocalStream);
-        attachCallHandlers(call, hasVideo, callerName, callerAvatar);
-      } catch (err) {
-        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + "). Controleer je browserrechten.");
-        try { call.close(); } catch (e) {}
-      }
-    });
-
     function attachCallHandlers(call, withVideo, otherName, otherAvatar) {
-      if (currentCall && currentCall !== call) {
-        try { currentCall.close(); } catch (e) {}
-      }
+      if (currentCall && currentCall !== call) { try { currentCall.close(); } catch (e) {} }
       currentCall = call;
-      isMuted = false;
-      isCamOff = false;
-
-      const muteBtn = document.getElementById("btn-fs-mute");
+      isMuted = false; isCamOff = false;
+      document.getElementById("btn-fs-mute").textContent = "Dempen";
       const camBtn = document.getElementById("btn-fs-cam");
-      muteBtn.textContent = "Dempen";
       camBtn.textContent = "Camera uit";
       camBtn.classList.toggle("hidden", !withVideo);
 
@@ -712,7 +541,6 @@
       fs.classList.remove("hidden");
       document.getElementById("fs-call-title").textContent = otherName || "Gesprek";
       document.getElementById("fs-call-status").textContent = withVideo ? "Videogesprek actief" : "Audio-oproep actief";
-
       setAvatarBox(document.getElementById("fs-remote-avatar"), otherName, otherAvatar);
       setAvatarBox(document.getElementById("fs-local-avatar"), currentProfile?.displayName, currentProfile?.avatarUrl);
 
@@ -720,73 +548,101 @@
       lVid.classList.toggle("hidden", !withVideo);
       audioStage.classList.toggle("hidden", withVideo);
 
-      if (activeLocalStream && withVideo) {
-        lVid.srcObject = activeLocalStream;
-        lVid.play().catch(() => {});
-      }
-
+      if (activeLocalStream && withVideo) { lVid.srcObject = activeLocalStream; lVid.play().catch(() => {}); }
       call.on("stream", (stream) => {
-        if (withVideo) {
-          rVid.srcObject = stream;
-          rVid.play().catch(() => {});
-        } else {
-          rAud.srcObject = stream;
-          rAud.play().catch(() => {});
-        }
+        if (withVideo) { rVid.srcObject = stream; rVid.play().catch(() => {}); }
+        else { rAud.srcObject = stream; rAud.play().catch(() => {}); }
       });
-      call.on("close", stopCall);
-      call.on("error", stopCall);
+      call.on("close", () => stopCall(false));
+      call.on("error", () => stopCall(false));
     }
 
     async function startCall(withVideo) {
       if (!activeChatUid) return;
       if (!peer || peer.destroyed) initPeer(currentUser.uid);
       if (peer && peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
-
-      stopCall();
+      stopCall(false);
       try {
         activeLocalStream = await getSafeStream(withVideo);
-        const hasVideoTrack = activeLocalStream.getVideoTracks().length > 0;
-        const call = peer.call(toPeerId(activeChatUid), activeLocalStream, {
-          metadata: {
-            video: hasVideoTrack,
-            callerName: currentProfile?.displayName || currentProfile?.username || "Vriend",
-            callerAvatar: currentProfile?.avatarUrl || ""
-          }
+        const hasVideo = activeLocalStream.getVideoTracks().length > 0;
+        const callDoc = await addDoc(collection(db, "calls"), {
+          fromUid: currentUser.uid,
+          fromName: currentProfile?.displayName || currentProfile?.username,
+          fromAvatar: currentProfile?.avatarUrl || "",
+          toUid: activeChatUid,
+          video: hasVideo,
+          status: "ringing",
+          createdAt: serverTimestamp()
         });
-        attachCallHandlers(call, hasVideoTrack, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
+        activeCallDocId = callDoc.id;
+
+        const call = peer.call(toPeerId(activeChatUid), activeLocalStream, {
+          metadata: { video: hasVideo, callerName: currentProfile?.displayName || currentProfile?.username, callerAvatar: currentProfile?.avatarUrl || "" }
+        });
+        attachCallHandlers(call, hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
       } catch (err) {
-        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + "). Controleer je browserrechten en probeer opnieuw.");
-        stopCall();
+        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
+        stopCall(false);
       }
     }
 
-    function stopCall() {
+    async function stopCall(notifyFirestore = true) {
       stopRingtone();
       document.getElementById("incoming-call-banner").classList.add("hidden");
       document.getElementById("fullscreen-call").classList.add("hidden");
+      if (notifyFirestore && activeCallDocId) {
+        try { await deleteDoc(doc(db, "calls", activeCallDocId)); } catch (e) {}
+      }
+      activeCallDocId = null;
+      pendingIncomingCallDoc = null;
       if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
       if (activeLocalStream) {
         activeLocalStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
         activeLocalStream = null;
       }
-      const rv = document.getElementById("fs-remote-video");
-      const lv = document.getElementById("fs-local-video");
-      const ra = document.getElementById("fs-remote-audio");
-      if (rv) rv.srcObject = null;
-      if (lv) lv.srcObject = null;
-      if (ra) ra.srcObject = null;
+      ["fs-remote-video", "fs-local-video", "fs-remote-audio"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.srcObject = null;
+      });
     }
 
-    document.getElementById("btn-fs-hangup").addEventListener("click", stopCall);
+    document.getElementById("btn-decline-call").addEventListener("click", async () => {
+      stopRingtone();
+      document.getElementById("incoming-call-banner").classList.add("hidden");
+      if (pendingIncomingCallDoc) {
+        try { await deleteDoc(doc(db, "calls", pendingIncomingCallDoc.id)); } catch (e) {}
+        pendingIncomingCallDoc = null;
+      }
+    });
 
+    document.getElementById("btn-accept-call").addEventListener("click", async () => {
+      stopRingtone();
+      document.getElementById("incoming-call-banner").classList.add("hidden");
+      if (!pendingIncomingCallDoc) return;
+      const data = pendingIncomingCallDoc.data;
+      activeCallDocId = pendingIncomingCallDoc.id;
+      pendingIncomingCallDoc = null;
+      try {
+        activeLocalStream = await getSafeStream(Boolean(data.video));
+        const hasVideo = activeLocalStream.getVideoTracks().length > 0;
+        await updateDoc(doc(db, "calls", activeCallDocId), { status: "accepted" });
+        const call = peer.call(toPeerId(data.fromUid), activeLocalStream, {
+          metadata: { video: hasVideo, callerName: currentProfile?.displayName || currentProfile?.username }
+        });
+        attachCallHandlers(call, hasVideo, data.fromName, data.fromAvatar);
+      } catch (err) {
+        alert("Geen toegang tot microfoon/camera (" + (err.name || "fout") + ").");
+        stopCall(true);
+      }
+    });
+
+    document.getElementById("btn-fs-hangup").addEventListener("click", () => stopCall(true));
     document.getElementById("btn-fs-mute").addEventListener("click", () => {
       if (!activeLocalStream) return;
       isMuted = !isMuted;
       activeLocalStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
       document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen";
     });
-
     document.getElementById("btn-fs-cam").addEventListener("click", () => {
       if (!activeLocalStream) return;
       const tracks = activeLocalStream.getVideoTracks();
@@ -816,56 +672,32 @@
     const loginBox = document.getElementById("login-box");
     const registerBox = document.getElementById("register-box");
 
-    tabLogin.addEventListener("click", () => {
-      tabLogin.classList.add("active"); tabRegister.classList.remove("active");
-      loginBox.classList.remove("hidden"); registerBox.classList.add("hidden");
-    });
-    tabRegister.addEventListener("click", () => {
-      tabRegister.classList.add("active"); tabLogin.classList.remove("active");
-      registerBox.classList.remove("hidden"); loginBox.classList.add("hidden");
-    });
+    tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginBox.classList.remove("hidden"); registerBox.classList.add("hidden"); });
+    tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerBox.classList.remove("hidden"); loginBox.classList.add("hidden"); });
 
     document.getElementById("btn-do-register").addEventListener("click", async () => {
-      const errEl = document.getElementById("reg-error");
-      errEl.textContent = "";
+      const errEl = document.getElementById("reg-error"); errEl.textContent = "";
       const displayName = document.getElementById("reg-name").value.trim();
       const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/^@+/, "");
       const password = document.getElementById("reg-password").value;
       if (!displayName || !/^[a-z0-9._-]{2,24}$/.test(username) || password.length < 6) {
-        errEl.textContent = "Vul een naam, geldige gebruikersnaam (min. 2) en wachtwoord (min. 6) in.";
-        return;
+        errEl.textContent = "Vul een naam, geldige gebruikersnaam (min. 2) en wachtwoord (min. 6) in."; return;
       }
       try {
-        const q = query(collection(db, "users"), where("username", "==", username));
-        const snap = await getDocs(q);
+        const snap = await getDocs(query(collection(db, "users"), where("username", "==", username)));
         if (!snap.empty) { errEl.textContent = "Deze gebruikersnaam is al in gebruik."; return; }
         const cred = await createUserWithEmailAndPassword(auth, toEmail(username), password);
-        await setDoc(doc(db, "users", cred.user.uid), {
-          uid: cred.user.uid,
-          displayName,
-          username,
-          bio: "",
-          interests: [],
-          avatarUrl: "",
-          friends: [],
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        errEl.textContent = "Fout bij registreren: " + (err.message || err.code);
-      }
+        await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, displayName, username, bio: "", interests: [], avatarUrl: "", friends: [], createdAt: serverTimestamp() });
+      } catch (err) { errEl.textContent = "Fout bij registreren: " + (err.message || err.code); }
     });
 
     document.getElementById("btn-do-login").addEventListener("click", async () => {
-      const errEl = document.getElementById("login-error");
-      errEl.textContent = "";
+      const errEl = document.getElementById("login-error"); errEl.textContent = "";
       const username = document.getElementById("login-username").value.trim().toLowerCase().replace(/^@+/, "");
       const password = document.getElementById("login-password").value;
       if (!username || !password) { errEl.textContent = "Vul beide velden in."; return; }
-      try {
-        await signInWithEmailAndPassword(auth, toEmail(username), password);
-      } catch (err) {
-        errEl.textContent = "Gebruikersnaam of wachtwoord klopt niet.";
-      }
+      try { await signInWithEmailAndPassword(auth, toEmail(username), password); }
+      catch (err) { errEl.textContent = "Gebruikersnaam of wachtwoord klopt niet."; }
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -885,10 +717,7 @@
       navigate(currentRoute);
     });
 
-    // Navigatie
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => navigate(btn.dataset.route));
-    });
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => navigate(btn.dataset.route)));
     function navigate(route) {
       currentRoute = route;
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.route === route));
@@ -898,21 +727,18 @@
       if (route === "chats") renderChatThreads();
     }
 
-    // Real-time listeners
     let listenersStarted = false;
     function subscribeAll() {
       if (listenersStarted) return;
       listenersStarted = true;
 
-      // Feed
+      // Feed live
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
-        const el = document.getElementById("feed-list");
-        el.innerHTML = "";
+        const el = document.getElementById("feed-list"); el.innerHTML = "";
         if (snap.empty) { el.innerHTML = `<p class="muted">Nog geen berichten geplaatst.</p>`; return; }
         snap.forEach(d => {
           const p = d.data();
-          const card = document.createElement("article");
-          card.className = "card stack";
+          const card = document.createElement("article"); card.className = "card stack";
           card.innerHTML = `<strong>${escapeHtml(p.displayName || p.username)}</strong> <span class="muted">@${escapeHtml(p.username)}</span>` +
             (p.text ? `<p>${escapeHtml(p.text)}</p>` : "") +
             (p.imageData ? `<img src="${p.imageData}" class="post-media" alt="" />` : "");
@@ -920,15 +746,13 @@
         });
       });
 
-      // Shorts
+      // Shorts live
       onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), (snap) => {
-        const el = document.getElementById("video-feed");
-        el.innerHTML = "";
+        const el = document.getElementById("video-feed"); el.innerHTML = "";
         if (snap.empty) { el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`; return; }
         snap.forEach(d => {
           const v = d.data();
-          const slide = document.createElement("div");
-          slide.className = "video-slide";
+          const slide = document.createElement("div"); slide.className = "video-slide";
           slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>@${escapeHtml(v.username)}</strong></div>
             <div class="video-stage">
               <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
@@ -938,9 +762,38 @@
           el.appendChild(slide);
         });
       });
+
+      // Live inkomende oproepen via Firestore (werkt op ELKE pagina zonder verversen)
+      onSnapshot(query(collection(db, "calls"), where("toUid", "==", currentUser.uid)), (snap) => {
+        snap.docChanges().forEach(change => {
+          const data = change.doc.data();
+          if (change.type === "added" && data.status === "ringing") {
+            pendingIncomingCallDoc = { id: change.doc.id, data };
+            document.getElementById("incoming-caller-name").textContent = data.fromName || "Vriend";
+            document.getElementById("incoming-caller-type").textContent = data.video ? "Videogesprek..." : "Audio-oproep...";
+            setAvatarBox(document.getElementById("incoming-caller-avatar"), data.fromName, data.fromAvatar);
+            document.getElementById("incoming-call-banner").classList.remove("hidden");
+            playRingtoneLoop();
+          }
+          if (change.type === "removed" && (pendingIncomingCallDoc?.id === change.doc.id || activeCallDocId === change.doc.id)) {
+            stopCall(false);
+          }
+        });
+      });
+
+      // Live meldingen voor nieuwe berichten (ook als je op een andere pagina zit!)
+      onSnapshot(query(collection(db, "notifications"), where("toUid", "==", currentUser.uid)), (snap) => {
+        snap.docChanges().forEach(async (change) => {
+          if (change.type !== "added") return;
+          const n = change.doc.data();
+          if (currentRoute !== "chats" || activeChatUid !== n.fromUid) {
+            showMsgToast(n.fromUid, n.fromName || "Nieuw bericht", n.text || "Stuurde een bericht");
+          }
+          try { await deleteDoc(doc(db, "notifications", change.doc.id)); } catch (e) {}
+        });
+      });
     }
 
-    // Afbeelding comprimeren
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -948,10 +801,8 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement("canvas");
-            const maxW = 720;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
+            const scale = Math.min(1, 720 / img.width);
+            canvas.width = img.width * scale; canvas.height = img.height * scale;
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", 0.65));
           };
@@ -975,14 +826,7 @@
           const file = card.querySelector("#post-file").files[0];
           if (!text && !file) return;
           const imageData = file ? await compressImage(file) : "";
-          await addDoc(collection(db, "posts"), {
-            uid: currentUser.uid,
-            username: currentProfile.username,
-            displayName: currentProfile.displayName,
-            text,
-            imageData,
-            createdAt: serverTimestamp()
-          });
+          await addDoc(collection(db, "posts"), { uid: currentUser.uid, username: currentProfile.username, displayName: currentProfile.displayName, text, imageData, createdAt: serverTimestamp() });
           closeModal();
         });
       });
@@ -992,47 +836,29 @@
       openModal(`
         <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Short</h3><button type="button" data-close-modal>Sluit</button></div>
         <div class="stack">
-          <div class="field"><label>Directe videolink (bijv. .mp4 URL)</label><input id="vid-url" type="url" placeholder="https://.../video.mp4" /></div>
+          <div class="field"><label>Directe videolink (.mp4 URL)</label><input id="vid-url" type="url" placeholder="https://.../video.mp4" /></div>
           <div class="field"><label>Titel</label><input id="vid-title" type="text" /></div>
           <div class="field"><label>Tekst op filmpje (optioneel)</label><input id="vid-overlay" type="text" /></div>
-          <div class="field">
-            <label>Positie</label>
-            <select id="vid-pos">
-              <option value="top">Boven</option>
-              <option value="center">Midden</option>
-              <option value="bottom" selected>Onder</option>
-            </select>
-          </div>
+          <div class="field"><label>Positie</label><select id="vid-pos"><option value="top">Boven</option><option value="center">Midden</option><option value="bottom" selected>Onder</option></select></div>
           <button id="btn-save-vid" class="primary" type="button">Publiceren</button>
         </div>
       `, (card) => {
         card.querySelector("#btn-save-vid").addEventListener("click", async () => {
           const url = card.querySelector("#vid-url").value.trim();
           if (!url) return;
-          await addDoc(collection(db, "videos"), {
-            uid: currentUser.uid,
-            username: currentProfile.username,
-            url,
-            title: card.querySelector("#vid-title").value.trim(),
-            overlayText: card.querySelector("#vid-overlay").value.trim(),
-            overlayPos: card.querySelector("#vid-pos").value,
-            createdAt: serverTimestamp()
-          });
+          await addDoc(collection(db, "videos"), { uid: currentUser.uid, username: currentProfile.username, url, title: card.querySelector("#vid-title").value.trim(), overlayText: card.querySelector("#vid-overlay").value.trim(), overlayPos: card.querySelector("#vid-pos").value, createdAt: serverTimestamp() });
           closeModal();
         });
       });
     });
 
-    // Vrienden toevoegen & tonen
     document.getElementById("btn-add-friend").addEventListener("click", async () => {
-      const msg = document.getElementById("friend-search-msg");
-      msg.textContent = "";
+      const msg = document.getElementById("friend-search-msg"); msg.textContent = "";
       const uname = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@+/, "");
       if (!uname || uname === currentProfile.username) { msg.textContent = "Vul de gebruikersnaam van een andere gebruiker in."; return; }
       const snap = await getDocs(query(collection(db, "users"), where("username", "==", uname)));
       if (snap.empty) { msg.textContent = "Gebruiker @" + uname + " niet gevonden."; return; }
-      const targetDoc = snap.docs[0];
-      const targetData = targetDoc.data();
+      const targetData = snap.docs[0].data();
       await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(targetData.uid) });
       await updateDoc(doc(db, "users", targetData.uid), { friends: arrayUnion(currentUser.uid) });
       currentProfile.friends = Array.from(new Set([...(currentProfile.friends || []), targetData.uid]));
@@ -1042,16 +868,14 @@
     });
 
     async function renderFriends() {
-      const list = document.getElementById("friends-list");
-      list.innerHTML = "";
+      const list = document.getElementById("friends-list"); list.innerHTML = "";
       const ids = currentProfile.friends || [];
       if (!ids.length) { list.innerHTML = `<p class="muted">Nog geen vrienden toegevoegd.</p>`; return; }
       for (const fuid of ids) {
         const s = await getDoc(doc(db, "users", fuid));
         if (!s.exists()) continue;
         const fu = s.data();
-        const btn = document.createElement("button");
-        btn.type = "button";
+        const btn = document.createElement("button"); btn.type = "button";
         btn.textContent = `${fu.displayName} (@${fu.username}) — Chat`;
         btn.addEventListener("click", () => { openChat(fu); navigate("chats"); });
         list.appendChild(btn);
@@ -1059,16 +883,14 @@
     }
 
     async function renderChatThreads() {
-      const el = document.getElementById("chat-threads");
-      el.innerHTML = "";
+      const el = document.getElementById("chat-threads"); el.innerHTML = "";
       const ids = currentProfile.friends || [];
       if (!ids.length) { el.innerHTML = `<p class="muted">Voeg eerst een vriend toe bij Vrienden.</p>`; return; }
       for (const fuid of ids) {
         const s = await getDoc(doc(db, "users", fuid));
         if (!s.exists()) continue;
         const fu = s.data();
-        const btn = document.createElement("button");
-        btn.type = "button";
+        const btn = document.createElement("button"); btn.type = "button";
         btn.className = "thread-btn" + (activeChatUid === fu.uid ? " active" : "");
         btn.textContent = `@${fu.username}`;
         btn.addEventListener("click", () => openChat(fu));
@@ -1107,8 +929,11 @@
       const text = inp.value.trim();
       if (!text) return;
       const chatId = [currentUser.uid, activeChatUid].sort().join("_");
-      await addDoc(collection(db, "chats", chatId, "messages"), {
-        senderUid: currentUser.uid,
+      await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, text, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "notifications"), {
+        toUid: activeChatUid,
+        fromUid: currentUser.uid,
+        fromName: currentProfile?.displayName || currentProfile?.username,
         text,
         createdAt: serverTimestamp()
       });
@@ -1118,7 +943,6 @@
     document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
     document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
 
-    // Profiel
     function renderProfile() {
       const av = document.getElementById("profile-avatar");
       if (currentProfile.avatarUrl) av.innerHTML = `<img src="${currentProfile.avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
