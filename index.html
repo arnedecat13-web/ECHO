@@ -168,26 +168,42 @@
       cursor: pointer;
     }
 
-    /* Volledig belscherm + inkomende oproep */
+    /* Volledig belscherm + debug-venster */
     .call-fullscreen {
       position: fixed; inset: 0; z-index: 100; background: #0b0d10;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+      padding: 20px 14px calc(24px + env(safe-area-inset-bottom));
     }
     .call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
     .call-local-video {
-      position: absolute; top: calc(18px + env(safe-area-inset-top)); right: 16px;
-      width: 112px; height: 158px; object-fit: cover; border-radius: 14px;
+      position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px;
+      width: 96px; height: 136px; object-fit: cover; border-radius: 12px;
       border: 2px solid rgba(255,255,255,0.45); background: #111; z-index: 2; transform: scaleX(-1);
     }
-    .call-audio-stage { position: relative; z-index: 2; margin-top: 12vh; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
-    .call-avatars-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+    .call-audio-stage { position: relative; z-index: 2; margin-top: 6vh; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+    .call-avatars-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
     .call-avatar-lg {
-      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
+      width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
       background: var(--surface-2); border: 3px solid var(--accent);
-      display: grid; place-items: center; font-size: 2rem; font-weight: 700; overflow: hidden;
+      display: grid; place-items: center; font-size: 1.8rem; font-weight: 700; overflow: hidden;
     }
-    .call-controls { position: relative; z-index: 3; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    .call-debug-box {
+      position: relative; z-index: 4;
+      width: min(96vw, 480px);
+      max-height: 150px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(184, 155, 94, 0.55);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #a8f0c6;
+      text-align: left;
+      word-break: break-word;
+    }
+    .call-controls { position: relative; z-index: 3; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; }
     .call-btn-hangup { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
     .call-btn-accept { background: #3f9c60 !important; border-color: #3f9c60 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
     .incoming-call-card {
@@ -203,7 +219,7 @@
     <div class="auth-card">
       <div>
         <div class="brand-title">KADER</div>
-        <p class="muted">Online verbonden via Firebase — bellen via native WebRTC + TURN.</p>
+        <p class="muted">Online verbonden via Firebase — WebRTC met Debug.</p>
       </div>
       <div class="tabs">
         <button id="tab-login" class="active" type="button">Inloggen</button>
@@ -269,7 +285,7 @@
         <div class="section-head">
           <div>
             <h2>Live Chats &amp; Bellen</h2>
-            <p class="muted">Direct live bellen en videobellen via Firestore WebRTC + TURN.</p>
+            <p class="muted">WebRTC met live debug-logboek op het belscherm.</p>
           </div>
         </div>
         <div class="chat-layout">
@@ -372,21 +388,25 @@
     </div>
   </div>
 
-  <!-- Volledig belscherm -->
+  <!-- Volledig belscherm met Debug -->
   <div id="fullscreen-call" class="call-fullscreen hidden">
     <video id="fs-remote-video" class="call-remote-video hidden" autoplay playsinline></video>
     <video id="fs-local-video" class="call-local-video hidden" autoplay muted playsinline></video>
-    <audio id="fs-remote-audio" autoplay></audio>
+    <audio id="fs-remote-audio" autoplay playsinline></audio>
+
     <div id="fs-audio-stage" class="call-audio-stage">
       <div class="call-avatars-row">
         <div id="fs-remote-avatar" class="call-avatar-lg"></div>
-        <div id="fs-local-avatar" class="call-avatar-lg" style="width:76px;height:76px;font-size:1.3rem;"></div>
+        <div id="fs-local-avatar" class="call-avatar-lg" style="width:68px;height:68px;font-size:1.2rem;"></div>
       </div>
       <div>
         <h2 id="fs-call-title">Bellen...</h2>
         <div id="fs-call-status" class="muted">Verbinden...</div>
       </div>
     </div>
+
+    <div id="fs-debug-log" class="call-debug-box">Debug klaar...</div>
+
     <div class="call-controls">
       <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 16px;">Dempen</button>
       <button id="btn-fs-cam" type="button" style="border-radius:999px;padding:12px 16px;">Camera uit</button>
@@ -420,7 +440,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // STUN + TURN servers zodat audio en video ook over 4G/5G of strenge wifi-routers werken
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
@@ -466,6 +485,22 @@
     let isCleaningUp = false;
     const appStartTime = Date.now();
 
+    function dbg(msg) {
+      const box = document.getElementById("fs-debug-log");
+      if (!box) return;
+      const t = new Date().toLocaleTimeString("nl-NL", { hour12: false });
+      const line = document.createElement("div");
+      line.textContent = `[${t}] ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+      console.log("[KADER-DBG]", msg);
+    }
+
+    function clearDbg() {
+      const box = document.getElementById("fs-debug-log");
+      if (box) box.innerHTML = "";
+    }
+
     function toEmail(username) { return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local"; }
     function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function initials(name) { return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?"; }
@@ -474,7 +509,6 @@
       else el.textContent = initials(name || "?");
     }
 
-    // Originele berichttoon (subtiel tweestemmig akkoordje)
     function playMessageTone() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -518,7 +552,6 @@
     }
     function stopRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } }
 
-    // Browser-meldingen
     function updateNotifStatus() {
       const el = document.getElementById("notif-status");
       if (!el) return;
@@ -569,7 +602,7 @@
       if (s.exists()) { openChat(s.data()); navigate("chats"); }
     });
 
-    // --- NATIVE WEBRTC BELLEN VIA FIRESTORE + TURN ---
+    // --- NATIVE WEBRTC BELLEN MET DEBUG ---
     function showCallUI(withVideo, otherName, otherAvatar, statusText) {
       isMuted = false; isCamOff = false;
       document.getElementById("btn-fs-mute").textContent = "Dempen";
@@ -595,6 +628,7 @@
       try {
         return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
       } catch (err) {
+        dbg("getUserMedia video fout: " + (err.name || err.message));
         if (withVideo) return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         throw err;
       }
@@ -607,24 +641,44 @@
 
       connection.ontrack = (event) => {
         const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+        dbg("ontrack ontvangen: kind=" + event.track.kind);
         document.getElementById("fs-call-status").textContent = "Verbonden!";
-        if (withVideo) {
-          rVid.srcObject = stream;
-          rVid.muted = false;
-          rVid.play().catch(() => {});
-        } else {
+
+        // Speel audio altijd apart af via <audio>
+        if (event.track.kind === "audio" || !withVideo) {
           rAud.srcObject = stream;
           rAud.muted = false;
-          rAud.play().catch(() => {});
+          rAud.volume = 1.0;
+          rAud.play().then(() => dbg("audio.play() OK")).catch(err => dbg("audio.play() FOUT: " + err.name));
         }
+
+        // Speel video apart af zonder dubbel geluid
+        if (withVideo && event.track.kind === "video") {
+          rVid.srcObject = stream;
+          rVid.muted = true;
+          rVid.play().then(() => dbg("video.play() OK")).catch(err => dbg("video.play() FOUT: " + err.name));
+        }
+      };
+
+      connection.onicegatheringstatechange = () => {
+        dbg("ICE gathering: " + connection.iceGatheringState);
+      };
+
+      connection.oniceconnectionstatechange = () => {
+        const st = connection.iceConnectionState;
+        dbg("ICE status: " + st);
+        const el = document.getElementById("fs-call-status");
+        if (st === "connected" || st === "completed") el.textContent = "Verbonden!";
+        else if (st === "failed") el.textContent = "ICE mislukt (zie debug)";
       };
 
       connection.onconnectionstatechange = () => {
         const st = connection.connectionState;
+        dbg("Peer status: " + st);
         const el = document.getElementById("fs-call-status");
         if (st === "connected") el.textContent = "Verbonden!";
         else if (st === "connecting") el.textContent = "Verbinden...";
-        else if (st === "failed") el.textContent = "Verbinding mislukt — check internet/VPN";
+        else if (st === "failed") el.textContent = "Verbinding mislukt (zie debug)";
         else if (st === "disconnected" || st === "closed") endCall(false);
       };
 
@@ -634,9 +688,16 @@
     async function startCall(withVideo) {
       if (!activeChatUid) return;
       await endCall(false);
+      clearDbg();
+      showCallUI(withVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "", "Starten...");
+      dbg("startCall(video=" + withVideo + ")");
+
       try {
         localStream = await getMediaStream(withVideo);
-        const hasVideo = localStream.getVideoTracks().length > 0;
+        const aTracks = localStream.getAudioTracks().length;
+        const vTracks = localStream.getVideoTracks().length;
+        dbg("Eigen tracks: audio=" + aTracks + " video=" + vTracks);
+        const hasVideo = vTracks > 0;
         if (hasVideo) {
           const lVid = document.getElementById("fs-local-video");
           lVid.srcObject = localStream;
@@ -653,11 +714,16 @@
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
 
         pc.onicecandidate = (e) => {
-          if (e.candidate) addDoc(callerCandidatesCol, e.candidate.toJSON()).catch(() => {});
+          if (e.candidate) {
+            const typeMatch = (e.candidate.candidate || "").match(/typ\s(\w+)/);
+            dbg("Eigen ICE: " + (typeMatch ? typeMatch[1] : "cand"));
+            addDoc(callerCandidatesCol, e.candidate.toJSON()).catch(() => {});
+          }
         };
 
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
+        dbg("Offer gemaakt & opgeslagen");
 
         await setDoc(callRef, {
           fromUid: currentUser.uid,
@@ -670,12 +736,13 @@
           offer: { type: offer.type, sdp: offer.sdp }
         });
 
-        showCallUI(hasVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "", "Overgaan...");
+        document.getElementById("fs-call-status").textContent = "Overgaan...";
 
         unsubCallDoc = onSnapshot(callRef, async (snap) => {
-          if (!snap.exists()) { endCall(false); return; }
+          if (!snap.exists()) { dbg("Oproep gesloten door ander"); endCall(false); return; }
           const data = snap.data();
           if (data.answer && pc && !pc.currentRemoteDescription) {
+            dbg("Answer ontvangen!");
             document.getElementById("fs-call-status").textContent = "Verbinden...";
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
             for (const c of pendingCandidates) {
@@ -689,6 +756,8 @@
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
               const data = change.doc.data();
+              const typeMatch = (data.candidate || "").match(/typ\s(\w+)/);
+              dbg("Remote ICE: " + (typeMatch ? typeMatch[1] : "cand"));
               if (pc.currentRemoteDescription) {
                 pc.addIceCandidate(new RTCIceCandidate(data)).catch(() => {});
               } else {
@@ -698,6 +767,7 @@
           });
         });
       } catch (err) {
+        dbg("FOUT: " + (err.message || err.name));
         alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ").");
         endCall(true);
       }
@@ -712,6 +782,10 @@
         return;
       }
 
+      clearDbg();
+      showCallUI(Boolean(data.video), data.fromName, data.fromAvatar, "Opnemen...");
+      dbg("answerCall(video=" + Boolean(data.video) + ")");
+
       activeCallDocId = callDocId;
       pendingIncomingCall = null;
       pendingCandidates = [];
@@ -719,7 +793,10 @@
 
       try {
         localStream = await getMediaStream(Boolean(data.video));
-        const hasVideo = localStream.getVideoTracks().length > 0;
+        const aTracks = localStream.getAudioTracks().length;
+        const vTracks = localStream.getVideoTracks().length;
+        dbg("Eigen tracks: audio=" + aTracks + " video=" + vTracks);
+        const hasVideo = vTracks > 0;
         if (hasVideo) {
           const lVid = document.getElementById("fs-local-video");
           lVid.srcObject = localStream;
@@ -733,14 +810,18 @@
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
 
         pc.onicecandidate = (e) => {
-          if (e.candidate) addDoc(calleeCandidatesCol, e.candidate.toJSON()).catch(() => {});
+          if (e.candidate) {
+            const typeMatch = (e.candidate.candidate || "").match(/typ\s(\w+)/);
+            dbg("Eigen ICE: " + (typeMatch ? typeMatch[1] : "cand"));
+            addDoc(calleeCandidatesCol, e.candidate.toJSON()).catch(() => {});
+          }
         };
 
-        showCallUI(hasVideo, data.fromName, data.fromAvatar, "Verbinden...");
-
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        dbg("Remote offer gezet");
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
+        dbg("Answer gemaakt & opgeslagen");
 
         await updateDoc(callRef, {
           status: "accepted",
@@ -748,13 +829,15 @@
         });
 
         unsubCallDoc = onSnapshot(callRef, (snap) => {
-          if (!snap.exists()) endCall(false);
+          if (!snap.exists()) { dbg("Oproep gesloten door ander"); endCall(false); }
         });
 
         unsubCandidates = onSnapshot(callerCandidatesCol, (snap) => {
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
               const cdata = change.doc.data();
+              const typeMatch = (cdata.candidate || "").match(/typ\s(\w+)/);
+              dbg("Remote ICE: " + (typeMatch ? typeMatch[1] : "cand"));
               if (pc.currentRemoteDescription) {
                 pc.addIceCandidate(new RTCIceCandidate(cdata)).catch(() => {});
               } else {
@@ -764,6 +847,7 @@
           });
         });
       } catch (err) {
+        dbg("FOUT: " + (err.message || err.name));
         alert("Geen toegang tot microfoon/camera (" + (err.message || err.name || "fout") + ").");
         endCall(true);
       }
@@ -814,6 +898,7 @@
       isMuted = !isMuted;
       localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
       document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen";
+      dbg(isMuted ? "Microfoon gedempt" : "Microfoon aan");
     });
     document.getElementById("btn-fs-cam").addEventListener("click", () => {
       if (!localStream) return;
@@ -827,8 +912,8 @@
     document.getElementById("fullscreen-call").addEventListener("click", () => {
       const rv = document.getElementById("fs-remote-video");
       const ra = document.getElementById("fs-remote-audio");
+      if (ra && ra.srcObject) ra.play().then(() => dbg("tap: audio play OK")).catch(() => {});
       if (rv && rv.srcObject) rv.play().catch(() => {});
-      if (ra && ra.srcObject) ra.play().catch(() => {});
     });
 
     // Modal
@@ -911,7 +996,6 @@
       if (listenersStarted) return;
       listenersStarted = true;
 
-      // Feed live
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
         const el = document.getElementById("feed-list"); el.innerHTML = "";
         if (snap.empty) { el.innerHTML = `<p class="muted">Nog geen berichten geplaatst.</p>`; return; }
@@ -925,7 +1009,6 @@
         });
       });
 
-      // Shorts live
       onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), (snap) => {
         const el = document.getElementById("video-feed"); el.innerHTML = "";
         if (snap.empty) { el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`; return; }
@@ -942,7 +1025,6 @@
         });
       });
 
-      // Live inkomende oproepen (negeer oude oproepen van vóór het opstarten)
       onSnapshot(query(collection(db, "calls"), where("toUid", "==", currentUser.uid)), (snap) => {
         snap.docChanges().forEach(change => {
           const data = change.doc.data();
@@ -968,7 +1050,6 @@
         });
       });
 
-      // Live meldingen voor nieuwe berichten
       onSnapshot(query(collection(db, "notifications"), where("toUid", "==", currentUser.uid)), (snap) => {
         snap.docChanges().forEach(async (change) => {
           if (change.type !== "added") return;
