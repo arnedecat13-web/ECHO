@@ -158,7 +158,6 @@
     /* Profile */
     .profile-banner { height: 145px; border-radius: var(--radius); border: 1px solid var(--border); background-size: cover; background-position: center; margin-bottom: -38px; }
     .profile-header-content { padding: 0 14px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 
     /* Shorts feed */
     .video-feed { display: grid; gap: 18px; max-height: 74dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; }
@@ -177,6 +176,117 @@
     /* Modal */
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 12, 0.78); display: grid; place-items: center; padding: 14px; }
     .modal-card { width: 100%; max-width: 500px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
+
+    /* Volledig belscherm + inkomende oproep */
+    .call-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #0b0d10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .call-remote-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .call-local-video {
+      position: absolute;
+      top: calc(18px + env(safe-area-inset-top));
+      right: 16px;
+      width: 112px;
+      height: 158px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.45);
+      background: #111;
+      z-index: 2;
+      transform: scaleX(-1);
+    }
+
+    .call-audio-stage {
+      position: relative;
+      z-index: 2;
+      margin-top: 12vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .call-avatars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .call-avatar-lg {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 3px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .call-controls {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .call-btn-hangup {
+      background: #d94c56 !important;
+      border-color: #d94c56 !important;
+      color: #fff !important;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-weight: 600;
+    }
+
+    .call-btn-accept {
+      background: #3f9c60 !important;
+      border-color: #3f9c60 !important;
+      color: #fff !important;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-weight: 600;
+    }
+
+    .incoming-call-card {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 380px);
+      z-index: 120;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+    }
   </style>
 </head>
 <body>
@@ -290,16 +400,6 @@
               <div class="row">
                 <button id="btn-audio-call" type="button" disabled>Bellen</button>
                 <button id="btn-video-call" type="button" disabled>Video</button>
-                <button id="btn-end-call" class="hidden" type="button">Stop</button>
-              </div>
-            </div>
-
-            <div id="call-stage" class="card hidden" style="background:var(--bg);">
-              <div id="call-status" class="muted" style="margin-bottom:8px;"></div>
-              <div class="row" style="align-items:flex-start;">
-                <video id="remote-call-video" autoplay playsinline style="max-width:300px;width:100%;border-radius:10px;background:#000;"></video>
-                <video id="local-call-video" autoplay muted playsinline style="max-width:140px;width:100%;border-radius:10px;background:#000;"></video>
-                <audio id="remote-call-audio" autoplay></audio>
               </div>
             </div>
 
@@ -365,6 +465,44 @@
     </main>
   </section>
 
+  <!-- Inkomende oproep melding met ringtoon -->
+  <div id="incoming-call-banner" class="incoming-call-card hidden">
+    <div class="row" style="align-items:center; gap:12px;">
+      <div id="incoming-caller-avatar" class="avatar" style="width:52px;height:52px;"></div>
+      <div>
+        <strong id="incoming-caller-name">Inkomende oproep</strong>
+        <div id="incoming-caller-type" class="muted">Audio-oproep...</div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <button id="btn-decline-call" class="call-btn-hangup" type="button" style="flex:1;">Weigeren</button>
+      <button id="btn-accept-call" class="call-btn-accept" type="button" style="flex:1;">Opnemen</button>
+    </div>
+  </div>
+
+  <!-- Volledig belscherm (video of audio met profielfoto's) -->
+  <div id="fullscreen-call" class="call-fullscreen hidden">
+    <video id="fs-remote-video" class="call-remote-video hidden" autoplay playsinline></video>
+    <video id="fs-local-video" class="call-local-video hidden" autoplay muted playsinline></video>
+    <audio id="fs-remote-audio" autoplay></audio>
+
+    <div id="fs-audio-stage" class="call-audio-stage">
+      <div class="call-avatars-row">
+        <div id="fs-remote-avatar" class="call-avatar-lg"></div>
+        <div id="fs-local-avatar" class="call-avatar-lg" style="width:76px;height:76px;font-size:1.3rem;"></div>
+      </div>
+      <div>
+        <h2 id="fs-call-title">Bellen...</h2>
+        <div id="fs-call-status" class="muted">Verbinden...</div>
+      </div>
+    </div>
+
+    <div class="call-controls">
+      <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 18px;">Dempen</button>
+      <button id="btn-fs-hangup" class="call-btn-hangup" type="button">Ophangen</button>
+    </div>
+  </div>
+
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div id="modal-card" class="modal-card"></div>
   </div>
@@ -417,10 +555,13 @@
     let activeChatUser = null;
     let unsubChat = null;
 
-    // PeerJS voor live bellen
+    // PeerJS voor live bellen met volledig scherm & ringtoon
     let peer = null;
     let currentCall = null;
     let activeLocalStream = null;
+    let pendingIncomingCall = null;
+    let ringtoneTimer = null;
+    let isMuted = false;
 
     function toEmail(username) {
       return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local";
@@ -435,37 +576,118 @@
       return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?";
     }
 
+    function playRingtoneLoop() {
+      stopRingtone();
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ringOnce = () => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        };
+        ringOnce();
+        ringtoneTimer = setInterval(ringOnce, 1800);
+      } catch (e) {}
+    }
+
+    function stopRingtone() {
+      if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+    }
+
+    function setAvatarBox(el, name, avatarUrl) {
+      if (avatarUrl) {
+        el.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        el.textContent = initials(name || "?");
+      }
+    }
+
     function initPeer(uid) {
       if (typeof Peer === "undefined" || (peer && !peer.destroyed)) return;
       peer = new Peer(toPeerId(uid), { debug: 0 });
-      peer.on("call", async (call) => {
-        const accept = window.confirm("Inkomende oproep! Opnemen?");
-        if (!accept) { call.close(); return; }
-        try {
-          const wantsVideo = Boolean(call.metadata && call.metadata.video);
-          activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantsVideo });
-          call.answer(activeLocalStream);
-          attachCallHandlers(call, wantsVideo);
-        } catch (err) { call.close(); }
+      peer.on("call", (call) => {
+        pendingIncomingCall = call;
+        const callerName = (call.metadata && call.metadata.callerName) || "Vriend";
+        const wantsVideo = Boolean(call.metadata && call.metadata.video);
+        const callerAvatar = (call.metadata && call.metadata.callerAvatar) || "";
+
+        document.getElementById("incoming-caller-name").textContent = callerName;
+        document.getElementById("incoming-caller-type").textContent = wantsVideo ? "Videogesprek..." : "Audio-oproep...";
+        setAvatarBox(document.getElementById("incoming-caller-avatar"), callerName, callerAvatar);
+        document.getElementById("incoming-call-banner").classList.remove("hidden");
+        playRingtoneLoop();
       });
     }
 
-    function attachCallHandlers(call, withVideo) {
+    document.getElementById("btn-decline-call").addEventListener("click", () => {
+      stopRingtone();
+      document.getElementById("incoming-call-banner").classList.add("hidden");
+      if (pendingIncomingCall) { try { pendingIncomingCall.close(); } catch (e) {} pendingIncomingCall = null; }
+    });
+
+    document.getElementById("btn-accept-call").addEventListener("click", async () => {
+      stopRingtone();
+      document.getElementById("incoming-call-banner").classList.add("hidden");
+      if (!pendingIncomingCall) return;
+      const call = pendingIncomingCall;
+      pendingIncomingCall = null;
+      const wantsVideo = Boolean(call.metadata && call.metadata.video);
+      const callerName = (call.metadata && call.metadata.callerName) || "Vriend";
+      const callerAvatar = (call.metadata && call.metadata.callerAvatar) || "";
+      try {
+        activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantsVideo });
+        call.answer(activeLocalStream);
+        attachCallHandlers(call, wantsVideo, callerName, callerAvatar);
+      } catch (err) {
+        alert("Geef toestemming voor microfoon" + (wantsVideo ? " en camera" : "") + " in je browser.");
+        call.close();
+      }
+    });
+
+    function attachCallHandlers(call, withVideo, otherName, otherAvatar) {
       if (currentCall && currentCall !== call) currentCall.close();
       currentCall = call;
-      document.getElementById("call-stage").classList.remove("hidden");
-      document.getElementById("btn-end-call").classList.remove("hidden");
-      document.getElementById("call-status").textContent = withVideo ? "Videogesprek actief" : "Audiogesprek actief";
-      const localVid = document.getElementById("local-call-video");
-      const remoteVid = document.getElementById("remote-call-video");
-      const remoteAudio = document.getElementById("remote-call-audio");
-      if (activeLocalStream) {
-        localVid.srcObject = activeLocalStream;
-        localVid.classList.toggle("hidden", !withVideo);
+      isMuted = false;
+      document.getElementById("btn-fs-mute").textContent = "Dempen";
+
+      const fs = document.getElementById("fullscreen-call");
+      const rVid = document.getElementById("fs-remote-video");
+      const lVid = document.getElementById("fs-local-video");
+      const rAud = document.getElementById("fs-remote-audio");
+      const audioStage = document.getElementById("fs-audio-stage");
+
+      fs.classList.remove("hidden");
+      document.getElementById("fs-call-title").textContent = otherName || "Gesprek";
+      document.getElementById("fs-call-status").textContent = withVideo ? "Videogesprek actief" : "Audio-oproep actief";
+
+      setAvatarBox(document.getElementById("fs-remote-avatar"), otherName, otherAvatar);
+      setAvatarBox(document.getElementById("fs-local-avatar"), currentProfile?.displayName, currentProfile?.avatarUrl);
+
+      rVid.classList.toggle("hidden", !withVideo);
+      lVid.classList.toggle("hidden", !withVideo);
+      audioStage.classList.toggle("hidden", withVideo);
+
+      if (activeLocalStream && withVideo) {
+        lVid.srcObject = activeLocalStream;
+        lVid.play().catch(() => {});
       }
+
       call.on("stream", (stream) => {
-        if (withVideo) { remoteVid.srcObject = stream; remoteVid.classList.remove("hidden"); }
-        else { remoteVid.classList.add("hidden"); remoteAudio.srcObject = stream; }
+        if (withVideo) {
+          rVid.srcObject = stream;
+          rVid.play().catch(() => {});
+        } else {
+          rAud.srcObject = stream;
+          rAud.play().catch(() => {});
+        }
       });
       call.on("close", stopCall);
       call.on("error", stopCall);
@@ -476,17 +698,38 @@
       stopCall();
       try {
         activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-        const call = peer.call(toPeerId(activeChatUid), activeLocalStream, { metadata: { video: withVideo } });
-        attachCallHandlers(call, withVideo);
-      } catch (err) { stopCall(); }
+        const call = peer.call(toPeerId(activeChatUid), activeLocalStream, {
+          metadata: {
+            video: withVideo,
+            callerName: currentProfile?.displayName || currentProfile?.username || "Vriend",
+            callerAvatar: currentProfile?.avatarUrl || ""
+          }
+        });
+        attachCallHandlers(call, withVideo, activeChatUser?.displayName || activeChatUser?.username, activeChatUser?.avatarUrl || "");
+      } catch (err) {
+        alert("Microfoon of camera is geblokkeerd. Sta toegang toe in je browserinstellingen.");
+        stopCall();
+      }
     }
 
     function stopCall() {
+      stopRingtone();
+      document.getElementById("incoming-call-banner").classList.add("hidden");
+      document.getElementById("fullscreen-call").classList.add("hidden");
       if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
       if (activeLocalStream) { activeLocalStream.getTracks().forEach(t => t.stop()); activeLocalStream = null; }
-      document.getElementById("call-stage").classList.add("hidden");
-      document.getElementById("btn-end-call").classList.add("hidden");
+      document.getElementById("fs-remote-video").srcObject = null;
+      document.getElementById("fs-local-video").srcObject = null;
+      document.getElementById("fs-remote-audio").srcObject = null;
     }
+
+    document.getElementById("btn-fs-hangup").addEventListener("click", stopCall);
+    document.getElementById("btn-fs-mute").addEventListener("click", () => {
+      if (!activeLocalStream) return;
+      isMuted = !isMuted;
+      activeLocalStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+      document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen";
+    });
 
     // Modal
     const modalBackdrop = document.getElementById("modal-backdrop");
@@ -632,7 +875,7 @@
       });
     }
 
-    // Bericht plaatsen (comprimeert kleine foto naar base64 voor Firestore)
+    // Afbeelding comprimeren
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -680,7 +923,6 @@
       });
     });
 
-    // Short plaatsen (via videolink)
     document.getElementById("btn-open-video-modal").addEventListener("click", () => {
       openModal(`
         <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Short</h3><button type="button" data-close-modal>Sluit</button></div>
@@ -810,7 +1052,6 @@
 
     document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
     document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
-    document.getElementById("btn-end-call").addEventListener("click", stopCall);
 
     // Profiel
     function renderProfile() {
