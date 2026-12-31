@@ -1,36 +1,41 @@
 <!DOCTYPE html>
-<html lang="nl" data-theme="dark">
+<html lang="nl" data-theme="dark" data-accent="gold">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KADER</title>
   <style>
     :root {
-      --bg: #121518;
-      --surface: #181c21;
-      --surface-2: #1f242b;
+      --bg: #111418;
+      --surface: #181c22;
+      --surface-2: #20252d;
       --border: #2c333d;
       --text: #eef1f4;
       --muted: #9aa4b2;
       --accent: #b89b5e;
       --accent-soft: rgba(184, 155, 94, 0.16);
       --danger: #e06c75;
-      --ok: #6f8f79;
+      --ok: #5c9e72;
       --radius: 14px;
+      --font-scale: 16px;
     }
 
     html[data-theme="light"] {
-      --bg: #f3f2ee;
+      --bg: #f4f3ef;
       --surface: #ffffff;
-      --surface-2: #e9e7e0;
+      --surface-2: #eceae3;
       --border: #d5d1c7;
       --text: #171a1e;
       --muted: #5c6470;
-      --accent: #8f733b;
-      --accent-soft: rgba(143, 115, 59, 0.14);
-      --danger: #b24343;
-      --ok: #4b6b56;
     }
+
+    html[data-accent="gold"] { --accent: #b89b5e; --accent-soft: rgba(184, 155, 94, 0.16); }
+    html[data-accent="blue"] { --accent: #5b9bd5; --accent-soft: rgba(91, 155, 213, 0.18); }
+    html[data-accent="green"] { --accent: #5ea87b; --accent-soft: rgba(94, 168, 123, 0.18); }
+    html[data-accent="purple"] { --accent: #9b7ed9; --accent-soft: rgba(155, 126, 217, 0.18); }
+
+    html[data-size="large"] { --font-scale: 18px; }
+    html[data-motion="reduced"] * { transition: none !important; animation: none !important; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -39,6 +44,7 @@
       max-width: 100vw;
       overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--font-scale);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -46,32 +52,41 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    button, input, textarea, select { font: inherit; color: inherit; font-size: 16px; }
+    button, input, textarea, select { font: inherit; color: inherit; font-size: 0.96rem; }
     button {
       cursor: pointer; border: 1px solid var(--border); background: var(--surface-2);
       border-radius: 12px; min-height: 44px; padding: 10px 14px;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
     }
     button:hover:not(:disabled) { border-color: var(--accent); }
+    button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #111316; border-color: var(--accent); font-weight: 600; }
+    button.icon-btn { min-height: 38px; padding: 6px 11px; font-size: 0.88rem; border-radius: 999px; }
+    button.icon-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
-    input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; outline: none; }
+    input, textarea, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px; outline: none;
+    }
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     textarea { resize: vertical; min-height: 84px; }
     .hidden { display: none !important; }
 
     /* Auth */
     #auth-view { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
-    .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: grid; gap: 16px; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; display: grid; gap: 16px;
+    }
     .brand-title { font-size: 1.45rem; letter-spacing: 0.18em; font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tabs button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
     .field { display: grid; gap: 6px; }
-    .field label { font-size: 0.88rem; color: var(--muted); }
-    .error-msg { color: var(--danger); font-size: 0.92rem; min-height: 1.2em; }
+    .field label { font-size: 0.86rem; color: var(--muted); }
+    .error-msg { color: var(--danger); font-size: 0.9rem; min-height: 1.2em; }
 
     /* Shell */
     #app-view { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; }
@@ -79,12 +94,12 @@
       position: sticky; top: 0; z-index: 30;
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 10px 18px; padding-top: calc(10px + env(safe-area-inset-top));
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .nav-list { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
-    .nav-btn { min-height: 40px; padding: 8px 12px; font-size: 0.92rem; white-space: nowrap; }
+    .nav-btn { min-height: 40px; padding: 8px 12px; font-size: 0.9rem; white-space: nowrap; }
     .nav-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-    main.container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 18px 48px; }
+    main.container { width: 100%; max-width: 960px; margin: 0 auto; padding: 18px 16px 48px; }
 
     @media (max-width: 860px) {
       header.topbar { padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top)); }
@@ -94,47 +109,74 @@
         padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
         display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
       }
-      .nav-btn { min-height: 48px; padding: 4px 2px; font-size: 0.7rem; border-radius: 10px; overflow: hidden; text-overflow: ellipsis; }
-      main.container { padding: 14px 12px calc(86px + env(safe-area-inset-bottom)); }
+      .nav-btn { min-height: 48px; padding: 4px 2px; font-size: 0.72rem; border-radius: 10px; overflow: hidden; text-overflow: ellipsis; }
+      main.container { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); }
     }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
     .stack { display: grid; gap: 12px; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-nowrap { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 
     .avatar {
       width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
       background: var(--surface-2); border: 2px solid var(--border);
       display: grid; place-items: center; font-weight: 700; flex-shrink: 0; overflow: hidden;
     }
-    .avatar.lg { width: 78px; height: 78px; font-size: 1.4rem; }
-    .post-media { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; background: #0d1013; margin-top: 8px; }
+    .avatar.lg { width: 82px; height: 82px; font-size: 1.5rem; }
+    .post-media { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; background: #0d1013; margin-top: 6px; }
     .tag-list { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tag { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; min-height: 38px; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px; }
-
+    .tag {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;
+    }
     .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 4px; }
 
+    /* Search result item */
+    .user-result-card {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      cursor: pointer; text-align: left;
+    }
+    .user-result-card:hover { border-color: var(--accent); }
+
     /* Chat */
-    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+    .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 14px; }
     @media (max-width: 780px) { .chat-layout { grid-template-columns: 1fr; } }
     .thread-list { display: grid; gap: 8px; align-content: start; }
-    .thread-btn { width: 100%; text-align: left; justify-content: flex-start; }
+    .thread-btn { width: 100%; text-align: left; justify-content: flex-start; gap: 10px; padding: 8px 10px; }
     .thread-btn.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
-    .chat-panel { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-height: 420px; }
-    .messages-box { display: grid; gap: 10px; align-content: start; max-height: 50dvh; overflow-y: auto; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
-    .msg { max-width: 86%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); word-break: break-word; }
+    .chat-panel { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-height: 460px; }
+    .messages-box {
+      display: grid; gap: 10px; align-content: start; max-height: 52dvh; overflow-y: auto;
+      padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .msg {
+      max-width: 84%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--border); word-break: break-word; display: grid; gap: 6px;
+    }
     .msg.mine { justify-self: end; background: var(--accent-soft); border-color: var(--accent); }
+    .msg img { max-width: 240px; max-height: 260px; border-radius: 8px; object-fit: cover; }
+    .msg audio { width: 220px; max-width: 100%; height: 36px; }
+    .shared-short-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+      display: grid; gap: 6px; max-width: 250px;
+    }
+    .shared-short-box video { width: 100%; max-height: 200px; border-radius: 8px; background: #000; }
 
     /* Profile */
-    .profile-banner { height: 145px; border-radius: var(--radius); border: 1px solid var(--border); background-size: cover; background-position: center; margin-bottom: -38px; }
-    .profile-header-content { padding: 0 14px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .profile-banner { height: 145px; border-radius: var(--radius) var(--radius) 0 0; margin-bottom: -40px; }
+    .profile-header-content { padding: 0 16px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .saved-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+    .saved-card video { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #000; }
 
     /* Shorts feed */
-    .video-feed { display: grid; gap: 18px; max-height: 74dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; }
-    .video-slide { scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
+    .video-feed { display: grid; gap: 18px; }
+    .video-slide { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; }
     .video-stage { position: relative; width: 100%; background: #090b0d; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
-    .video-stage video { width: 100%; max-height: 56dvh; object-fit: contain; display: block; }
+    .video-stage video { width: 100%; max-height: 58dvh; object-fit: contain; display: block; }
     .video-overlay-text {
       position: absolute; left: 12px; right: 12px; text-align: center; pointer-events: none;
       font-weight: 700; font-size: 1.05rem; color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
@@ -143,6 +185,8 @@
     .video-overlay-text.pos-top { top: 14px; }
     .video-overlay-text.pos-center { top: 50%; transform: translateY(-50%); }
     .video-overlay-text.pos-bottom { bottom: 52px; }
+    .short-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .comment-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; }
 
     /* Modal */
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 12, 0.78); display: grid; place-items: center; padding: 14px; }
@@ -150,36 +194,38 @@
 
     /* Live berichtmelding */
     .toast-banner {
-      position: fixed;
-      top: calc(16px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(94vw, 380px);
-      z-index: 110;
-      background: var(--surface);
-      border: 1px solid var(--accent);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-      cursor: pointer;
+      position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      width: min(94vw, 380px); z-index: 110; background: var(--surface); border: 1px solid var(--accent);
+      border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); cursor: pointer;
     }
 
-    /* Volledig belscherm */
+    /* Volledig belscherm (schoon, met achtergrond dimmen en profielfoto bij camera uit) */
     .call-fullscreen {
       position: fixed; inset: 0; z-index: 100; background: #0b0d10;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       padding: 20px 14px calc(24px + env(safe-area-inset-bottom));
     }
     .call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-    .call-local-video {
-      position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px;
-      width: 96px; height: 136px; object-fit: cover; border-radius: 12px;
-      border: 2px solid rgba(255,255,255,0.45); background: #111; z-index: 2; transform: scaleX(-1);
+    .call-remote-dim {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      backdrop-filter: blur(18px) brightness(0.65);
+      -webkit-backdrop-filter: blur(18px) brightness(0.65);
+      background: rgba(8, 10, 14, 0.35);
     }
+    .call-local-wrap {
+      position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px;
+      width: 100px; height: 140px; border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.45); background: #181c22; z-index: 3;
+      display: grid; place-items: center;
+    }
+    .call-local-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .call-local-video.dimmed { filter: brightness(0.6) contrast(0.95); }
+    .call-local-avatar-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      font-weight: 700; font-size: 1.4rem; background: var(--surface-2);
+    }
+    .call-local-avatar-fallback img { width: 100%; height: 100%; object-fit: cover; }
     .call-audio-stage { position: relative; z-index: 2; margin-top: 12vh; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
     .call-avatars-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
     .call-avatar-lg {
@@ -187,7 +233,7 @@
       background: var(--surface-2); border: 3px solid var(--accent);
       display: grid; place-items: center; font-size: 1.9rem; font-weight: 700; overflow: hidden;
     }
-    .call-controls { position: relative; z-index: 3; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    .call-controls { position: relative; z-index: 4; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
     .call-btn-hangup { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
     .call-btn-accept { background: #3f9c60 !important; border-color: #3f9c60 !important; color: #fff !important; border-radius: 999px; padding: 12px 22px; font-weight: 600; }
     .incoming-call-card {
@@ -195,6 +241,8 @@
       width: min(94vw, 380px); z-index: 120; background: var(--surface); border: 2px solid var(--accent);
       border-radius: 18px; padding: 16px; display: grid; gap: 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.65);
     }
+
+    .rec-active { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; }
   </style>
 </head>
 <body>
@@ -210,14 +258,14 @@
         <button id="tab-register" type="button">Account maken</button>
       </div>
       <div id="login-box" class="stack">
-        <div class="field"><label for="login-username">Gebruikersnaam</label><input id="login-username" type="text" autocomplete="username" autocapitalize="none" placeholder="bijv. arne" /></div>
+        <div class="field"><label for="login-username">Gebruikersnaam</label><input id="login-username" type="text" autocomplete="username" autocapitalize="none" placeholder="Je gebruikersnaam" /></div>
         <div class="field"><label for="login-password">Wachtwoord</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Je wachtwoord" /></div>
         <div id="login-error" class="error-msg"></div>
         <button id="btn-do-login" class="primary" type="button">Inloggen</button>
       </div>
       <div id="register-box" class="stack hidden">
         <div class="field"><label for="reg-name">Weergavenaam</label><input id="reg-name" type="text" placeholder="Jouw naam" /></div>
-        <div class="field"><label for="reg-username">Gebruikersnaam (zonder @)</label><input id="reg-username" type="text" autocapitalize="none" placeholder="bijv. arne" /></div>
+        <div class="field"><label for="reg-username">Gebruikersnaam (zonder @)</label><input id="reg-username" type="text" autocapitalize="none" placeholder="Kies een gebruikersnaam" /></div>
         <div class="field"><label for="reg-password">Wachtwoord (min. 6 tekens)</label><input id="reg-password" type="password" autocomplete="new-password" placeholder="Minstens 6 tekens" /></div>
         <div id="reg-error" class="error-msg"></div>
         <button id="btn-do-register" class="primary" type="button">Account aanmaken</button>
@@ -244,32 +292,33 @@
     </header>
 
     <main class="container">
+      <!-- HOME -->
       <section id="route-home" class="route stack">
-        <div class="card stack">
-          <div class="section-head" style="margin-bottom:0;">
-            <h2>Online feed</h2>
-            <button id="btn-open-post-modal" class="primary" type="button">+ Bericht</button>
-          </div>
-          <div id="feed-list" class="stack"></div>
+        <div class="section-head">
+          <h2>Online feed</h2>
+          <button id="btn-open-post-modal" class="primary" type="button">+ Bericht</button>
         </div>
+        <div id="feed-list" class="stack"></div>
       </section>
 
+      <!-- SHORTS -->
       <section id="route-videos" class="route stack hidden">
         <div class="section-head">
           <div>
             <h2>Shorts</h2>
-            <p class="muted">Iedereen op KADER ziet de geplaatste Shorts in deze feed.</p>
+            <p class="muted">Like, reageer, bewaar of stuur door naar vrienden.</p>
           </div>
           <button id="btn-open-video-modal" class="primary" type="button">+ Short</button>
         </div>
         <div id="video-feed" class="video-feed"></div>
       </section>
 
+      <!-- CHATS -->
       <section id="route-chats" class="route stack hidden">
         <div class="section-head">
           <div>
-            <h2>Live Chats &amp; Bellen</h2>
-            <p class="muted">Praat en videobel direct met vrienden.</p>
+            <h2>Chats &amp; Bellen</h2>
+            <p class="muted">Stuur tekst, foto's, spraakberichten of Shorts.</p>
           </div>
         </div>
         <div class="chat-layout">
@@ -289,7 +338,10 @@
               </div>
             </div>
             <div id="chat-messages" class="messages-box"></div>
-            <div class="row">
+            <div class="row-nowrap">
+              <input id="chat-photo-input" type="file" accept="image/*" class="hidden" />
+              <button id="btn-chat-photo" type="button" title="Foto sturen" disabled>Foto</button>
+              <button id="btn-chat-voice" type="button" title="Spraakbericht opnemen" disabled>Mic</button>
               <input id="chat-text" type="text" placeholder="Typ een bericht..." />
               <button id="btn-send-chat" class="primary" type="button">Stuur</button>
             </div>
@@ -297,14 +349,15 @@
         </div>
       </section>
 
+      <!-- VRIENDEN (Live zoeken zoals Instagram/Facebook) -->
       <section id="route-friends" class="route stack hidden">
         <div class="card stack">
-          <h2>Vriend zoeken op gebruikersnaam</h2>
-          <div class="row">
-            <input id="friend-search-input" type="text" autocapitalize="none" placeholder="Exacte gebruikersnaam (zonder @)" />
-            <button id="btn-add-friend" class="primary" type="button">Toevoegen</button>
+          <div>
+            <h2>Vrienden zoeken</h2>
+            <p class="muted">Typ een naam of gebruikersnaam en tik op een profiel om te bekijken.</p>
           </div>
-          <div id="friend-search-msg" class="muted"></div>
+          <input id="friend-search-input" type="search" autocapitalize="none" placeholder="Zoek op naam of gebruikersnaam..." />
+          <div id="friend-search-results" class="stack"></div>
         </div>
         <div class="card stack">
           <h3>Jouw vrienden</h3>
@@ -312,6 +365,7 @@
         </div>
       </section>
 
+      <!-- PROFIEL -->
       <section id="route-profile" class="route stack hidden">
         <div class="card" style="padding:0; overflow:hidden;">
           <div id="profile-banner" class="profile-banner" style="background:linear-gradient(135deg, #252c36, #4b5d52);"></div>
@@ -323,24 +377,68 @@
                 <div id="profile-handle" class="muted"></div>
               </div>
             </div>
-            <div class="row"><button id="btn-edit-profile" class="primary" type="button">Aanpassen</button></div>
+            <div class="row"><button id="btn-edit-profile" class="primary" type="button">Profiel aanpassen</button></div>
           </div>
-          <div class="stack" style="padding:0 14px 16px;">
+          <div class="stack" style="padding:0 16px 16px;">
             <p id="profile-bio"></p>
             <div id="profile-interests" class="tag-list"></div>
           </div>
         </div>
+
+        <div class="card stack">
+          <div class="section-head" style="margin-bottom:0;">
+            <div>
+              <h3>Opgeslagen Shorts (privé)</h3>
+              <p class="muted">Alleen jij kunt jouw opgeslagen filmpjes zien.</p>
+            </div>
+          </div>
+          <div id="saved-shorts-list" class="saved-grid"></div>
+        </div>
       </section>
 
+      <!-- INSTELLINGEN -->
       <section id="route-settings" class="route stack hidden">
         <div class="card stack">
-          <h2>Meldingen, Weergave &amp; Account</h2>
+          <h2>Weergave &amp; Personalisatie</h2>
+          <div class="field">
+            <label for="set-theme">Thema</label>
+            <select id="set-theme">
+              <option value="dark">Donker</option>
+              <option value="light">Licht</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-accent">Accentkleur</label>
+            <select id="set-accent">
+              <option value="gold">Goud</option>
+              <option value="blue">Blauw</option>
+              <option value="green">Groen</option>
+              <option value="purple">Paars</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-size">Tekstgrootte</label>
+            <select id="set-size">
+              <option value="normal">Normaal</option>
+              <option value="large">Groot (makkelijker lezen)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-motion">Bewegingen &amp; animaties</label>
+            <select id="set-motion">
+              <option value="normal">Normaal</option>
+              <option value="reduced">Verminderd (rustiger scherm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <h2>Meldingen &amp; Account</h2>
           <div class="row">
             <button id="btn-enable-notif" class="primary" type="button">Meldingen aanzetten</button>
-            <span id="notif-status" class="muted" style="font-size:0.88rem;"></span>
+            <span id="notif-status" class="muted"></span>
           </div>
           <div class="row">
-            <button id="btn-theme-toggle" type="button">Donker / Licht</button>
             <button id="btn-logout" type="button">Uitloggen</button>
           </div>
         </div>
@@ -375,7 +473,13 @@
   <!-- Volledig belscherm -->
   <div id="fullscreen-call" class="call-fullscreen hidden">
     <video id="fs-remote-video" class="call-remote-video hidden" autoplay playsinline></video>
-    <video id="fs-local-video" class="call-local-video hidden" autoplay muted playsinline></video>
+    <div id="fs-remote-dim" class="call-remote-dim hidden"></div>
+
+    <div id="fs-local-wrap" class="call-local-wrap hidden">
+      <video id="fs-local-video" class="call-local-video" autoplay muted playsinline></video>
+      <div id="fs-local-fallback" class="call-local-avatar-fallback hidden"></div>
+    </div>
+
     <audio id="fs-remote-audio" autoplay playsinline></audio>
 
     <div id="fs-audio-stage" class="call-audio-stage">
@@ -392,6 +496,7 @@
     <div class="call-controls">
       <button id="btn-fs-mute" type="button" style="border-radius:999px;padding:12px 16px;">Dempen</button>
       <button id="btn-fs-cam" type="button" style="border-radius:999px;padding:12px 16px;">Camera uit</button>
+      <button id="btn-fs-dim" type="button" style="border-radius:999px;padding:12px 16px;">Achtergrond dimmen</button>
       <button id="btn-fs-hangup" class="call-btn-hangup" type="button">Ophangen</button>
     </div>
   </div>
@@ -405,7 +510,7 @@
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
-      query, where, orderBy, onSnapshot, arrayUnion, getDocs, serverTimestamp
+      query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, getDocs, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -422,7 +527,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // "all": verbindt eerst direct op wifi (sneller, geen haperingen) en via TURN op 5G
     const RTC_CONFIG = {
       iceTransportPolicy: "all",
       iceServers: [
@@ -451,15 +555,44 @@
       ]
     };
 
+    // Haat- en scheldwoordenfilter voor reacties
+    const BLOCKED_WORDS = [
+      "kanker", "tering", "tyfus", "krijg de", "klootzak", "eikel", "idioot",
+      "dombo", "sukkel", "hoer", "slet", "flikker", "debiel", "mongool",
+      "ga dood", "pleeg zelfmoord", "loser", "hate", "bitch", "fuck", "shit",
+      "retard", "kys", "stik", "rot op", "haat je"
+    ];
+
+    function containsHate(text) {
+      const lower = String(text || "").toLowerCase();
+      return BLOCKED_WORDS.some(w => lower.includes(w));
+    }
+
+    const BANNER_PRESETS = {
+      default: "linear-gradient(135deg, #252c36, #4b5d52)",
+      ocean: "linear-gradient(135deg, #1b3b5c, #2f7a8f)",
+      sunset: "linear-gradient(135deg, #6b3346, #c47a44)",
+      forest: "linear-gradient(135deg, #1f3b2c, #4b7f52)",
+      violet: "linear-gradient(135deg, #32244f, #6e4f9e)"
+    };
+
     let currentUser = null;
     let currentProfile = null;
     let currentRoute = "home";
+    let allUsersCache = [];
+    let allVideosCache = [];
     let activeChatUid = null;
     let activeChatUser = null;
     let unsubChat = null;
     let toastTimer = null;
     let toastSenderUid = null;
 
+    // Voice recording
+    let mediaRecorder = null;
+    let voiceChunks = [];
+    let isRecording = false;
+
+    // WebRTC state
     let pc = null;
     let localStream = null;
     let activeCallDocId = null;
@@ -470,8 +603,50 @@
     let ringtoneTimer = null;
     let isMuted = false;
     let isCamOff = false;
+    let isBgDimmed = false;
     let isCleaningUp = false;
     const appStartTime = Date.now();
+
+    // Instellingen laden uit localStorage
+    function loadPreferences() {
+      const html = document.documentElement;
+      const theme = localStorage.getItem("kader-theme") || "dark";
+      const accent = localStorage.getItem("kader-accent") || "gold";
+      const size = localStorage.getItem("kader-size") || "normal";
+      const motion = localStorage.getItem("kader-motion") || "normal";
+      html.dataset.theme = theme;
+      html.dataset.accent = accent;
+      html.dataset.size = size;
+      html.dataset.motion = motion;
+
+      const elT = document.getElementById("set-theme");
+      const elA = document.getElementById("set-accent");
+      const elS = document.getElementById("set-size");
+      const elM = document.getElementById("set-motion");
+      if (elT) elT.value = theme;
+      if (elA) elA.value = accent;
+      if (elS) elS.value = size;
+      if (elM) elM.value = motion;
+    }
+
+    function bindPreferences() {
+      document.getElementById("set-theme").addEventListener("change", (e) => {
+        document.documentElement.dataset.theme = e.target.value;
+        localStorage.setItem("kader-theme", e.target.value);
+      });
+      document.getElementById("set-accent").addEventListener("change", (e) => {
+        document.documentElement.dataset.accent = e.target.value;
+        localStorage.setItem("kader-accent", e.target.value);
+      });
+      document.getElementById("set-size").addEventListener("change", (e) => {
+        document.documentElement.dataset.size = e.target.value;
+        localStorage.setItem("kader-size", e.target.value);
+      });
+      document.getElementById("set-motion").addEventListener("change", (e) => {
+        document.documentElement.dataset.motion = e.target.value;
+        localStorage.setItem("kader-motion", e.target.value);
+      });
+    }
 
     function toEmail(username) { return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local"; }
     function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -493,10 +668,8 @@
           gain.gain.setValueAtTime(0.001, now + i * 0.08);
           gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.08 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.38);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.38);
         });
       } catch (e) {}
     }
@@ -560,7 +733,6 @@
       playMessageTone();
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 5000);
-
       sendBrowserNotification(senderName, text, async () => {
         const s = await getDoc(doc(db, "users", senderUid));
         if (s.exists()) { openChat(s.data()); navigate("chats"); }
@@ -574,21 +746,29 @@
       if (s.exists()) { openChat(s.data()); navigate("chats"); }
     });
 
+    // --- BELLEN (met achtergrond dimmen & profielfoto bij camera uit) ---
     function showCallUI(withVideo, otherName, otherAvatar, statusText) {
-      isMuted = false; isCamOff = false;
+      isMuted = false; isCamOff = false; isBgDimmed = false;
       document.getElementById("btn-fs-mute").textContent = "Dempen";
       const camBtn = document.getElementById("btn-fs-cam");
+      const dimBtn = document.getElementById("btn-fs-dim");
       camBtn.textContent = "Camera uit";
+      dimBtn.textContent = "Achtergrond dimmen";
       camBtn.classList.toggle("hidden", !withVideo);
+      dimBtn.classList.toggle("hidden", !withVideo);
 
       document.getElementById("fullscreen-call").classList.remove("hidden");
       document.getElementById("fs-call-title").textContent = otherName || "Gesprek";
       document.getElementById("fs-call-status").textContent = statusText || "Verbinden...";
       setAvatarBox(document.getElementById("fs-remote-avatar"), otherName, otherAvatar);
       setAvatarBox(document.getElementById("fs-local-avatar"), currentProfile?.displayName, currentProfile?.avatarUrl);
+      setAvatarBox(document.getElementById("fs-local-fallback"), currentProfile?.displayName, currentProfile?.avatarUrl);
 
       document.getElementById("fs-remote-video").classList.toggle("hidden", !withVideo);
-      document.getElementById("fs-local-video").classList.toggle("hidden", !withVideo);
+      document.getElementById("fs-remote-dim").classList.add("hidden");
+      document.getElementById("fs-local-wrap").classList.toggle("hidden", !withVideo);
+      document.getElementById("fs-local-video").classList.remove("hidden", "dimmed");
+      document.getElementById("fs-local-fallback").classList.add("hidden");
       document.getElementById("fs-audio-stage").classList.toggle("hidden", withVideo);
     }
 
@@ -624,7 +804,6 @@
           rAud.volume = 1.0;
           rAud.play().catch(() => {});
         }
-
         if (withVideo && event.track.kind === "video") {
           rVid.srcObject = stream;
           rVid.muted = true;
@@ -675,9 +854,7 @@
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
 
         pc.onicecandidate = (e) => {
-          if (e.candidate) {
-            addDoc(callerCandidatesCol, e.candidate.toJSON()).catch(() => {});
-          }
+          if (e.candidate) addDoc(callerCandidatesCol, e.candidate.toJSON()).catch(() => {});
         };
 
         const offer = await pc.createOffer();
@@ -702,9 +879,7 @@
           if (data.answer && pc && !pc.currentRemoteDescription) {
             document.getElementById("fs-call-status").textContent = "Verbinden...";
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-            for (const c of pendingCandidates) {
-              pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-            }
+            for (const c of pendingCandidates) pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
             pendingCandidates = [];
           }
         });
@@ -713,11 +888,8 @@
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
               const data = change.doc.data();
-              if (pc.currentRemoteDescription) {
-                pc.addIceCandidate(new RTCIceCandidate(data)).catch(() => {});
-              } else {
-                pendingCandidates.push(data);
-              }
+              if (pc.currentRemoteDescription) pc.addIceCandidate(new RTCIceCandidate(data)).catch(() => {});
+              else pendingCandidates.push(data);
             }
           });
         });
@@ -759,33 +931,22 @@
         const calleeCandidatesCol = collection(callRef, "calleeCandidates");
 
         pc.onicecandidate = (e) => {
-          if (e.candidate) {
-            addDoc(calleeCandidatesCol, e.candidate.toJSON()).catch(() => {});
-          }
+          if (e.candidate) addDoc(calleeCandidatesCol, e.candidate.toJSON()).catch(() => {});
         };
 
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
-        await updateDoc(callRef, {
-          status: "accepted",
-          answer: { type: answer.type, sdp: answer.sdp }
-        });
+        await updateDoc(callRef, { status: "accepted", answer: { type: answer.type, sdp: answer.sdp } });
 
-        unsubCallDoc = onSnapshot(callRef, (snap) => {
-          if (!snap.exists()) { endCall(false); }
-        });
-
+        unsubCallDoc = onSnapshot(callRef, (snap) => { if (!snap.exists()) endCall(false); });
         unsubCandidates = onSnapshot(callerCandidatesCol, (snap) => {
           snap.docChanges().forEach(change => {
             if (change.type === "added" && pc) {
               const cdata = change.doc.data();
-              if (pc.currentRemoteDescription) {
-                pc.addIceCandidate(new RTCIceCandidate(cdata)).catch(() => {});
-              } else {
-                pendingCandidates.push(cdata);
-              }
+              if (pc.currentRemoteDescription) pc.addIceCandidate(new RTCIceCandidate(cdata)).catch(() => {});
+              else pendingCandidates.push(cdata);
             }
           });
         });
@@ -810,14 +971,8 @@
       pendingIncomingCall = null;
       pendingCandidates = [];
 
-      if (pc) {
-        try { pc.close(); } catch (e) {}
-        pc = null;
-      }
-      if (localStream) {
-        localStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-        localStream = null;
-      }
+      if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); localStream = null; }
       ["fs-remote-video", "fs-local-video", "fs-remote-audio"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.srcObject = null;
@@ -841,6 +996,7 @@
       localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
       document.getElementById("btn-fs-mute").textContent = isMuted ? "Dempen uit" : "Dempen";
     });
+
     document.getElementById("btn-fs-cam").addEventListener("click", () => {
       if (!localStream) return;
       const tracks = localStream.getVideoTracks();
@@ -848,6 +1004,15 @@
       isCamOff = !isCamOff;
       tracks.forEach(t => { t.enabled = !isCamOff; });
       document.getElementById("btn-fs-cam").textContent = isCamOff ? "Camera aan" : "Camera uit";
+      document.getElementById("fs-local-video").classList.toggle("hidden", isCamOff);
+      document.getElementById("fs-local-fallback").classList.toggle("hidden", !isCamOff);
+    });
+
+    document.getElementById("btn-fs-dim").addEventListener("click", () => {
+      isBgDimmed = !isBgDimmed;
+      document.getElementById("fs-remote-dim").classList.toggle("hidden", !isBgDimmed);
+      document.getElementById("fs-local-video").classList.toggle("dimmed", isBgDimmed);
+      document.getElementById("btn-fs-dim").textContent = isBgDimmed ? "Dimmen uit" : "Achtergrond dimmen";
     });
 
     document.getElementById("fullscreen-call").addEventListener("click", () => {
@@ -892,7 +1057,10 @@
         const snap = await getDocs(query(collection(db, "users"), where("username", "==", username)));
         if (!snap.empty) { errEl.textContent = "Deze gebruikersnaam is al in gebruik."; return; }
         const cred = await createUserWithEmailAndPassword(auth, toEmail(username), password);
-        await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, displayName, username, bio: "", interests: [], avatarUrl: "", friends: [], createdAt: serverTimestamp() });
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid, displayName, username, bio: "", interests: [], avatarUrl: "",
+          bannerPreset: "default", friends: [], savedVideos: [], createdAt: serverTimestamp()
+        });
       } catch (err) { errEl.textContent = "Fout bij registreren: " + (err.message || err.code); }
     });
 
@@ -913,9 +1081,12 @@
       }
       currentUser = user;
       const snap = await getDoc(doc(db, "users", user.uid));
-      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, username: user.email.split("@")[0], displayName: user.email.split("@")[0], friends: [] };
+      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, username: user.email.split("@")[0], displayName: user.email.split("@")[0], friends: [], savedVideos: [] };
+      if (!currentProfile.savedVideos) currentProfile.savedVideos = [];
+      if (!currentProfile.bannerPreset) currentProfile.bannerPreset = "default";
       document.getElementById("current-user-pill").textContent = "@" + currentProfile.username;
       authView.classList.add("hidden"); appView.classList.remove("hidden");
+      loadPreferences();
       subscribeAll();
       navigate(currentRoute);
       updateNotifStatus();
@@ -927,7 +1098,7 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.route === route));
       document.querySelectorAll(".route").forEach(r => r.classList.toggle("hidden", r.id !== "route-" + route));
       if (route === "profile") renderProfile();
-      if (route === "friends") renderFriends();
+      if (route === "friends") { renderUserSearchResults(); renderFriends(); }
       if (route === "chats") renderChatThreads();
       if (route === "settings") updateNotifStatus();
     }
@@ -937,13 +1108,19 @@
       if (listenersStarted) return;
       listenersStarted = true;
 
+      onSnapshot(collection(db, "users"), (snap) => {
+        allUsersCache = [];
+        snap.forEach(d => allUsersCache.push(d.data()));
+        if (currentRoute === "friends") renderUserSearchResults();
+      });
+
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
         const el = document.getElementById("feed-list"); el.innerHTML = "";
-        if (snap.empty) { el.innerHTML = `<p class="muted">Nog geen berichten geplaatst.</p>`; return; }
+        if (snap.empty) { el.innerHTML = `<div class="card"><p class="muted">Nog geen berichten geplaatst.</p></div>`; return; }
         snap.forEach(d => {
           const p = d.data();
           const card = document.createElement("article"); card.className = "card stack";
-          card.innerHTML = `<strong>${escapeHtml(p.displayName || p.username)}</strong> <span class="muted">@${escapeHtml(p.username)}</span>` +
+          card.innerHTML = `<div><strong>${escapeHtml(p.displayName || p.username)}</strong> <span class="muted">@${escapeHtml(p.username)}</span></div>` +
             (p.text ? `<p>${escapeHtml(p.text)}</p>` : "") +
             (p.imageData ? `<img src="${p.imageData}" class="post-media" alt="" />` : "");
           el.appendChild(card);
@@ -951,19 +1128,10 @@
       });
 
       onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), (snap) => {
-        const el = document.getElementById("video-feed"); el.innerHTML = "";
-        if (snap.empty) { el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`; return; }
-        snap.forEach(d => {
-          const v = d.data();
-          const slide = document.createElement("div"); slide.className = "video-slide";
-          slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>@${escapeHtml(v.username)}</strong></div>
-            <div class="video-stage">
-              <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
-              ${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}
-            </div>
-            ${v.title ? `<p>${escapeHtml(v.title)}</p>` : ""}`;
-          el.appendChild(slide);
-        });
+        allVideosCache = [];
+        snap.forEach(d => allVideosCache.push({ id: d.id, ...d.data() }));
+        renderShortsFeed();
+        if (currentRoute === "profile") renderSavedShorts();
       });
 
       onSnapshot(query(collection(db, "calls"), where("toUid", "==", currentUser.uid)), (snap) => {
@@ -1003,6 +1171,400 @@
       });
     }
 
+    // --- SHORTS MET LIKE, REACTIES (+ haatfilter), OPSLAAN, DOORSTUREN ---
+    function renderShortsFeed() {
+      const el = document.getElementById("video-feed");
+      el.innerHTML = "";
+      if (!allVideosCache.length) {
+        el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`;
+        return;
+      }
+      const savedSet = new Set(currentProfile?.savedVideos || []);
+      allVideosCache.forEach(v => {
+        const likes = Array.isArray(v.likes) ? v.likes : [];
+        const isLiked = currentUser && likes.includes(currentUser.uid);
+        const isSaved = savedSet.has(v.id);
+        const commentCount = Array.isArray(v.comments) ? v.comments.length : 0;
+
+        const slide = document.createElement("div");
+        slide.className = "video-slide";
+        slide.innerHTML = `
+          <div class="section-head" style="margin-bottom:0;">
+            <strong>@${escapeHtml(v.username)}</strong>
+          </div>
+          <div class="video-stage">
+            <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
+            ${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}
+          </div>
+          ${v.title ? `<p>${escapeHtml(v.title)}</p>` : ""}
+          <div class="short-actions">
+            <button type="button" class="icon-btn ${isLiked ? "active" : ""}" data-act="like">♥ ${likes.length}</button>
+            <button type="button" class="icon-btn" data-act="comment">Reacties (${commentCount})</button>
+            <button type="button" class="icon-btn ${isSaved ? "active" : ""}" data-act="save">${isSaved ? "Opgeslagen" : "Opslaan"}</button>
+            <button type="button" class="icon-btn" data-act="share">Doorsturen →</button>
+          </div>
+        `;
+
+        slide.querySelector('[data-act="like"]').addEventListener("click", async () => {
+          const ref = doc(db, "videos", v.id);
+          await updateDoc(ref, { likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+        });
+
+        slide.querySelector('[data-act="save"]').addEventListener("click", async () => {
+          const uref = doc(db, "users", currentUser.uid);
+          if (isSaved) {
+            await updateDoc(uref, { savedVideos: arrayRemove(v.id) });
+            currentProfile.savedVideos = (currentProfile.savedVideos || []).filter(id => id !== v.id);
+          } else {
+            await updateDoc(uref, { savedVideos: arrayUnion(v.id) });
+            currentProfile.savedVideos = Array.from(new Set([...(currentProfile.savedVideos || []), v.id]));
+          }
+          renderShortsFeed();
+          if (currentRoute === "profile") renderSavedShorts();
+        });
+
+        slide.querySelector('[data-act="comment"]').addEventListener("click", () => openCommentsModal(v));
+        slide.querySelector('[data-act="share"]').addEventListener("click", () => openShareShortModal(v));
+
+        el.appendChild(slide);
+      });
+    }
+
+    function openCommentsModal(video) {
+      const comments = Array.isArray(video.comments) ? video.comments : [];
+      const listHtml = comments.length
+        ? comments.map(c => `<div class="comment-item"><strong>@${escapeHtml(c.username)}</strong>: ${escapeHtml(c.text)}</div>`).join("")
+        : `<p class="muted">Nog geen reacties. Wees de eerste!</p>`;
+
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Reacties</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack" style="max-height:40dvh;overflow-y:auto;">${listHtml}</div>
+        <div class="stack">
+          <div class="row-nowrap">
+            <input id="comment-input" type="text" placeholder="Schrijf een vriendelijke reactie..." />
+            <button id="btn-post-comment" class="primary" type="button">Plaats</button>
+          </div>
+          <div id="comment-err" class="error-msg"></div>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-post-comment").addEventListener("click", async () => {
+          const inp = card.querySelector("#comment-input");
+          const err = card.querySelector("#comment-err");
+          const text = inp.value.trim();
+          err.textContent = "";
+          if (!text) return;
+          if (containsHate(text)) {
+            err.textContent = "Je reactie bevat woorden die niet zijn toegestaan. Houd het vriendelijk!";
+            return;
+          }
+          await updateDoc(doc(db, "videos", video.id), {
+            comments: arrayUnion({
+              uid: currentUser.uid,
+              username: currentProfile.username,
+              text,
+              ts: Date.now()
+            })
+          });
+          closeModal();
+        });
+      });
+    }
+
+    async function openShareShortModal(video) {
+      const ids = currentProfile.friends || [];
+      if (!ids.length) {
+        alert("Voeg eerst een vriend toe bij Vrienden om Shorts door te sturen.");
+        return;
+      }
+      const friends = [];
+      for (const fuid of ids) {
+        const s = await getDoc(doc(db, "users", fuid));
+        if (s.exists()) friends.push(s.data());
+      }
+      const buttonsHtml = friends.map(f =>
+        `<button type="button" class="user-result-card" data-share-uid="${escapeHtml(f.uid)}">
+          <span><strong>${escapeHtml(f.displayName)}</strong> <span class="muted">@${escapeHtml(f.username)}</span></span>
+          <span style="color:var(--accent);font-weight:600;">Stuur →</span>
+        </button>`
+      ).join("");
+
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Short doorsturen naar...</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">${buttonsHtml}</div>
+      `, (card) => {
+        card.querySelectorAll("[data-share-uid]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetUid = btn.dataset.shareUid;
+            const chatId = [currentUser.uid, targetUid].sort().join("_");
+            await addDoc(collection(db, "chats", chatId, "messages"), {
+              senderUid: currentUser.uid,
+              type: "short",
+              text: "Stuurde een Short",
+              shortUrl: video.url,
+              shortTitle: video.title || "",
+              shortAuthor: video.username || "",
+              createdAt: serverTimestamp()
+            });
+            await addDoc(collection(db, "notifications"), {
+              toUid: targetUid,
+              fromUid: currentUser.uid,
+              fromName: currentProfile?.displayName || currentProfile?.username,
+              text: "Stuurde je een Short",
+              createdAt: serverTimestamp()
+            });
+            closeModal();
+            alert("Short doorgestuurd!");
+          });
+        });
+      });
+    }
+
+    // --- VRIENDEN ZOEKEN ZOALS INSTAGRAM / FACEBOOK ---
+    document.getElementById("friend-search-input").addEventListener("input", renderUserSearchResults);
+
+    function renderUserSearchResults() {
+      const container = document.getElementById("friend-search-results");
+      if (!container) return;
+      const q = (document.getElementById("friend-search-input").value || "").trim().toLowerCase().replace(/^@+/, "");
+      container.innerHTML = "";
+
+      if (!allUsersCache.length) { container.innerHTML = `<p class="muted">Gebruikers laden...</p>`; return; }
+
+      const others = allUsersCache.filter(u => u.uid !== currentUser?.uid);
+      const filtered = q
+        ? others
+            .filter(u =>
+              String(u.username || "").toLowerCase().includes(q) ||
+              String(u.displayName || "").toLowerCase().includes(q)
+            )
+            .sort((a, b) => {
+              const aExact = (a.username || "").toLowerCase() === q ? 0 : (a.username || "").toLowerCase().startsWith(q) ? 1 : 2;
+              const bExact = (b.username || "").toLowerCase() === q ? 0 : (b.username || "").toLowerCase().startsWith(q) ? 1 : 2;
+              return aExact - bExact;
+            })
+        : others.slice(0, 12);
+
+      if (!filtered.length) {
+        container.innerHTML = `<p class="muted">Geen gebruikers gevonden voor "${escapeHtml(q)}".</p>`;
+        return;
+      }
+
+      filtered.forEach(u => {
+        const isFriend = (currentProfile.friends || []).includes(u.uid);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "user-result-card";
+        btn.innerHTML = `
+          <div class="row-nowrap">
+            <div class="avatar" data-av="1"></div>
+            <div>
+              <div><strong>${escapeHtml(u.displayName || u.username)}</strong></div>
+              <div class="muted">@${escapeHtml(u.username)}</div>
+            </div>
+          </div>
+          <span class="muted" style="font-size:0.82rem;">${isFriend ? "Vriend ✓" : "Bekijk profiel"}</span>
+        `;
+        setAvatarBox(btn.querySelector('[data-av="1"]'), u.displayName || u.username, u.avatarUrl);
+        btn.addEventListener("click", () => openUserProfilePreview(u));
+        container.appendChild(btn);
+      });
+    }
+
+    function openUserProfilePreview(u) {
+      const isFriend = (currentProfile.friends || []).includes(u.uid);
+      const bannerBg = BANNER_PRESETS[u.bannerPreset || "default"] || BANNER_PRESETS.default;
+      const tagsHtml = (u.interests || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;">
+          <h3>Profiel bekijken</h3>
+          <button type="button" data-close-modal>Sluit</button>
+        </div>
+        <div style="height:90px;border-radius:12px;background:${bannerBg};margin-bottom:-44px;"></div>
+        <div class="row" style="align-items:flex-end;padding:0 8px;">
+          <div id="preview-av" class="avatar lg"></div>
+          <div>
+            <h3>${escapeHtml(u.displayName || u.username)}</h3>
+            <div class="muted">@${escapeHtml(u.username)}</div>
+          </div>
+        </div>
+        <p>${escapeHtml(u.bio || "Geen bio ingesteld.")}</p>
+        ${tagsHtml ? `<div class="tag-list">${tagsHtml}</div>` : ""}
+        <div class="row">
+          ${isFriend
+            ? `<button id="btn-prev-chat" class="primary" type="button" style="flex:1;">Stuur bericht</button>`
+            : `<button id="btn-prev-add" class="primary" type="button" style="flex:1;">+ Toevoegen als vriend</button>`
+          }
+        </div>
+      `, (card) => {
+        setAvatarBox(card.querySelector("#preview-av"), u.displayName || u.username, u.avatarUrl);
+        card.querySelector("#btn-prev-chat")?.addEventListener("click", () => {
+          closeModal(); openChat(u); navigate("chats");
+        });
+        card.querySelector("#btn-prev-add")?.addEventListener("click", async () => {
+          await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(u.uid) });
+          await updateDoc(doc(db, "users", u.uid), { friends: arrayUnion(currentUser.uid) });
+          currentProfile.friends = Array.from(new Set([...(currentProfile.friends || []), u.uid]));
+          closeModal();
+          renderUserSearchResults();
+          renderFriends();
+          alert("@" + u.username + " is toegevoegd als vriend!");
+        });
+      });
+    }
+
+    async function renderFriends() {
+      const list = document.getElementById("friends-list"); list.innerHTML = "";
+      const ids = currentProfile.friends || [];
+      if (!ids.length) { list.innerHTML = `<p class="muted">Nog geen vrienden toegevoegd.</p>`; return; }
+      for (const fuid of ids) {
+        const s = await getDoc(doc(db, "users", fuid));
+        if (!s.exists()) continue;
+        const fu = s.data();
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "user-result-card";
+        btn.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><strong>${escapeHtml(fu.displayName)}</strong><div class="muted">@${escapeHtml(fu.username)}</div></div></div><span style="color:var(--accent);">Chat →</span>`;
+        setAvatarBox(btn.querySelector('[data-av="1"]'), fu.displayName, fu.avatarUrl);
+        btn.addEventListener("click", () => { openChat(fu); navigate("chats"); });
+        list.appendChild(btn);
+      }
+    }
+
+    // --- CHATS (tekst, foto's, spraakberichten, doorgestuurde Shorts) ---
+    async function renderChatThreads() {
+      const el = document.getElementById("chat-threads"); el.innerHTML = "";
+      const ids = currentProfile.friends || [];
+      if (!ids.length) { el.innerHTML = `<p class="muted">Voeg eerst een vriend toe bij Vrienden.</p>`; return; }
+      for (const fuid of ids) {
+        const s = await getDoc(doc(db, "users", fuid));
+        if (!s.exists()) continue;
+        const fu = s.data();
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "thread-btn" + (activeChatUid === fu.uid ? " active" : "");
+        btn.innerHTML = `<div class="avatar" style="width:34px;height:34px;font-size:0.8rem;" data-av="1"></div><span>@${escapeHtml(fu.username)}</span>`;
+        setAvatarBox(btn.querySelector('[data-av="1"]'), fu.displayName, fu.avatarUrl);
+        btn.addEventListener("click", () => openChat(fu));
+        el.appendChild(btn);
+      }
+    }
+
+    function openChat(friendUser) {
+      activeChatUid = friendUser.uid;
+      activeChatUser = friendUser;
+      document.getElementById("active-chat-title").textContent = friendUser.displayName;
+      document.getElementById("active-chat-sub").textContent = "@" + friendUser.username;
+      document.getElementById("btn-audio-call").disabled = false;
+      document.getElementById("btn-video-call").disabled = false;
+      document.getElementById("btn-chat-photo").disabled = false;
+      document.getElementById("btn-chat-voice").disabled = false;
+      renderChatThreads();
+
+      const chatId = [currentUser.uid, friendUser.uid].sort().join("_");
+      if (unsubChat) unsubChat();
+      const box = document.getElementById("chat-messages");
+      unsubChat = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        box.innerHTML = "";
+        snap.forEach(d => {
+          const m = d.data();
+          const div = document.createElement("div");
+          div.className = "msg" + (m.senderUid === currentUser.uid ? " mine" : "");
+
+          if (m.type === "image" && m.imageData) {
+            div.innerHTML = `<img src="${m.imageData}" alt="Foto" />`;
+          } else if (m.type === "audio" && m.audioData) {
+            div.innerHTML = `<span class="muted" style="font-size:0.75rem;">Spraakbericht</span><audio src="${m.audioData}" controls></audio>`;
+          } else if (m.type === "short" && m.shortUrl) {
+            div.innerHTML = `
+              <div class="shared-short-box">
+                <span class="muted" style="font-size:0.78rem;">Short van @${escapeHtml(m.shortAuthor || "")}</span>
+                <video src="${escapeHtml(m.shortUrl)}" controls playsinline></video>
+                ${m.shortTitle ? `<div style="font-size:0.85rem;">${escapeHtml(m.shortTitle)}</div>` : ""}
+              </div>`;
+          } else {
+            div.textContent = m.text || "";
+          }
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    document.getElementById("btn-send-chat").addEventListener("click", async () => {
+      if (!activeChatUid) return;
+      const inp = document.getElementById("chat-text");
+      const text = inp.value.trim();
+      if (!text) return;
+      const chatId = [currentUser.uid, activeChatUid].sort().join("_");
+      await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, type: "text", text, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "notifications"), {
+        toUid: activeChatUid, fromUid: currentUser.uid,
+        fromName: currentProfile?.displayName || currentProfile?.username, text, createdAt: serverTimestamp()
+      });
+      inp.value = "";
+    });
+
+    document.getElementById("btn-chat-photo").addEventListener("click", () => {
+      document.getElementById("chat-photo-input").click();
+    });
+
+    document.getElementById("chat-photo-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeChatUid) return;
+      const imageData = await compressImage(file);
+      const chatId = [currentUser.uid, activeChatUid].sort().join("_");
+      await addDoc(collection(db, "chats", chatId, "messages"), {
+        senderUid: currentUser.uid, type: "image", text: "Foto", imageData, createdAt: serverTimestamp()
+      });
+      await addDoc(collection(db, "notifications"), {
+        toUid: activeChatUid, fromUid: currentUser.uid,
+        fromName: currentProfile?.displayName || currentProfile?.username, text: "Stuurde een foto", createdAt: serverTimestamp()
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-chat-voice").addEventListener("click", async () => {
+      if (!activeChatUid) return;
+      const btn = document.getElementById("btn-chat-voice");
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          voiceChunks = [];
+          mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) voiceChunks.push(ev.data); };
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              const chatId = [currentUser.uid, activeChatUid].sort().join("_");
+              await addDoc(collection(db, "chats", chatId, "messages"), {
+                senderUid: currentUser.uid, type: "audio", text: "Spraakbericht", audioData: reader.result, createdAt: serverTimestamp()
+              });
+              await addDoc(collection(db, "notifications"), {
+                toUid: activeChatUid, fromUid: currentUser.uid,
+                fromName: currentProfile?.displayName || currentProfile?.username, text: "Stuurde een spraakbericht", createdAt: serverTimestamp()
+              });
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = "Stop";
+          btn.classList.add("rec-active");
+        } catch (err) {
+          alert("Geen toegang tot microfoon voor spraakbericht.");
+        }
+      } else {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+        isRecording = false;
+        btn.textContent = "Mic";
+        btn.classList.remove("rec-active");
+      }
+    });
+
+    document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
+    document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
+
+    // --- BERICHT & SHORT TOEVOEGEN ---
     function compressImage(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -1055,112 +1617,57 @@
         card.querySelector("#btn-save-vid").addEventListener("click", async () => {
           const url = card.querySelector("#vid-url").value.trim();
           if (!url) return;
-          await addDoc(collection(db, "videos"), { uid: currentUser.uid, username: currentProfile.username, url, title: card.querySelector("#vid-title").value.trim(), overlayText: card.querySelector("#vid-overlay").value.trim(), overlayPos: card.querySelector("#vid-pos").value, createdAt: serverTimestamp() });
+          await addDoc(collection(db, "videos"), {
+            uid: currentUser.uid, username: currentProfile.username, url,
+            title: card.querySelector("#vid-title").value.trim(),
+            overlayText: card.querySelector("#vid-overlay").value.trim(),
+            overlayPos: card.querySelector("#vid-pos").value,
+            likes: [], comments: [], createdAt: serverTimestamp()
+          });
           closeModal();
         });
       });
     });
 
-    document.getElementById("btn-add-friend").addEventListener("click", async () => {
-      const msg = document.getElementById("friend-search-msg"); msg.textContent = "";
-      const uname = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@+/, "");
-      if (!uname || uname === currentProfile.username) { msg.textContent = "Vul de gebruikersnaam van een andere gebruiker in."; return; }
-      const snap = await getDocs(query(collection(db, "users"), where("username", "==", uname)));
-      if (snap.empty) { msg.textContent = "Gebruiker @" + uname + " niet gevonden."; return; }
-      const targetData = snap.docs[0].data();
-      await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(targetData.uid) });
-      await updateDoc(doc(db, "users", targetData.uid), { friends: arrayUnion(currentUser.uid) });
-      currentProfile.friends = Array.from(new Set([...(currentProfile.friends || []), targetData.uid]));
-      msg.textContent = "@" + targetData.username + " is toegevoegd!";
-      document.getElementById("friend-search-input").value = "";
-      renderFriends();
-    });
-
-    async function renderFriends() {
-      const list = document.getElementById("friends-list"); list.innerHTML = "";
-      const ids = currentProfile.friends || [];
-      if (!ids.length) { list.innerHTML = `<p class="muted">Nog geen vrienden toegevoegd.</p>`; return; }
-      for (const fuid of ids) {
-        const s = await getDoc(doc(db, "users", fuid));
-        if (!s.exists()) continue;
-        const fu = s.data();
-        const btn = document.createElement("button"); btn.type = "button";
-        btn.textContent = `${fu.displayName} (@${fu.username}) — Chat`;
-        btn.addEventListener("click", () => { openChat(fu); navigate("chats"); });
-        list.appendChild(btn);
-      }
-    }
-
-    async function renderChatThreads() {
-      const el = document.getElementById("chat-threads"); el.innerHTML = "";
-      const ids = currentProfile.friends || [];
-      if (!ids.length) { el.innerHTML = `<p class="muted">Voeg eerst een vriend toe bij Vrienden.</p>`; return; }
-      for (const fuid of ids) {
-        const s = await getDoc(doc(db, "users", fuid));
-        if (!s.exists()) continue;
-        const fu = s.data();
-        const btn = document.createElement("button"); btn.type = "button";
-        btn.className = "thread-btn" + (activeChatUid === fu.uid ? " active" : "");
-        btn.textContent = `@${fu.username}`;
-        btn.addEventListener("click", () => openChat(fu));
-        el.appendChild(btn);
-      }
-    }
-
-    function openChat(friendUser) {
-      activeChatUid = friendUser.uid;
-      activeChatUser = friendUser;
-      document.getElementById("active-chat-title").textContent = friendUser.displayName;
-      document.getElementById("active-chat-sub").textContent = "@" + friendUser.username;
-      document.getElementById("btn-audio-call").disabled = false;
-      document.getElementById("btn-video-call").disabled = false;
-      renderChatThreads();
-
-      const chatId = [currentUser.uid, friendUser.uid].sort().join("_");
-      if (unsubChat) unsubChat();
-      const box = document.getElementById("chat-messages");
-      unsubChat = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
-        box.innerHTML = "";
-        snap.forEach(d => {
-          const m = d.data();
-          const div = document.createElement("div");
-          div.className = "msg" + (m.senderUid === currentUser.uid ? " mine" : "");
-          div.textContent = m.text;
-          box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-    }
-
-    document.getElementById("btn-send-chat").addEventListener("click", async () => {
-      if (!activeChatUid) return;
-      const inp = document.getElementById("chat-text");
-      const text = inp.value.trim();
-      if (!text) return;
-      const chatId = [currentUser.uid, activeChatUid].sort().join("_");
-      await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, text, createdAt: serverTimestamp() });
-      await addDoc(collection(db, "notifications"), {
-        toUid: activeChatUid,
-        fromUid: currentUser.uid,
-        fromName: currentProfile?.displayName || currentProfile?.username,
-        text,
-        createdAt: serverTimestamp()
-      });
-      inp.value = "";
-    });
-
-    document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
-    document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
-
+    // --- PROFIEL & OPGESLAGEN SHORTS ---
     function renderProfile() {
       const av = document.getElementById("profile-avatar");
-      if (currentProfile.avatarUrl) av.innerHTML = `<img src="${currentProfile.avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
-      else av.textContent = initials(currentProfile.displayName);
+      setAvatarBox(av, currentProfile.displayName, currentProfile.avatarUrl);
+      document.getElementById("profile-banner").style.background = BANNER_PRESETS[currentProfile.bannerPreset || "default"] || BANNER_PRESETS.default;
       document.getElementById("profile-display-name").textContent = currentProfile.displayName;
       document.getElementById("profile-handle").textContent = "@" + currentProfile.username;
       document.getElementById("profile-bio").textContent = currentProfile.bio || "";
       const intEl = document.getElementById("profile-interests"); intEl.innerHTML = "";
       (currentProfile.interests || []).forEach(t => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; intEl.appendChild(s); });
+      renderSavedShorts();
+    }
+
+    function renderSavedShorts() {
+      const el = document.getElementById("saved-shorts-list");
+      if (!el) return;
+      el.innerHTML = "";
+      const savedIds = currentProfile?.savedVideos || [];
+      const saved = allVideosCache.filter(v => savedIds.includes(v.id));
+      if (!saved.length) {
+        el.innerHTML = `<p class="muted">Je hebt nog geen Shorts opgeslagen. Tik bij Shorts op <strong>Opslaan</strong>.</p>`;
+        return;
+      }
+      saved.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "saved-card";
+        card.innerHTML = `
+          <video src="${escapeHtml(v.url)}" controls playsinline></video>
+          <div style="font-size:0.86rem;"><strong>@${escapeHtml(v.username)}</strong>${v.title ? " — " + escapeHtml(v.title) : ""}</div>
+          <button type="button" class="icon-btn" data-unsave="1">Verwijderen</button>
+        `;
+        card.querySelector('[data-unsave="1"]').addEventListener("click", async () => {
+          await updateDoc(doc(db, "users", currentUser.uid), { savedVideos: arrayRemove(v.id) });
+          currentProfile.savedVideos = (currentProfile.savedVideos || []).filter(id => id !== v.id);
+          renderSavedShorts();
+          renderShortsFeed();
+        });
+        el.appendChild(card);
+      });
     }
 
     document.getElementById("btn-edit-profile").addEventListener("click", () => {
@@ -1168,8 +1675,18 @@
         <div class="section-head" style="margin-bottom:0;"><h3>Profiel aanpassen</h3><button type="button" data-close-modal>Sluit</button></div>
         <div class="stack">
           <div class="field"><label>Weergavenaam</label><input id="ep-name" type="text" value="${escapeHtml(currentProfile.displayName)}" /></div>
-          <div class="field"><label>Bio</label><textarea id="ep-bio">${escapeHtml(currentProfile.bio || "")}</textarea></div>
-          <div class="field"><label>Interesses (komma's)</label><input id="ep-int" type="text" value="${escapeHtml((currentProfile.interests || []).join(", "))}" /></div>
+          <div class="field"><label>Bio (wat jij leuk vindt, hobby's...)</label><textarea id="ep-bio">${escapeHtml(currentProfile.bio || "")}</textarea></div>
+          <div class="field"><label>Interesses (gescheiden door komma's)</label><input id="ep-int" type="text" value="${escapeHtml((currentProfile.interests || []).join(", "))}" /></div>
+          <div class="field">
+            <label>Banner-kleur</label>
+            <select id="ep-banner">
+              <option value="default" ${currentProfile.bannerPreset === "default" ? "selected" : ""}>Standaard</option>
+              <option value="ocean" ${currentProfile.bannerPreset === "ocean" ? "selected" : ""}>Oceaan</option>
+              <option value="sunset" ${currentProfile.bannerPreset === "sunset" ? "selected" : ""}>Zonsondergang</option>
+              <option value="forest" ${currentProfile.bannerPreset === "forest" ? "selected" : ""}>Bos</option>
+              <option value="violet" ${currentProfile.bannerPreset === "violet" ? "selected" : ""}>Violet</option>
+            </select>
+          </div>
           <div class="field"><label>Profielfoto</label><input id="ep-avatar" type="file" accept="image/*" /></div>
           <button id="btn-save-ep" class="primary" type="button">Opslaan</button>
         </div>
@@ -1178,19 +1695,18 @@
           const displayName = card.querySelector("#ep-name").value.trim() || currentProfile.displayName;
           const bio = card.querySelector("#ep-bio").value.trim();
           const interests = card.querySelector("#ep-int").value.split(",").map(s => s.trim()).filter(Boolean);
+          const bannerPreset = card.querySelector("#ep-banner").value;
           const file = card.querySelector("#ep-avatar").files[0];
           const avatarUrl = file ? await compressImage(file) : (currentProfile.avatarUrl || "");
-          await updateDoc(doc(db, "users", currentUser.uid), { displayName, bio, interests, avatarUrl });
-          currentProfile = Object.assign(currentProfile, { displayName, bio, interests, avatarUrl });
+          await updateDoc(doc(db, "users", currentUser.uid), { displayName, bio, interests, bannerPreset, avatarUrl });
+          currentProfile = Object.assign(currentProfile, { displayName, bio, interests, bannerPreset, avatarUrl });
           closeModal(); renderProfile();
         });
       });
     });
 
-    document.getElementById("btn-theme-toggle").addEventListener("click", () => {
-      const html = document.documentElement;
-      html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
-    });
+    bindPreferences();
+    loadPreferences();
     document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
   </script>
 </body>
