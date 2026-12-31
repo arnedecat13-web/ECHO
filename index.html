@@ -15,6 +15,7 @@
       --accent: #b89b5e;
       --accent-soft: rgba(184, 155, 94, 0.16);
       --danger: #e06c75;
+      --ok: #6f8f79;
       --radius: 14px;
     }
 
@@ -28,6 +29,7 @@
       --accent: #8f733b;
       --accent-soft: rgba(143, 115, 59, 0.14);
       --danger: #b24343;
+      --ok: #4b6b56;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,7 +57,7 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       border-radius: 12px;
-      min-height: 44px;
+      min-height: 46px;
       padding: 10px 14px;
       display: inline-flex;
       align-items: center;
@@ -73,7 +75,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 12px 13px;
       outline: none;
     }
 
@@ -81,7 +83,6 @@
     textarea { resize: vertical; min-height: 84px; }
     .hidden { display: none !important; }
 
-    /* Auth */
     #auth-view {
       min-height: 100dvh;
       display: grid;
@@ -106,9 +107,9 @@
     .tabs button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
     .field { display: grid; gap: 6px; }
     .field label { font-size: 0.88rem; color: var(--muted); }
-    .error-msg { color: var(--danger); font-size: 0.9rem; min-height: 1.2em; }
+    .error-msg { color: var(--danger); font-size: 0.92rem; min-height: 1.2em; }
+    .ok-msg { color: var(--ok); font-size: 0.92rem; min-height: 1.2em; }
 
-    /* App Layout */
     #app-view { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; }
 
     header.topbar {
@@ -208,6 +209,7 @@
   </style>
 </head>
 <body>
+  <!-- AUTH VIEW -->
   <section id="auth-view">
     <div class="auth-card">
       <div>
@@ -220,20 +222,21 @@
         <button id="tab-register" type="button">Account maken</button>
       </div>
 
-      <form id="login-form" class="stack" action="javascript:void(0)" novalidate>
+      <div id="login-box" class="stack">
         <div class="field">
           <label for="login-username">Gebruikersnaam</label>
           <input id="login-username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="bijv. bram" />
         </div>
         <div class="field">
           <label for="login-password">Wachtwoord</label>
-          <input id="login-password" type="password" autocomplete="current-password" />
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Je wachtwoord" />
         </div>
         <div id="login-error" class="error-msg"></div>
-        <button class="primary" type="submit">Inloggen</button>
-      </form>
+        <button id="btn-do-login" class="primary" type="button">Inloggen</button>
+        <p class="muted" style="text-align:center;">Nog geen account? Tik hierboven op <strong>Account maken</strong>.</p>
+      </div>
 
-      <form id="register-form" class="stack hidden" action="javascript:void(0)" novalidate>
+      <div id="register-box" class="stack hidden">
         <div class="field">
           <label for="reg-name">Weergavenaam</label>
           <input id="reg-name" type="text" placeholder="Jouw naam" />
@@ -244,14 +247,15 @@
         </div>
         <div class="field">
           <label for="reg-password">Wachtwoord (min. 6 tekens)</label>
-          <input id="reg-password" type="password" autocomplete="new-password" />
+          <input id="reg-password" type="password" autocomplete="new-password" placeholder="Minstens 6 tekens" />
         </div>
         <div id="reg-error" class="error-msg"></div>
-        <button class="primary" type="submit">Account aanmaken</button>
-      </form>
+        <button id="btn-do-register" class="primary" type="button">Account aanmaken</button>
+      </div>
     </div>
   </section>
 
+  <!-- APP VIEW -->
   <section id="app-view" class="hidden">
     <header class="topbar">
       <div class="row">
@@ -332,10 +336,10 @@
               </div>
             </div>
             <div id="chat-messages" class="messages-box"></div>
-            <form id="chat-form" class="stack" action="javascript:void(0)">
+            <div class="stack">
               <div class="row">
                 <input id="chat-text" type="text" placeholder="Typ een bericht..." />
-                <button class="primary" type="submit">Stuur</button>
+                <button id="btn-send-chat" class="primary" type="button">Stuur</button>
               </div>
               <div class="row">
                 <label class="tag" style="cursor:pointer;">
@@ -353,7 +357,7 @@
                   <option value="60">Tijdskluis: 60s</option>
                 </select>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       </section>
@@ -372,10 +376,10 @@
       <section id="route-friends" class="route stack hidden">
         <div class="card stack">
           <h2>Vriend zoeken op gebruikersnaam</h2>
-          <form id="friend-search-form" class="row" action="javascript:void(0)">
+          <div class="row">
             <input id="friend-search-input" type="text" autocapitalize="none" placeholder="Exacte gebruikersnaam" />
-            <button class="primary" type="submit">Verzoek</button>
-          </form>
+            <button id="btn-send-friend-req" class="primary" type="button">Verzoek</button>
+          </div>
           <div id="friend-search-msg" class="muted"></div>
         </div>
         <div class="card stack">
@@ -429,6 +433,18 @@
           <p id="focus-summary" class="muted"></p>
         </div>
         <div class="card stack">
+          <h3>Account meenemen naar ander apparaat</h3>
+          <p class="muted">Omdat KADER lokaal werkt, kun je je accounts en berichten hier opslaan als back-up en op je gsm/pc terug inladen.</p>
+          <div class="row">
+            <button id="btn-export-db" type="button">Exporteer back-up</button>
+            <label class="tag" style="cursor:pointer;">
+              Importeer back-up
+              <input id="input-import-db" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <div id="backup-msg" class="ok-msg"></div>
+        </div>
+        <div class="card stack">
           <h3>Account</h3>
           <div class="row">
             <button id="btn-logout" type="button">Uitloggen / wisselen</button>
@@ -444,8 +460,8 @@
 
   <script>
     (function () {
-      const DB_KEY = "kader_local_db_v2";
-      const IDB_NAME = "kader_media_db_v2";
+      const DB_KEY = "kader_local_db_v3";
+      const IDB_NAME = "kader_media_db_v3";
       const IDB_STORE = "media";
 
       function emptyDb() {
@@ -479,9 +495,7 @@
       function saveDb() {
         try {
           window.localStorage.setItem(DB_KEY, JSON.stringify(db));
-        } catch (err) {
-          /* In privémodus of bij volle opslag blijft db in het geheugen actief */
-        }
+        } catch (err) {}
       }
 
       const memoryMedia = new Map();
@@ -495,15 +509,11 @@
             const req = indexedDB.open(IDB_NAME, 1);
             req.onupgradeneeded = () => {
               const idb = req.result;
-              if (!idb.objectStoreNames.contains(IDB_STORE)) {
-                idb.createObjectStore(IDB_STORE);
-              }
+              if (!idb.objectStoreNames.contains(IDB_STORE)) idb.createObjectStore(IDB_STORE);
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
-          } catch (err) {
-            resolve(null);
-          }
+          } catch (err) { resolve(null); }
         });
         return idbPromise;
       }
@@ -535,9 +545,7 @@
               tx.objectStore(IDB_STORE).put(dataUrl, id);
               tx.oncomplete = resolve;
               tx.onerror = resolve;
-            } catch (err) {
-              resolve();
-            }
+            } catch (err) { resolve(); }
           });
         }
         return id;
@@ -554,9 +562,7 @@
             const req = tx.objectStore(IDB_STORE).get(id);
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
-          } catch (err) {
-            resolve(null);
-          }
+          } catch (err) { resolve(null); }
         });
         if (val) memoryMedia.set(id, val);
         return val;
@@ -594,11 +600,7 @@
         return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?";
       }
       function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
       async function renderAvatarEl(el, user, hasStory) {
@@ -616,7 +618,6 @@
 
       const modalBackdrop = document.getElementById("modal-backdrop");
       const modalCard = document.getElementById("modal-card");
-
       function openModal(html, onReady) {
         modalCard.innerHTML = html;
         modalBackdrop.classList.remove("hidden");
@@ -624,64 +625,45 @@
         if (closeBtn) closeBtn.addEventListener("click", closeModal);
         if (typeof onReady === "function") onReady(modalCard);
       }
-
       function closeModal() {
         modalBackdrop.classList.add("hidden");
         modalCard.innerHTML = "";
       }
+      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
 
-      modalBackdrop.addEventListener("click", (e) => {
-        if (e.target === modalBackdrop) closeModal();
-      });
-
-      // Auth
+      // Auth switching & actions (NO form submit refresh)
       const authView = document.getElementById("auth-view");
       const appView = document.getElementById("app-view");
       const tabLogin = document.getElementById("tab-login");
       const tabRegister = document.getElementById("tab-register");
-      const loginForm = document.getElementById("login-form");
-      const registerForm = document.getElementById("register-form");
+      const loginBox = document.getElementById("login-box");
+      const registerBox = document.getElementById("register-box");
 
-      tabLogin.addEventListener("click", () => {
-        tabLogin.classList.add("active");
-        tabRegister.classList.remove("active");
-        loginForm.classList.remove("hidden");
-        registerForm.classList.add("hidden");
+      function showAuthTab(mode) {
+        const isReg = mode === "register";
+        tabLogin.classList.toggle("active", !isReg);
+        tabRegister.classList.toggle("active", isReg);
+        loginBox.classList.toggle("hidden", isReg);
+        registerBox.classList.toggle("hidden", !isReg);
         document.getElementById("login-error").textContent = "";
-      });
-
-      tabRegister.addEventListener("click", () => {
-        tabRegister.classList.add("active");
-        tabLogin.classList.remove("active");
-        registerForm.classList.remove("hidden");
-        loginForm.classList.add("hidden");
         document.getElementById("reg-error").textContent = "";
-      });
+      }
 
-      registerForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
+      tabLogin.addEventListener("click", () => showAuthTab("login"));
+      tabRegister.addEventListener("click", () => showAuthTab("register"));
+
+      document.getElementById("btn-do-register").addEventListener("click", async () => {
         const errEl = document.getElementById("reg-error");
         errEl.textContent = "";
-
         const displayName = document.getElementById("reg-name").value.trim();
         const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/^@+/, "");
         const password = document.getElementById("reg-password").value;
 
-        if (!displayName) {
-          errEl.textContent = "Vul een weergavenaam in.";
-          return;
-        }
-        if (!/^[a-z0-9._-]{2,24}$/.test(username)) {
-          errEl.textContent = "Gebruikersnaam: 2-24 tekens (a-z, 0-9, ., _, -).";
-          return;
-        }
-        if (password.length < 6) {
-          errEl.textContent = "Wachtwoord moet minstens 6 tekens zijn.";
-          return;
-        }
-        const exists = Object.values(db.users).some(u => u.username === username);
-        if (exists) {
-          errEl.textContent = "Deze gebruikersnaam bestaat al op dit toestel.";
+        if (!displayName) { errEl.textContent = "Vul een weergavenaam in."; return; }
+        if (!/^[a-z0-9._-]{2,24}$/.test(username)) { errEl.textContent = "Gebruikersnaam: 2-24 tekens (a-z, 0-9, ., _, -)."; return; }
+        if (password.length < 6) { errEl.textContent = "Wachtwoord moet minstens 6 tekens zijn."; return; }
+        if (Object.values(db.users).some(u => u.username === username)) {
+          errEl.textContent = "Deze gebruikersnaam bestaat al.";
           return;
         }
 
@@ -702,30 +684,27 @@
         };
         db.sessionUserId = id;
         saveDb();
-        registerForm.reset();
+        document.getElementById("reg-name").value = "";
+        document.getElementById("reg-username").value = "";
+        document.getElementById("reg-password").value = "";
         syncShell();
       });
 
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
+      document.getElementById("btn-do-login").addEventListener("click", async () => {
         const errEl = document.getElementById("login-error");
         errEl.textContent = "";
-
         const username = document.getElementById("login-username").value.trim().toLowerCase().replace(/^@+/, "");
         const password = document.getElementById("login-password").value;
-        if (!username || !password) {
-          errEl.textContent = "Vul gebruikersnaam en wachtwoord in.";
-          return;
-        }
+        if (!username || !password) { errEl.textContent = "Vul gebruikersnaam en wachtwoord in."; return; }
         const hash = await hashPassword(password);
         const user = Object.values(db.users).find(u => u.username === username && u.passwordHash === hash);
         if (!user) {
-          errEl.textContent = "Onjuiste gebruikersnaam of wachtwoord (maak eerst een account op dit toestel).";
+          errEl.textContent = "Account niet gevonden of wachtwoord fout. Maak eerst een account via 'Account maken'.";
           return;
         }
         db.sessionUserId = user.id;
         saveDb();
-        loginForm.reset();
+        document.getElementById("login-password").value = "";
         syncShell();
       });
 
@@ -766,12 +745,9 @@
       }
 
       function getFriendsIds(userId) {
-        return db.friendships
-          .filter(f => f.a === userId || f.b === userId)
-          .map(f => (f.a === userId ? f.b : f.a));
+        return db.friendships.filter(f => f.a === userId || f.b === userId).map(f => (f.a === userId ? f.b : f.a));
       }
       function isFriend(a, b) { return getFriendsIds(a).includes(b); }
-
       function activeStories() {
         const cutoff = Date.now() - 24 * 60 * 60 * 1000;
         db.stories = db.stories.filter(s => s.createdAt > cutoff);
@@ -780,32 +756,19 @@
 
       document.getElementById("btn-open-story-modal").addEventListener("click", () => {
         openModal(`
-          <div class="section-head" style="margin-bottom:0;">
-            <h3>Nieuw verhaal (24u)</h3>
-            <button type="button" data-close-modal>Sluit</button>
+          <div class="section-head" style="margin-bottom:0;"><h3>Nieuw verhaal (24u)</h3><button type="button" data-close-modal>Sluit</button></div>
+          <div class="stack">
+            <div class="field"><label>Foto of korte video</label><input id="story-file" type="file" accept="image/*,video/*" /></div>
+            <div class="field"><label>Bijschrift</label><input id="story-caption" type="text" /></div>
+            <button id="btn-save-story" class="primary" type="button">Plaatsen</button>
           </div>
-          <form id="story-form" class="stack" action="javascript:void(0)">
-            <div class="field"><label>Foto of korte video</label><input id="story-file" type="file" accept="image/*,video/*" required /></div>
-            <div class="field"><label>Bijschrift (optioneel)</label><input id="story-caption" type="text" /></div>
-            <button class="primary" type="submit">Plaatsen</button>
-          </form>
         `, (card) => {
-          card.querySelector("#story-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
+          card.querySelector("#btn-save-story").addEventListener("click", async () => {
             const file = card.querySelector("#story-file").files[0];
             if (!file) return;
             const mediaId = await putMedia(file);
-            db.stories.unshift({
-              id: makeId("st"),
-              userId: me().id,
-              mediaId,
-              mediaType: file.type.startsWith("video/") ? "video" : "image",
-              caption: card.querySelector("#story-caption").value.trim(),
-              createdAt: Date.now()
-            });
-            saveDb();
-            closeModal();
-            renderHome();
+            db.stories.unshift({ id: makeId("st"), userId: me().id, mediaId, mediaType: file.type.startsWith("video/") ? "video" : "image", caption: card.querySelector("#story-caption").value.trim(), createdAt: Date.now() });
+            saveDb(); closeModal(); renderHome();
           });
         });
       });
@@ -833,10 +796,8 @@
               <button id="next-story" type="button" ${idx === items.length - 1 ? "disabled" : ""}>Volgende</button>
             </div>
           `, (card) => {
-            const prev = card.querySelector("#prev-story");
-            const next = card.querySelector("#next-story");
-            if (prev) prev.addEventListener("click", () => { idx--; draw(); });
-            if (next) next.addEventListener("click", () => { idx++; draw(); });
+            card.querySelector("#prev-story")?.addEventListener("click", () => { idx--; draw(); });
+            card.querySelector("#next-story")?.addEventListener("click", () => { idx++; draw(); });
           });
         }
         draw();
@@ -844,26 +805,20 @@
 
       document.getElementById("btn-open-post-modal").addEventListener("click", () => {
         openModal(`
-          <div class="section-head" style="margin-bottom:0;">
-            <h3>Nieuw bericht / foto</h3>
-            <button type="button" data-close-modal>Sluit</button>
-          </div>
-          <form id="post-form" class="stack" action="javascript:void(0)">
+          <div class="section-head" style="margin-bottom:0;"><h3>Nieuw bericht / foto</h3><button type="button" data-close-modal>Sluit</button></div>
+          <div class="stack">
             <div class="field"><label>Tekst</label><textarea id="post-text" placeholder="Wat wil je delen?"></textarea></div>
             <div class="field"><label>Foto (optioneel)</label><input id="post-file" type="file" accept="image/*" /></div>
-            <button class="primary" type="submit">Plaatsen</button>
-          </form>
+            <button id="btn-save-post" class="primary" type="button">Plaatsen</button>
+          </div>
         `, (card) => {
-          card.querySelector("#post-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
+          card.querySelector("#btn-save-post").addEventListener("click", async () => {
             const text = card.querySelector("#post-text").value.trim();
             const file = card.querySelector("#post-file").files[0];
             if (!text && !file) return;
             const mediaId = file ? await putMedia(file) : null;
             db.posts.unshift({ id: makeId("p"), userId: me().id, text, mediaId, createdAt: Date.now(), comments: [] });
-            saveDb();
-            closeModal();
-            renderHome();
+            saveDb(); closeModal(); renderHome();
           });
         });
       });
@@ -895,10 +850,7 @@
           const label = document.createElement("span");
           label.textContent = uid === user.id ? "Jij" : u.displayName;
           btn.append(av, label);
-          btn.addEventListener("click", () => {
-            if (hasStory) openStoryViewer(uid);
-            else { viewedProfileId = uid; navigate("profile"); }
-          });
+          btn.addEventListener("click", () => { if (hasStory) openStoryViewer(uid); else { viewedProfileId = uid; navigate("profile"); } });
           strip.appendChild(btn);
         }
 
@@ -910,55 +862,36 @@
           const savedSet = new Set(user.savedPosts || []);
           posts = posts.filter(p => savedSet.has(p.id));
         }
-        if (!posts.length) {
-          feedEl.innerHTML = `<p class="muted">Nog geen berichten in je feed.</p>`;
-          return;
-        }
+        if (!posts.length) { feedEl.innerHTML = `<p class="muted">Nog geen berichten in je feed.</p>`; return; }
         for (const p of posts) {
           const author = db.users[p.userId];
           if (!author) continue;
           const isSaved = (user.savedPosts || []).includes(p.id);
           const card = document.createElement("article");
           card.className = "card stack";
-
           const head = document.createElement("div");
           head.className = "row";
           const av = document.createElement("div");
           av.className = "avatar";
           await renderAvatarEl(av, author, false);
           const nameBtn = document.createElement("button");
-          nameBtn.type = "button";
-          nameBtn.className = "ghost";
+          nameBtn.type = "button"; nameBtn.className = "ghost";
           nameBtn.innerHTML = `<strong>${escapeHtml(author.displayName)}</strong> <span class="muted">@${escapeHtml(author.username)}</span>`;
           nameBtn.addEventListener("click", () => { viewedProfileId = author.id; navigate("profile"); });
           head.append(av, nameBtn);
           card.appendChild(head);
-
-          if (p.text) {
-            const body = document.createElement("p");
-            body.textContent = p.text;
-            card.appendChild(body);
-          }
+          if (p.text) { const body = document.createElement("p"); body.textContent = p.text; card.appendChild(body); }
           if (p.mediaId) {
             const src = await getMedia(p.mediaId);
-            if (src) {
-              const img = document.createElement("img");
-              img.src = src;
-              img.alt = "";
-              img.className = "post-media";
-              card.appendChild(img);
-            }
+            if (src) { const img = document.createElement("img"); img.src = src; img.alt = ""; img.className = "post-media"; card.appendChild(img); }
           }
-
           const saveBtn = document.createElement("button");
-          saveBtn.type = "button";
-          saveBtn.textContent = isSaved ? "Opgeslagen" : "Bewaar";
+          saveBtn.type = "button"; saveBtn.textContent = isSaved ? "Opgeslagen" : "Bewaar";
           saveBtn.addEventListener("click", () => {
             user.savedPosts = user.savedPosts || [];
             if (isSaved) user.savedPosts = user.savedPosts.filter(id => id !== p.id);
             else user.savedPosts.push(p.id);
-            saveDb();
-            renderHome();
+            saveDb(); renderHome();
           });
           card.appendChild(saveBtn);
           feedEl.appendChild(card);
@@ -967,33 +900,19 @@
 
       document.getElementById("btn-open-video-modal").addEventListener("click", () => {
         openModal(`
-          <div class="section-head" style="margin-bottom:0;">
-            <h3>Filmpje posten</h3>
-            <button type="button" data-close-modal>Sluit</button>
+          <div class="section-head" style="margin-bottom:0;"><h3>Filmpje posten</h3><button type="button" data-close-modal>Sluit</button></div>
+          <div class="stack">
+            <div class="field"><label>Videobestand</label><input id="video-file" type="file" accept="video/*" /></div>
+            <div class="field"><label>Titel</label><input id="video-title" type="text" /></div>
+            <button id="btn-save-video" class="primary" type="button">Publiceren</button>
           </div>
-          <form id="video-form" class="stack" action="javascript:void(0)">
-            <div class="field"><label>Videobestand</label><input id="video-file" type="file" accept="video/*" required /></div>
-            <div class="field"><label>Titel</label><input id="video-title" type="text" placeholder="Korte titel" /></div>
-            <button class="primary" type="submit">Publiceren</button>
-          </form>
         `, (card) => {
-          card.querySelector("#video-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
+          card.querySelector("#btn-save-video").addEventListener("click", async () => {
             const file = card.querySelector("#video-file").files[0];
             if (!file) return;
             const mediaId = await putMedia(file);
-            db.videos.unshift({
-              id: makeId("v"),
-              userId: me().id,
-              mediaId,
-              title: card.querySelector("#video-title").value.trim(),
-              views: 0,
-              totalWatchSeconds: 0,
-              createdAt: Date.now()
-            });
-            saveDb();
-            closeModal();
-            renderVideos();
+            db.videos.unshift({ id: makeId("v"), userId: me().id, mediaId, title: card.querySelector("#video-title").value.trim(), views: 0, totalWatchSeconds: 0, createdAt: Date.now() });
+            saveDb(); closeModal(); renderVideos();
           });
         });
       });
@@ -1010,38 +929,22 @@
         const feed = document.getElementById("video-feed");
         feed.innerHTML = "";
         const sortMode = document.getElementById("video-sort").value;
-        const list = db.videos.slice().sort((a, b) => {
-          if (sortMode === "newest") return b.createdAt - a.createdAt;
-          if (b.totalWatchSeconds !== a.totalWatchSeconds) return b.totalWatchSeconds - a.totalWatchSeconds;
-          return b.views - a.views;
-        });
-        if (!list.length) {
-          feed.innerHTML = `<div class="card"><p class="muted">Nog geen filmpjes geplaatst.</p></div>`;
-          return;
-        }
-        const counted = new Set();
-        let currentVidEl = null;
-        let currentVidId = null;
+        const list = db.videos.slice().sort((a, b) => sortMode === "newest" ? b.createdAt - a.createdAt : (b.totalWatchSeconds - a.totalWatchSeconds || b.views - a.views));
+        if (!list.length) { feed.innerHTML = `<div class="card"><p class="muted">Nog geen filmpjes geplaatst.</p></div>`; return; }
 
+        const counted = new Set();
+        let currentVidEl = null, currentVidId = null;
         for (const vid of list) {
           const author = db.users[vid.userId];
           const src = await getMedia(vid.mediaId);
           if (!src || !author) continue;
           const slide = document.createElement("div");
-          slide.className = "video-slide";
-          slide.dataset.videoId = vid.id;
+          slide.className = "video-slide"; slide.dataset.videoId = vid.id;
           slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>${escapeHtml(author.displayName)}</strong><span class="muted" id="vstats-${vid.id}">${vid.views}x • ${Math.round(vid.totalWatchSeconds)}s</span></div>`;
           const vEl = document.createElement("video");
-          vEl.src = src;
-          vEl.controls = true;
-          vEl.playsInline = true;
-          vEl.loop = true;
+          vEl.src = src; vEl.controls = true; vEl.playsInline = true; vEl.loop = true;
           slide.appendChild(vEl);
-          if (vid.title) {
-            const p = document.createElement("p");
-            p.textContent = vid.title;
-            slide.appendChild(p);
-          }
+          if (vid.title) { const p = document.createElement("p"); p.textContent = vid.title; slide.appendChild(p); }
           feed.appendChild(slide);
         }
 
@@ -1054,17 +957,11 @@
               if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
                 if (currentVidEl && currentVidEl !== vEl) currentVidEl.pause();
                 vEl.play().catch(() => {});
-                currentVidEl = vEl;
-                currentVidId = vidId;
+                currentVidEl = vEl; currentVidId = vidId;
                 if (!counted.has(vidId)) {
                   counted.add(vidId);
-                  const target = db.videos.find(x => x.id === vidId);
-                  if (target) {
-                    target.views += 1;
-                    saveDb();
-                    const st = document.getElementById("vstats-" + vidId);
-                    if (st) st.textContent = `${target.views}x • ${Math.round(target.totalWatchSeconds)}s`;
-                  }
+                  const t = db.videos.find(x => x.id === vidId);
+                  if (t) { t.views += 1; saveDb(); const st = document.getElementById("vstats-" + vidId); if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`; }
                 }
               } else if (!entry.isIntersecting) {
                 vEl.pause();
@@ -1077,12 +974,11 @@
 
         activeWatchTimer = setInterval(() => {
           if (!currentVidId || !currentVidEl || currentVidEl.paused) return;
-          const target = db.videos.find(x => x.id === currentVidId);
-          if (!target) return;
-          target.totalWatchSeconds += 1;
-          saveDb();
+          const t = db.videos.find(x => x.id === currentVidId);
+          if (!t) return;
+          t.totalWatchSeconds += 1; saveDb();
           const st = document.getElementById("vstats-" + currentVidId);
-          if (st) st.textContent = `${target.views}x • ${Math.round(target.totalWatchSeconds)}s`;
+          if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`;
         }, 1000);
       }
 
@@ -1137,24 +1033,13 @@
           if (m.oneTime && m.openedByMe) continue;
           const div = document.createElement("div");
           div.className = "msg" + (m.senderId === user.id ? " mine" : "");
-          if (m.text) {
-            const p = document.createElement("p");
-            p.textContent = m.text;
-            div.appendChild(p);
-          }
+          if (m.text) { const p = document.createElement("p"); p.textContent = m.text; div.appendChild(p); }
           if (m.mediaId) {
             const src = await getMedia(m.mediaId);
             if (src) {
-              if (m.kind === "audio") {
-                const au = document.createElement("audio");
-                au.src = src; au.controls = true; au.style.maxWidth = "100%"; div.appendChild(au);
-              } else if (m.kind === "video") {
-                const v = document.createElement("video");
-                v.src = src; v.controls = true; v.playsInline = true; v.className = "post-media"; div.appendChild(v);
-              } else {
-                const img = document.createElement("img");
-                img.src = src; img.className = "post-media"; div.appendChild(img);
-              }
+              if (m.kind === "audio") { const au = document.createElement("audio"); au.src = src; au.controls = true; au.style.maxWidth = "100%"; div.appendChild(au); }
+              else if (m.kind === "video") { const v = document.createElement("video"); v.src = src; v.controls = true; v.playsInline = true; v.className = "post-media"; div.appendChild(v); }
+              else { const img = document.createElement("img"); img.src = src; img.className = "post-media"; div.appendChild(img); }
             }
           }
           box.appendChild(div);
@@ -1162,8 +1047,7 @@
         box.scrollTop = box.scrollHeight;
       }
 
-      document.getElementById("chat-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
+      document.getElementById("btn-send-chat").addEventListener("click", async () => {
         if (!activeChatId) return;
         const inp = document.getElementById("chat-text");
         const fileInp = document.getElementById("chat-media-input");
@@ -1173,27 +1057,17 @@
         const oneTime = document.getElementById("chat-one-time").checked;
         const delaySec = Number(document.getElementById("chat-delay").value || 0);
         let mediaId = null, kind = "text";
-        if (file) {
-          mediaId = await putMedia(file);
-          kind = file.type.startsWith("video/") ? "video" : "image";
-        }
+        if (file) { mediaId = await putMedia(file); kind = file.type.startsWith("video/") ? "video" : "image"; }
         db.chats[activeChatId] = db.chats[activeChatId] || [];
-        db.chats[activeChatId].push({
-          id: makeId("msg"), senderId: me().id, text, mediaId, kind, oneTime, openedByMe: false,
-          deliverAt: delaySec > 0 ? Date.now() + delaySec * 1000 : 0, createdAt: Date.now()
-        });
-        saveDb();
-        inp.value = ""; fileInp.value = "";
-        renderMessages();
+        db.chats[activeChatId].push({ id: makeId("msg"), senderId: me().id, text, mediaId, kind, oneTime, openedByMe: false, deliverAt: delaySec > 0 ? Date.now() + delaySec * 1000 : 0, createdAt: Date.now() });
+        saveDb(); inp.value = ""; fileInp.value = ""; renderMessages();
         if (delaySec > 0) setTimeout(() => { if (activeChatId) renderMessages(); }, delaySec * 1000 + 80);
       });
 
       const voiceBtn = document.getElementById("btn-record-voice");
       voiceBtn.addEventListener("click", async () => {
         if (!activeChatId) return;
-        if (mediaRecorder && mediaRecorder.state === "recording") {
-          mediaRecorder.stop(); voiceBtn.textContent = "Spraak"; return;
-        }
+        if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); voiceBtn.textContent = "Spraak"; return; }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") return;
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1238,15 +1112,17 @@
       document.getElementById("btn-open-chapter-modal").addEventListener("click", () => {
         openModal(`
           <div class="section-head" style="margin-bottom:0;"><h3>Nieuw hoofdstuk</h3><button type="button" data-close-modal>Sluit</button></div>
-          <form id="chapter-form" class="stack" action="javascript:void(0)">
-            <div class="field"><label>Titel</label><input id="ch-title" type="text" required /></div>
-            <div class="field"><label>Notitie</label><textarea id="ch-note" required></textarea></div>
-            <button class="primary" type="submit">Opslaan</button>
-          </form>
+          <div class="stack">
+            <div class="field"><label>Titel</label><input id="ch-title" type="text" /></div>
+            <div class="field"><label>Notitie</label><textarea id="ch-note"></textarea></div>
+            <button id="btn-save-chapter" class="primary" type="button">Opslaan</button>
+          </div>
         `, (card) => {
-          card.querySelector("#chapter-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            db.chapters.unshift({ id: makeId("ch"), userId: me().id, title: card.querySelector("#ch-title").value.trim(), note: card.querySelector("#ch-note").value.trim(), createdAt: Date.now() });
+          card.querySelector("#btn-save-chapter").addEventListener("click", () => {
+            const title = card.querySelector("#ch-title").value.trim();
+            const note = card.querySelector("#ch-note").value.trim();
+            if (!title && !note) return;
+            db.chapters.unshift({ id: makeId("ch"), userId: me().id, title, note, createdAt: Date.now() });
             saveDb(); closeModal(); renderChapters();
           });
         });
@@ -1267,8 +1143,7 @@
         });
       }
 
-      document.getElementById("friend-search-form").addEventListener("submit", (e) => {
-        e.preventDefault();
+      document.getElementById("btn-send-friend-req").addEventListener("click", () => {
         const msgEl = document.getElementById("friend-search-msg");
         const targetUsername = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@+/, "");
         const target = Object.values(db.users).find(u => u.username === targetUsername);
@@ -1277,8 +1152,7 @@
         if (target.id === user.id) { msgEl.textContent = "Dat is je eigen account."; return; }
         if (isFriend(user.id, target.id)) { msgEl.textContent = "Jullie zijn al vrienden."; return; }
         db.friendRequests.push({ id: makeId("fr"), from: user.id, to: target.id, status: "pending" });
-        saveDb();
-        document.getElementById("friend-search-input").value = "";
+        saveDb(); document.getElementById("friend-search-input").value = "";
         msgEl.textContent = "Verzoek verstuurd naar @" + target.username + ".";
         renderFriends();
       });
@@ -1338,8 +1212,7 @@
         const intBox = document.getElementById("profile-interests");
         intBox.innerHTML = "";
         (target.interests || []).forEach(tag => {
-          const span = document.createElement("span");
-          span.className = "tag"; span.textContent = tag; intBox.appendChild(span);
+          const span = document.createElement("span"); span.className = "tag"; span.textContent = tag; intBox.appendChild(span);
         });
         const actionsEl = document.getElementById("profile-actions");
         actionsEl.innerHTML = "";
@@ -1355,18 +1228,17 @@
         const user = me();
         openModal(`
           <div class="section-head" style="margin-bottom:0;"><h3>Profiel aanpassen</h3><button type="button" data-close-modal>Sluit</button></div>
-          <form id="edit-profile-form" class="stack" action="javascript:void(0)">
+          <div class="stack">
             <div class="field"><label>Weergavenaam</label><input id="ep-name" type="text" value="${escapeHtml(user.displayName)}" /></div>
             <div class="field"><label>Bio</label><textarea id="ep-bio">${escapeHtml(user.bio || "")}</textarea></div>
             <div class="field"><label>Interesses (komma's)</label><input id="ep-interests" type="text" value="${escapeHtml((user.interests || []).join(", "))}" /></div>
             <div class="field"><label>Accentkleur</label><input id="ep-accent" type="color" value="${escapeHtml(user.accentColor || "#b89b5e")}" style="height:44px;padding:4px;" /></div>
             <div class="field"><label>Achtergrondfoto</label><input id="ep-banner-file" type="file" accept="image/*" /></div>
             <div class="field"><label>Profielfoto</label><input id="ep-avatar-file" type="file" accept="image/*" /></div>
-            <button class="primary" type="submit">Opslaan</button>
-          </form>
+            <button id="btn-save-profile" class="primary" type="button">Opslaan</button>
+          </div>
         `, (card) => {
-          card.querySelector("#edit-profile-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
+          card.querySelector("#btn-save-profile").addEventListener("click", async () => {
             user.displayName = card.querySelector("#ep-name").value.trim() || user.displayName;
             user.bio = card.querySelector("#ep-bio").value.trim();
             user.interests = card.querySelector("#ep-interests").value.split(",").map(s => s.trim()).filter(Boolean);
@@ -1389,10 +1261,35 @@
         e.currentTarget.textContent = "Focustijd: " + (focusMode ? "Aan" : "Uit");
         renderSettings();
       });
+      document.getElementById("btn-export-db").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "kader-backup.json"; a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("backup-msg").textContent = "Back-up gedownload.";
+      });
+      document.getElementById("input-import-db").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(r.result);
+            db = Object.assign(emptyDb(), parsed);
+            saveDb();
+            document.getElementById("backup-msg").textContent = "Back-up ingeladen!";
+            syncShell();
+          } catch (err) {
+            document.getElementById("backup-msg").textContent = "Ongeldig back-upbestand.";
+          }
+        };
+        r.readAsText(file);
+      });
       document.getElementById("btn-logout").addEventListener("click", () => {
         stopCall(); stopVideoWatchTracking();
         db.sessionUserId = null; activeChatId = null; viewedProfileId = null;
-        saveDb(); syncShell();
+        saveDb(); showAuthTab("login"); syncShell();
       });
       function renderSettings() {
         document.getElementById("focus-summary").textContent = "Totale focustijd: " + (db.focusSeconds || 0) + " seconden.";
