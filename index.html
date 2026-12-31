@@ -203,7 +203,7 @@
     <div class="auth-card">
       <div>
         <div class="brand-title">KADER</div>
-        <p class="muted">Online verbonden via Firebase — bellen via native WebRTC.</p>
+        <p class="muted">Online verbonden via Firebase — bellen via native WebRTC + TURN.</p>
       </div>
       <div class="tabs">
         <button id="tab-login" class="active" type="button">Inloggen</button>
@@ -269,7 +269,7 @@
         <div class="section-head">
           <div>
             <h2>Live Chats &amp; Bellen</h2>
-            <p class="muted">Direct live bellen en videobellen via Firestore WebRTC.</p>
+            <p class="muted">Direct live bellen en videobellen via Firestore WebRTC + TURN.</p>
           </div>
         </div>
         <div class="chat-layout">
@@ -420,11 +420,26 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // STUN + TURN servers zodat audio en video ook over 4G/5G of strenge wifi-routers werken
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" },
-        { urls: "stun:stun2.l.google.com:19302" }
+        {
+          urls: "turn:openrelay.metered.ca:80",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        },
+        {
+          urls: "turn:openrelay.metered.ca:443",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        },
+        {
+          urls: "turn:openrelay.metered.ca:443?transport=tcp",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        }
       ]
     };
 
@@ -554,7 +569,7 @@
       if (s.exists()) { openChat(s.data()); navigate("chats"); }
     });
 
-    // --- NATIVE WEBRTC BELLEN VIA FIRESTORE ---
+    // --- NATIVE WEBRTC BELLEN VIA FIRESTORE + TURN ---
     function showCallUI(withVideo, otherName, otherAvatar, statusText) {
       isMuted = false; isCamOff = false;
       document.getElementById("btn-fs-mute").textContent = "Dempen";
@@ -608,7 +623,8 @@
         const st = connection.connectionState;
         const el = document.getElementById("fs-call-status");
         if (st === "connected") el.textContent = "Verbonden!";
-        else if (st === "failed") el.textContent = "Verbinding mislukt";
+        else if (st === "connecting") el.textContent = "Verbinden...";
+        else if (st === "failed") el.textContent = "Verbinding mislukt — check internet/VPN";
         else if (st === "disconnected" || st === "closed") endCall(false);
       };
 
@@ -690,6 +706,12 @@
     async function answerCall(callDocId, data) {
       stopRingtone();
       document.getElementById("incoming-call-banner").classList.add("hidden");
+      if (!data || !data.offer || !data.offer.type) {
+        alert("Oproep is verlopen of onvolledig. Laat de ander opnieuw bellen.");
+        endCall(true);
+        return;
+      }
+
       activeCallDocId = callDocId;
       pendingIncomingCall = null;
       pendingCandidates = [];
@@ -926,6 +948,7 @@
           const data = change.doc.data();
           if (change.type === "added" && data.status === "ringing") {
             if (data.createdAtMs && data.createdAtMs < appStartTime - 5000) return;
+            if (!data.offer || !data.offer.type) return;
             if (activeCallDocId || pendingIncomingCall) return;
 
             pendingIncomingCall = { id: change.doc.id, data };
