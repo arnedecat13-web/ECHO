@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KADER</title>
-  <!-- PeerJS voor directe live verbinding tussen 2 gsm's (chatten, spraak & bellen) -->
+  <!-- PeerJS voor live audio- en videobellen -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -71,7 +71,6 @@
     button:hover:not(:disabled) { border-color: var(--accent); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #111316; border-color: var(--accent); font-weight: 600; }
-    button.ghost { background: transparent; border-color: transparent; min-height: 38px; padding: 6px 10px; }
 
     input, textarea, select {
       width: 100%;
@@ -87,24 +86,8 @@
     .hidden { display: none !important; }
 
     /* Auth */
-    #auth-view {
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 18px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      display: grid;
-      gap: 16px;
-    }
-
+    #auth-view { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
+    .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: grid; gap: 16px; }
     .brand-title { font-size: 1.45rem; letter-spacing: 0.18em; font-weight: 700; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -114,80 +97,32 @@
     .error-msg { color: var(--danger); font-size: 0.92rem; min-height: 1.2em; }
     .ok-msg { color: var(--ok); font-size: 0.92rem; min-height: 1.2em; }
 
-    /* Shell (Desktop + Mobile) */
+    /* Shell */
     #app-view { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; }
 
     header.topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
-      padding-top: calc(10px + env(safe-area-inset-top));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 18px; padding-top: calc(10px + env(safe-area-inset-top));
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
 
-    .nav-list {
-      display: flex;
-      gap: 6px;
-      flex-wrap: nowrap;
-      align-items: center;
-    }
+    .nav-list { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
+    .nav-btn { min-height: 40px; padding: 8px 12px; font-size: 0.92rem; white-space: nowrap; }
+    .nav-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
-    .nav-btn {
-      min-height: 40px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
-      white-space: nowrap;
-    }
-
-    .nav-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    main.container {
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 20px 18px 48px;
-    }
+    main.container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 18px 48px; }
 
     @media (max-width: 860px) {
-      header.topbar {
-        padding: 10px 14px;
-        padding-top: calc(10px + env(safe-area-inset-top));
-      }
+      header.topbar { padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top)); }
       .nav-list {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 40;
-        background: var(--surface);
-        border-top: 1px solid var(--border);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: var(--surface); border-top: 1px solid var(--border);
         padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 3px;
+        display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
       }
-      .nav-btn {
-        min-height: 48px;
-        padding: 4px 2px;
-        font-size: 0.68rem;
-        border-radius: 10px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      main.container {
-        padding: 14px 12px calc(86px + env(safe-area-inset-bottom));
-      }
+      .nav-btn { min-height: 48px; padding: 4px 2px; font-size: 0.7rem; border-radius: 10px; overflow: hidden; text-overflow: ellipsis; }
+      main.container { padding: 14px 12px calc(86px + env(safe-area-inset-bottom)); }
     }
 
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -200,29 +135,16 @@
       background: var(--surface-2); border: 2px solid var(--border);
       display: grid; place-items: center; font-weight: 700; flex-shrink: 0; overflow: hidden;
     }
-    .avatar.story-ring { border-color: var(--accent); }
     .avatar.lg { width: 78px; height: 78px; font-size: 1.4rem; }
-
-    .stories-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-    .story-item { display: grid; justify-items: center; gap: 6px; min-width: 72px; background: transparent; border: none; padding: 4px; }
-    .story-item span { font-size: 0.8rem; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .post-media, .story-media { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; background: #0d1013; margin-top: 8px; }
+    .post-media { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; background: #0d1013; margin-top: 8px; }
     .tag-list { display: flex; gap: 8px; flex-wrap: wrap; }
     .tag { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; min-height: 38px; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px; }
 
-    .status-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--danger);
-      margin-right: 4px;
-    }
+    .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); margin-right: 4px; }
     .status-dot.online { background: var(--ok); }
 
     /* Chat */
-    .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
     @media (max-width: 780px) { .chat-layout { grid-template-columns: 1fr; } }
     .thread-list { display: grid; gap: 8px; align-content: start; }
     .thread-btn { width: 100%; text-align: left; justify-content: flex-start; }
@@ -238,59 +160,16 @@
     .profile-header-content { padding: 0 14px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 
-    /* Video / Shorts feed with Overlay */
-    .video-feed {
-      display: grid;
-      gap: 18px;
-      max-height: 74dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      scroll-snap-type: y mandatory;
-    }
-
-    .video-slide {
-      scroll-snap-align: start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .video-stage {
-      position: relative;
-      width: 100%;
-      background: #090b0d;
-      border-radius: 12px;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-    }
-
-    .video-stage video {
-      width: 100%;
-      max-height: 56dvh;
-      object-fit: contain;
-      display: block;
-    }
-
+    /* Shorts feed */
+    .video-feed { display: grid; gap: 18px; max-height: 74dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; }
+    .video-slide { scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
+    .video-stage { position: relative; width: 100%; background: #090b0d; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+    .video-stage video { width: 100%; max-height: 56dvh; object-fit: contain; display: block; }
     .video-overlay-text {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      text-align: center;
-      pointer-events: none;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      background: rgba(0, 0, 0, 0.45);
-      padding: 6px 12px;
-      border-radius: 10px;
-      word-break: break-word;
+      position: absolute; left: 12px; right: 12px; text-align: center; pointer-events: none;
+      font-weight: 700; font-size: 1.05rem; color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.45); padding: 6px 12px; border-radius: 10px; word-break: break-word;
     }
-
     .video-overlay-text.pos-top { top: 14px; }
     .video-overlay-text.pos-center { top: 50%; transform: translateY(-50%); }
     .video-overlay-text.pos-bottom { bottom: 52px; }
@@ -306,7 +185,7 @@
     <div class="auth-card">
       <div>
         <div class="brand-title">KADER</div>
-        <p class="muted">Live chatten &amp; bellen met PeerJS, plus verhalen en shorts.</p>
+        <p class="muted">Online verbonden via Firebase — werkt op laptop én gsm.</p>
       </div>
 
       <div class="tabs">
@@ -317,7 +196,7 @@
       <div id="login-box" class="stack">
         <div class="field">
           <label for="login-username">Gebruikersnaam</label>
-          <input id="login-username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="bijv. bram" />
+          <input id="login-username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="bijv. arne" />
         </div>
         <div class="field">
           <label for="login-password">Wachtwoord</label>
@@ -325,7 +204,6 @@
         </div>
         <div id="login-error" class="error-msg"></div>
         <button id="btn-do-login" class="primary" type="button">Inloggen</button>
-        <p class="muted" style="text-align:center;">Nog geen account? Tik hierboven op <strong>Account maken</strong>.</p>
       </div>
 
       <div id="register-box" class="stack hidden">
@@ -335,7 +213,7 @@
         </div>
         <div class="field">
           <label for="reg-username">Gebruikersnaam (zonder @)</label>
-          <input id="reg-username" type="text" autocapitalize="none" autocorrect="off" placeholder="bijv. bram" />
+          <input id="reg-username" type="text" autocapitalize="none" autocorrect="off" placeholder="bijv. arne" />
         </div>
         <div class="field">
           <label for="reg-password">Wachtwoord (min. 6 tekens)</label>
@@ -353,13 +231,12 @@
       <div class="row">
         <strong class="brand-title" style="font-size:1.1rem;">KADER</strong>
         <span id="current-user-pill" class="muted"></span>
-        <span id="peer-status-badge" class="muted" style="font-size:0.8rem;"><span class="status-dot" id="peer-dot"></span><span id="peer-status-text">Offline</span></span>
+        <span class="muted" style="font-size:0.8rem;"><span class="status-dot online"></span>Cloud</span>
       </div>
       <nav class="nav-list" aria-label="Hoofdnavigatie">
         <button class="nav-btn active" data-route="home" type="button">Home</button>
         <button class="nav-btn" data-route="videos" type="button">Shorts</button>
         <button class="nav-btn" data-route="chats" type="button">Chats</button>
-        <button class="nav-btn" data-route="chapters" type="button">Hoofdstuk</button>
         <button class="nav-btn" data-route="friends" type="button">Vrienden</button>
         <button class="nav-btn" data-route="profile" type="button">Profiel</button>
         <button class="nav-btn" data-route="settings" type="button">Meer</button>
@@ -367,67 +244,47 @@
     </header>
 
     <main class="container">
+      <!-- HOME / FEED -->
       <section id="route-home" class="route stack">
         <div class="card stack">
           <div class="section-head" style="margin-bottom:0;">
-            <h2>Verhalen (24u)</h2>
-            <button id="btn-open-story-modal" class="primary" type="button">+ Verhaal</button>
-          </div>
-          <div id="stories-strip" class="stories-strip"></div>
-        </div>
-        <div class="card stack">
-          <div class="section-head" style="margin-bottom:0;">
-            <h2>Vriendenfeed</h2>
-            <div class="row">
-              <button id="btn-open-post-modal" class="primary" type="button">+ Bericht</button>
-              <button id="btn-filter-saved" type="button">Opgeslagen</button>
-            </div>
+            <h2>Online feed</h2>
+            <button id="btn-open-post-modal" class="primary" type="button">+ Bericht</button>
           </div>
           <div id="feed-list" class="stack"></div>
         </div>
       </section>
 
+      <!-- SHORTS -->
       <section id="route-videos" class="route stack hidden">
         <div class="section-head">
           <div>
             <h2>Shorts</h2>
-            <p class="muted">Scrol verticaal door alle geposte filmpjes. Voeg tekst en muziek toe bij het uploaden.</p>
+            <p class="muted">Iedereen op KADER ziet de geplaatste Shorts in deze feed.</p>
           </div>
-          <div class="row">
-            <select id="video-sort" style="width:auto;">
-              <option value="popular">Meest &amp; langst bekeken</option>
-              <option value="newest">Nieuwst</option>
-            </select>
-            <button id="btn-open-video-modal" class="primary" type="button">+ Filmpje</button>
-          </div>
+          <button id="btn-open-video-modal" class="primary" type="button">+ Short</button>
         </div>
         <div id="video-feed" class="video-feed"></div>
       </section>
 
+      <!-- CHATS -->
       <section id="route-chats" class="route stack hidden">
         <div class="section-head">
           <div>
             <h2>Live Chats &amp; Bellen</h2>
-            <p class="muted">Geef elkaar jullie gebruikersnaam door terwijl jullie allebei op deze pagina zijn.</p>
+            <p class="muted">Berichten worden automatisch bewaard in Firestore.</p>
           </div>
         </div>
         <div class="chat-layout">
           <div class="card stack" style="align-content:start;">
-            <div class="field">
-              <label for="live-connect-input">Live verbinden met vriend (gebruikersnaam)</label>
-              <input id="live-connect-input" type="text" autocapitalize="none" autocorrect="off" placeholder="bijv. milan" />
-            </div>
-            <button id="btn-live-connect" class="primary" type="button">Verbind live</button>
-            <div id="live-connect-msg" class="muted"></div>
-            <hr style="border:none;border-top:1px solid var(--border);" />
-            <strong style="font-size:0.9rem;">Gesprekken</strong>
+            <strong style="font-size:0.9rem;">Vrienden</strong>
             <div id="chat-threads" class="thread-list"></div>
           </div>
 
           <div class="card chat-panel">
             <div class="section-head" style="margin-bottom:0;">
               <div>
-                <strong id="active-chat-title">Kies of verbind een vriend</strong>
+                <strong id="active-chat-title">Kies een vriend</strong>
                 <div id="active-chat-sub" class="muted"></div>
               </div>
               <div class="row">
@@ -436,6 +293,7 @@
                 <button id="btn-end-call" class="hidden" type="button">Stop</button>
               </div>
             </div>
+
             <div id="call-stage" class="card hidden" style="background:var(--bg);">
               <div id="call-status" class="muted" style="margin-bottom:8px;"></div>
               <div class="row" style="align-items:flex-start;">
@@ -444,58 +302,37 @@
                 <audio id="remote-call-audio" autoplay></audio>
               </div>
             </div>
+
             <div id="chat-messages" class="messages-box"></div>
-            <div class="stack">
-              <div class="row">
-                <input id="chat-text" type="text" placeholder="Typ een bericht..." />
-                <button id="btn-send-chat" class="primary" type="button">Stuur</button>
-              </div>
-              <div class="row">
-                <label class="tag" style="cursor:pointer;">
-                  Foto
-                  <input id="chat-media-input" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button id="btn-record-voice" type="button">Spraak</button>
-                <label class="tag" style="cursor:pointer;">
-                  <input id="chat-one-time" type="checkbox" style="width:auto;min-height:auto;" />
-                  Eenmalig
-                </label>
-              </div>
+
+            <div class="row">
+              <input id="chat-text" type="text" placeholder="Typ een bericht..." />
+              <button id="btn-send-chat" class="primary" type="button">Stuur</button>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="route-chapters" class="route stack hidden">
-        <div class="section-head">
-          <div>
-            <h2>Hoofdstukken</h2>
-            <p class="muted">Gedeelde tijdlijnen gegroepeerd per dag.</p>
-          </div>
-          <button id="btn-open-chapter-modal" class="primary" type="button">+ Hoofdstuk</button>
-        </div>
-        <div id="chapters-list" class="stack"></div>
-      </section>
-
+      <!-- VRIENDEN -->
       <section id="route-friends" class="route stack hidden">
         <div class="card stack">
-          <h2>Live verbinden via PeerJS</h2>
-          <p class="muted">Typ de exacte gebruikersnaam van je vriend terwijl hij/zij ook online is op KADER. Jullie worden dan direct toegevoegd aan elkaars vriendenlijst voor live chatten &amp; bellen.</p>
+          <h2>Vriend zoeken op gebruikersnaam</h2>
           <div class="row">
-            <input id="friend-search-input" type="text" autocapitalize="none" placeholder="Gebruikersnaam van vriend" />
-            <button id="btn-send-friend-req" class="primary" type="button">Verbind &amp; Voeg toe</button>
+            <input id="friend-search-input" type="text" autocapitalize="none" placeholder="Exacte gebruikersnaam (zonder @)" />
+            <button id="btn-add-friend" class="primary" type="button">Toevoegen</button>
           </div>
           <div id="friend-search-msg" class="muted"></div>
         </div>
         <div class="card stack">
-          <h3>Jouw vrienden / Live contacten</h3>
+          <h3>Jouw vrienden</h3>
           <div id="friends-list" class="stack"></div>
         </div>
       </section>
 
+      <!-- PROFIEL -->
       <section id="route-profile" class="route stack hidden">
         <div class="card" style="padding:0; overflow:hidden;">
-          <div id="profile-banner" class="profile-banner"></div>
+          <div id="profile-banner" class="profile-banner" style="background:linear-gradient(135deg, #252c36, #4b5d52);"></div>
           <div class="profile-header-content">
             <div class="row" style="align-items:flex-end;">
               <div id="profile-avatar" class="avatar lg"></div>
@@ -504,51 +341,24 @@
                 <div id="profile-handle" class="muted"></div>
               </div>
             </div>
-            <div class="row" id="profile-actions"></div>
+            <div class="row">
+              <button id="btn-edit-profile" class="primary" type="button">Aanpassen</button>
+            </div>
           </div>
           <div class="stack" style="padding:0 14px 16px;">
             <p id="profile-bio"></p>
-            <div>
-              <div class="muted" style="margin-bottom:6px;">Wat ik leuk vind</div>
-              <div id="profile-interests" class="tag-list"></div>
-            </div>
+            <div id="profile-interests" class="tag-list"></div>
           </div>
-        </div>
-        <div class="card stack">
-          <h3>Geplaatste foto's &amp; berichten</h3>
-          <div id="profile-posts-grid" class="grid-3"></div>
-        </div>
-        <div class="card stack">
-          <h3>Geplaatste filmpjes</h3>
-          <div id="profile-videos-grid" class="grid-3"></div>
         </div>
       </section>
 
+      <!-- INSTELLINGEN -->
       <section id="route-settings" class="route stack hidden">
         <div class="card stack">
-          <h2>Weergave &amp; Focus</h2>
+          <h2>Weergave &amp; Account</h2>
           <div class="row">
             <button id="btn-theme-toggle" type="button">Donker / Licht</button>
-            <button id="btn-focus-toggle" type="button">Focustijd: Uit</button>
-          </div>
-          <p id="focus-summary" class="muted"></p>
-        </div>
-        <div class="card stack">
-          <h3>Account meenemen naar gsm of laptop</h3>
-          <p class="muted">Exporteer je gegevens op het ene toestel en importeer ze op het andere.</p>
-          <div class="row">
-            <button id="btn-export-db" type="button">Exporteer back-up</button>
-            <label class="tag" style="cursor:pointer;">
-              Importeer back-up
-              <input id="input-import-db" type="file" accept="application/json" class="hidden" />
-            </label>
-          </div>
-          <div id="backup-msg" class="ok-msg"></div>
-        </div>
-        <div class="card stack">
-          <h3>Account</h3>
-          <div class="row">
-            <button id="btn-logout" type="button">Uitloggen / wisselen</button>
+            <button id="btn-logout" type="button">Uitloggen</button>
           </div>
         </div>
       </section>
@@ -559,1014 +369,490 @@
     <div id="modal-card" class="modal-card"></div>
   </div>
 
-  <script>
-    (function () {
-      const DB_KEY = "kader_local_db_v6";
-      const IDB_NAME = "kader_media_db_v6";
-      const IDB_STORE = "media";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      arrayUnion,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-      function emptyDb() {
-        return {
-          users: {},
-          sessionUserId: null,
-          remoteFriends: [],
-          posts: [],
-          stories: [],
-          videos: [],
-          chapters: [],
-          chats: {},
-          focusSeconds: 0
-        };
-      }
+    // Jouw Firebase-configuratie (kader-6dab9)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8MV75nzuJXoL-kXD5IK06_lR0cRgrmXY",
+      authDomain: "kader-6dab9.firebaseapp.com",
+      projectId: "kader-6dab9",
+      storageBucket: "kader-6dab9.firebasestorage.app",
+      messagingSenderId: "1094370761005",
+      appId: "1:1094370761005:web:4995f8677d03547fe7dba4",
+      measurementId: "G-3FMZT50H2D"
+    };
 
-      function safeReadStorage() {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let currentRoute = "home";
+    let activeChatUid = null;
+    let activeChatUser = null;
+    let unsubChat = null;
+
+    // PeerJS voor live bellen
+    let peer = null;
+    let currentCall = null;
+    let activeLocalStream = null;
+
+    function toEmail(username) {
+      return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local";
+    }
+    function toPeerId(uid) {
+      return "kader-uid-" + String(uid || "").replace(/[^a-zA-Z0-9]/g, "");
+    }
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function initials(name) {
+      return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?";
+    }
+
+    function initPeer(uid) {
+      if (typeof Peer === "undefined" || (peer && !peer.destroyed)) return;
+      peer = new Peer(toPeerId(uid), { debug: 0 });
+      peer.on("call", async (call) => {
+        const accept = window.confirm("Inkomende oproep! Opnemen?");
+        if (!accept) { call.close(); return; }
         try {
-          const raw = window.localStorage.getItem(DB_KEY);
-          if (!raw) return emptyDb();
-          const parsed = JSON.parse(raw);
-          return Object.assign(emptyDb(), parsed && typeof parsed === "object" ? parsed : {});
-        } catch (err) {
-          return emptyDb();
-        }
+          const wantsVideo = Boolean(call.metadata && call.metadata.video);
+          activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantsVideo });
+          call.answer(activeLocalStream);
+          attachCallHandlers(call, wantsVideo);
+        } catch (err) { call.close(); }
+      });
+    }
+
+    function attachCallHandlers(call, withVideo) {
+      if (currentCall && currentCall !== call) currentCall.close();
+      currentCall = call;
+      document.getElementById("call-stage").classList.remove("hidden");
+      document.getElementById("btn-end-call").classList.remove("hidden");
+      document.getElementById("call-status").textContent = withVideo ? "Videogesprek actief" : "Audiogesprek actief";
+      const localVid = document.getElementById("local-call-video");
+      const remoteVid = document.getElementById("remote-call-video");
+      const remoteAudio = document.getElementById("remote-call-audio");
+      if (activeLocalStream) {
+        localVid.srcObject = activeLocalStream;
+        localVid.classList.toggle("hidden", !withVideo);
       }
+      call.on("stream", (stream) => {
+        if (withVideo) { remoteVid.srcObject = stream; remoteVid.classList.remove("hidden"); }
+        else { remoteVid.classList.add("hidden"); remoteAudio.srcObject = stream; }
+      });
+      call.on("close", stopCall);
+      call.on("error", stopCall);
+    }
 
-      let db = safeReadStorage();
+    async function startCall(withVideo) {
+      if (!activeChatUid || !peer) return;
+      stopCall();
+      try {
+        activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+        const call = peer.call(toPeerId(activeChatUid), activeLocalStream, { metadata: { video: withVideo } });
+        attachCallHandlers(call, withVideo);
+      } catch (err) { stopCall(); }
+    }
 
-      function saveDb() {
-        try {
-          window.localStorage.setItem(DB_KEY, JSON.stringify(db));
-        } catch (err) {}
+    function stopCall() {
+      if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
+      if (activeLocalStream) { activeLocalStream.getTracks().forEach(t => t.stop()); activeLocalStream = null; }
+      document.getElementById("call-stage").classList.add("hidden");
+      document.getElementById("btn-end-call").classList.add("hidden");
+    }
+
+    // Modal
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalCard = document.getElementById("modal-card");
+    function openModal(html, onReady) {
+      modalCard.innerHTML = html;
+      modalBackdrop.classList.remove("hidden");
+      modalCard.querySelector("[data-close-modal]")?.addEventListener("click", closeModal);
+      if (onReady) onReady(modalCard);
+    }
+    function closeModal() { modalBackdrop.classList.add("hidden"); modalCard.innerHTML = ""; }
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+    // Auth UI
+    const authView = document.getElementById("auth-view");
+    const appView = document.getElementById("app-view");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginBox = document.getElementById("login-box");
+    const registerBox = document.getElementById("register-box");
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active"); tabRegister.classList.remove("active");
+      loginBox.classList.remove("hidden"); registerBox.classList.add("hidden");
+    });
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active"); tabLogin.classList.remove("active");
+      registerBox.classList.remove("hidden"); loginBox.classList.add("hidden");
+    });
+
+    document.getElementById("btn-do-register").addEventListener("click", async () => {
+      const errEl = document.getElementById("reg-error");
+      errEl.textContent = "";
+      const displayName = document.getElementById("reg-name").value.trim();
+      const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/^@+/, "");
+      const password = document.getElementById("reg-password").value;
+      if (!displayName || !/^[a-z0-9._-]{2,24}$/.test(username) || password.length < 6) {
+        errEl.textContent = "Vul een naam, geldige gebruikersnaam (min. 2) en wachtwoord (min. 6) in.";
+        return;
       }
-
-      const memoryMedia = new Map();
-      let idbPromise = null;
-
-      function openMediaDb() {
-        if (idbPromise) return idbPromise;
-        idbPromise = new Promise((resolve) => {
-          if (!("indexedDB" in window)) return resolve(null);
-          try {
-            const req = indexedDB.open(IDB_NAME, 1);
-            req.onupgradeneeded = () => {
-              const idb = req.result;
-              if (!idb.objectStoreNames.contains(IDB_STORE)) idb.createObjectStore(IDB_STORE);
-            };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => resolve(null);
-          } catch (err) { resolve(null); }
-        });
-        return idbPromise;
-      }
-
-      function makeId(prefix) {
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-          return prefix + "_" + window.crypto.randomUUID();
-        }
-        return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
-      }
-
-      async function putMedia(blobOrDataUrl) {
-        const id = makeId("m");
-        let dataUrl = blobOrDataUrl;
-        if (blobOrDataUrl instanceof Blob) {
-          dataUrl = await new Promise((res, rej) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.onerror = rej;
-            r.readAsDataURL(blobOrDataUrl);
-          });
-        }
-        memoryMedia.set(id, dataUrl);
-        const idb = await openMediaDb();
-        if (idb) {
-          await new Promise((resolve) => {
-            try {
-              const tx = idb.transaction(IDB_STORE, "readwrite");
-              tx.objectStore(IDB_STORE).put(dataUrl, id);
-              tx.oncomplete = resolve;
-              tx.onerror = resolve;
-            } catch (err) { resolve(); }
-          });
-        }
-        return id;
-      }
-
-      async function getMedia(id) {
-        if (!id) return null;
-        if (memoryMedia.has(id)) return memoryMedia.get(id);
-        const idb = await openMediaDb();
-        if (!idb) return null;
-        const val = await new Promise((resolve) => {
-          try {
-            const tx = idb.transaction(IDB_STORE, "readonly");
-            const req = tx.objectStore(IDB_STORE).get(id);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          } catch (err) { resolve(null); }
-        });
-        if (val) memoryMedia.set(id, val);
-        return val;
-      }
-
-      async function hashPassword(pw) {
-        try {
-          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-            const enc = new TextEncoder().encode(pw);
-            const buf = await window.crypto.subtle.digest("SHA-256", enc);
-            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-          }
-        } catch (err) {}
-        let h = 2166136261;
-        for (let i = 0; i < pw.length; i++) {
-          h ^= pw.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return (h >>> 0).toString(16);
-      }
-
-      // PeerJS state
-      let peer = null;
-      const peerConns = new Map(); // remoteUsername -> DataConnection
-      let currentCall = null;
-      let activeLocalStream = null;
-
-      function toPeerId(username) {
-        return "kader-app-" + String(username || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      }
-
-      function fromPeerId(pid) {
-        return String(pid || "").replace(/^kader-app-/, "");
-      }
-
-      function setPeerStatus(online, label) {
-        const dot = document.getElementById("peer-dot");
-        const txt = document.getElementById("peer-status-text");
-        if (dot) dot.classList.toggle("online", Boolean(online));
-        if (txt) txt.textContent = label || (online ? "Online" : "Offline");
-      }
-
-      function initPeer() {
-        const user = me();
-        if (!user || typeof Peer === "undefined") {
-          setPeerStatus(false, "Offline");
-          return;
-        }
-        if (peer && !peer.destroyed) return;
-        const myPid = toPeerId(user.username);
-        try {
-          peer = new Peer(myPid, { debug: 0 });
-        } catch (err) {
-          setPeerStatus(false, "Geen netwerk");
-          return;
-        }
-        peer.on("open", () => {
-          setPeerStatus(true, "Online");
-        });
-        peer.on("connection", (conn) => {
-          setupDataConnection(conn);
-        });
-        peer.on("call", async (call) => {
-          const remoteUser = fromPeerId(call.peer);
-          const accept = window.confirm(`Inkomende oproep van @${remoteUser}. Opnemen?`);
-          if (!accept) { call.close(); return; }
-          try {
-            const wantsVideo = Boolean(call.metadata && call.metadata.video);
-            activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantsVideo });
-            call.answer(activeLocalStream);
-            attachCallHandlers(call, wantsVideo);
-          } catch (err) {
-            call.close();
-          }
-        });
-        peer.on("error", (err) => {
-          if (err && err.type === "peer-unavailable") {
-            const msg = document.getElementById("live-connect-msg");
-            if (msg) msg.textContent = "Die gebruiker is nu niet online op KADER.";
-            const fMsg = document.getElementById("friend-search-msg");
-            if (fMsg) fMsg.textContent = "Die gebruiker is nu niet online op KADER.";
-          }
-        });
-        peer.on("disconnected", () => setPeerStatus(false, "Herverbinden..."));
-      }
-
-      function ensureRemoteFriend(username) {
-        const clean = String(username || "").trim().toLowerCase().replace(/^@+/, "");
-        if (!clean) return;
-        if (!db.remoteFriends) db.remoteFriends = [];
-        if (!db.remoteFriends.includes(clean)) {
-          db.remoteFriends.push(clean);
-          saveDb();
-        }
-      }
-
-      function setupDataConnection(conn) {
-        const remoteUsername = fromPeerId(conn.peer);
-        conn.on("open", () => {
-          peerConns.set(remoteUsername, conn);
-          ensureRemoteFriend(remoteUsername);
-          const msg = document.getElementById("live-connect-msg");
-          if (msg) msg.textContent = `Live verbonden met @${remoteUsername}!`;
-          const fMsg = document.getElementById("friend-search-msg");
-          if (fMsg) fMsg.textContent = `Live verbonden met @${remoteUsername}!`;
-          if (!activeChatUsername) {
-            activeChatUsername = remoteUsername;
-          }
-          if (currentRoute === "chats") renderChats();
-          if (currentRoute === "friends") renderFriends();
-        });
-        conn.on("data", async (data) => {
-          if (!data || typeof data !== "object") return;
-          if (data.type === "chat") {
-            db.chats[remoteUsername] = db.chats[remoteUsername] || [];
-            let mediaId = null;
-            if (data.mediaDataUrl) {
-              mediaId = await putMedia(data.mediaDataUrl);
-            }
-            db.chats[remoteUsername].push({
-              id: makeId("msg"),
-              senderUsername: remoteUsername,
-              text: data.text || "",
-              mediaId,
-              kind: data.kind || "text",
-              oneTime: Boolean(data.oneTime),
-              openedByMe: false,
-              createdAt: Date.now()
-            });
-            saveDb();
-            if (currentRoute === "chats" && activeChatUsername === remoteUsername) {
-              renderMessages();
-            }
-          }
-        });
-        conn.on("close", () => {
-          peerConns.delete(remoteUsername);
-          if (currentRoute === "chats") renderChats();
-        });
-      }
-
-      function connectToFriend(rawUsername) {
-        const clean = String(rawUsername || "").trim().toLowerCase().replace(/^@+/, "");
-        const user = me();
-        if (!clean || !user) return;
-        if (clean === user.username) {
-          const msg = document.getElementById("live-connect-msg");
-          if (msg) msg.textContent = "Je kunt niet met jezelf verbinden.";
-          return;
-        }
-        if (!peer || peer.destroyed) initPeer();
-        ensureRemoteFriend(clean);
-        const conn = peer.connect(toPeerId(clean), { reliable: true });
-        setupDataConnection(conn);
-        activeChatUsername = clean;
-        renderChats();
-      }
-
-      function attachCallHandlers(call, withVideo) {
-        if (currentCall && currentCall !== call) currentCall.close();
-        currentCall = call;
-        document.getElementById("call-stage").classList.remove("hidden");
-        document.getElementById("btn-end-call").classList.remove("hidden");
-        document.getElementById("call-status").textContent = withVideo ? "Videogesprek actief" : "Audiogesprek actief";
-        const localVid = document.getElementById("local-call-video");
-        const remoteVid = document.getElementById("remote-call-video");
-        const remoteAudio = document.getElementById("remote-call-audio");
-
-        if (activeLocalStream) {
-          localVid.srcObject = activeLocalStream;
-          localVid.classList.toggle("hidden", !withVideo);
-        }
-        call.on("stream", (remoteStream) => {
-          if (withVideo) {
-            remoteVid.srcObject = remoteStream;
-            remoteVid.classList.remove("hidden");
-          } else {
-            remoteVid.classList.add("hidden");
-            remoteAudio.srcObject = remoteStream;
-          }
-        });
-        call.on("close", stopCall);
-        call.on("error", stopCall);
-      }
-
-      async function startCall(withVideo) {
-        if (!activeChatUsername || !peer) return;
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-        stopCall();
-        try {
-          activeLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-          const call = peer.call(toPeerId(activeChatUsername), activeLocalStream, { metadata: { video: withVideo } });
-          attachCallHandlers(call, withVideo);
-        } catch (err) {
-          stopCall();
-        }
-      }
-
-      function stopCall() {
-        if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
-        if (activeLocalStream) { activeLocalStream.getTracks().forEach(t => t.stop()); activeLocalStream = null; }
-        document.getElementById("call-stage").classList.add("hidden");
-        document.getElementById("btn-end-call").classList.add("hidden");
-      }
-
-      // App State
-      let currentRoute = "home";
-      let viewedProfileId = null;
-      let activeChatUsername = null;
-      let onlySavedFeed = false;
-      let focusMode = false;
-      let mediaRecorder = null;
-      let voiceChunks = [];
-      let videoObserver = null;
-      let activeWatchTimer = null;
-
-      function me() { return db.sessionUserId ? db.users[db.sessionUserId] || null : null; }
-      function initials(name) {
-        return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?";
-      }
-      function escapeHtml(str) {
-        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      }
-
-      async function renderAvatarEl(el, user, hasStory) {
-        el.classList.toggle("story-ring", Boolean(hasStory));
-        el.style.borderColor = (user && user.accentColor) || "";
-        if (user && user.avatarMediaId) {
-          const src = await getMedia(user.avatarMediaId);
-          if (src) {
-            el.innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
-            return;
-          }
-        }
-        el.textContent = initials((user && (user.displayName || user.username)) || "?");
-      }
-
-      const modalBackdrop = document.getElementById("modal-backdrop");
-      const modalCard = document.getElementById("modal-card");
-      function openModal(html, onReady) {
-        modalCard.innerHTML = html;
-        modalBackdrop.classList.remove("hidden");
-        const closeBtn = modalCard.querySelector("[data-close-modal]");
-        if (closeBtn) closeBtn.addEventListener("click", closeModal);
-        if (typeof onReady === "function") onReady(modalCard);
-      }
-      function closeModal() {
-        modalBackdrop.classList.add("hidden");
-        modalCard.innerHTML = "";
-      }
-      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
-
-      // Auth
-      const authView = document.getElementById("auth-view");
-      const appView = document.getElementById("app-view");
-      const tabLogin = document.getElementById("tab-login");
-      const tabRegister = document.getElementById("tab-register");
-      const loginBox = document.getElementById("login-box");
-      const registerBox = document.getElementById("register-box");
-
-      function showAuthTab(mode) {
-        const isReg = mode === "register";
-        tabLogin.classList.toggle("active", !isReg);
-        tabRegister.classList.toggle("active", isReg);
-        loginBox.classList.toggle("hidden", isReg);
-        registerBox.classList.toggle("hidden", !isReg);
-        document.getElementById("login-error").textContent = "";
-        document.getElementById("reg-error").textContent = "";
-      }
-
-      tabLogin.addEventListener("click", () => showAuthTab("login"));
-      tabRegister.addEventListener("click", () => showAuthTab("register"));
-
-      document.getElementById("btn-do-register").addEventListener("click", async () => {
-        const errEl = document.getElementById("reg-error");
-        errEl.textContent = "";
-        const displayName = document.getElementById("reg-name").value.trim();
-        const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/^@+/, "");
-        const password = document.getElementById("reg-password").value;
-
-        if (!displayName) { errEl.textContent = "Vul een weergavenaam in."; return; }
-        if (!/^[a-z0-9._-]{2,24}$/.test(username)) { errEl.textContent = "Gebruikersnaam: 2-24 tekens (a-z, 0-9, ., _, -)."; return; }
-        if (password.length < 6) { errEl.textContent = "Wachtwoord moet minstens 6 tekens zijn."; return; }
-        if (Object.values(db.users).some(u => u.username === username)) {
-          errEl.textContent = "Deze gebruikersnaam bestaat al.";
-          return;
-        }
-
-        const id = makeId("u");
-        db.users[id] = {
-          id,
+      try {
+        const q = query(collection(db, "users"), where("username", "==", username));
+        const snap = await getDocs(q);
+        if (!snap.empty) { errEl.textContent = "Deze gebruikersnaam is al in gebruik."; return; }
+        const cred = await createUserWithEmailAndPassword(auth, toEmail(username), password);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid,
           displayName,
           username,
-          passwordHash: await hashPassword(password),
           bio: "",
           interests: [],
-          accentColor: "#b89b5e",
-          bannerType: "gradient",
-          bannerValue: "linear-gradient(135deg, #252c36, #4b5d52)",
-          bannerMediaId: null,
-          avatarMediaId: null,
-          savedPosts: []
-        };
-        db.sessionUserId = id;
-        saveDb();
-        document.getElementById("reg-name").value = "";
-        document.getElementById("reg-username").value = "";
-        document.getElementById("reg-password").value = "";
-        syncShell();
-      });
-
-      document.getElementById("btn-do-login").addEventListener("click", async () => {
-        const errEl = document.getElementById("login-error");
-        errEl.textContent = "";
-        const username = document.getElementById("login-username").value.trim().toLowerCase().replace(/^@+/, "");
-        const password = document.getElementById("login-password").value;
-        if (!username || !password) { errEl.textContent = "Vul gebruikersnaam en wachtwoord in."; return; }
-        const hash = await hashPassword(password);
-        const user = Object.values(db.users).find(u => u.username === username && u.passwordHash === hash);
-        if (!user) {
-          errEl.textContent = "Account niet gevonden of wachtwoord fout.";
-          return;
-        }
-        db.sessionUserId = user.id;
-        saveDb();
-        document.getElementById("login-password").value = "";
-        syncShell();
-      });
-
-      function syncShell() {
-        const user = me();
-        if (!user) {
-          authView.classList.remove("hidden");
-          appView.classList.add("hidden");
-          return;
-        }
-        authView.classList.add("hidden");
-        appView.classList.remove("hidden");
-        document.getElementById("current-user-pill").textContent = "@" + user.username;
-        if (!viewedProfileId) viewedProfileId = user.id;
-        initPeer();
-        navigate(currentRoute);
-      }
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const route = btn.dataset.route;
-          if (route === "profile") viewedProfileId = me() ? me().id : null;
-          navigate(route);
+          avatarUrl: "",
+          friends: [],
+          createdAt: serverTimestamp()
         });
-      });
-
-      function navigate(route) {
-        currentRoute = route;
-        stopVideoWatchTracking();
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.route === route));
-        document.querySelectorAll(".route").forEach(r => r.classList.toggle("hidden", r.id !== "route-" + route));
-        if (route === "home") renderHome();
-        if (route === "videos") renderVideos();
-        if (route === "chats") renderChats();
-        if (route === "chapters") renderChapters();
-        if (route === "friends") renderFriends();
-        if (route === "profile") renderProfile(viewedProfileId || me().id);
-        if (route === "settings") renderSettings();
+      } catch (err) {
+        errEl.textContent = "Fout bij registreren: " + (err.message || err.code);
       }
+    });
 
-      function activeStories() {
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-        db.stories = db.stories.filter(s => s.createdAt > cutoff);
-        return db.stories;
+    document.getElementById("btn-do-login").addEventListener("click", async () => {
+      const errEl = document.getElementById("login-error");
+      errEl.textContent = "";
+      const username = document.getElementById("login-username").value.trim().toLowerCase().replace(/^@+/, "");
+      const password = document.getElementById("login-password").value;
+      if (!username || !password) { errEl.textContent = "Vul beide velden in."; return; }
+      try {
+        await signInWithEmailAndPassword(auth, toEmail(username), password);
+      } catch (err) {
+        errEl.textContent = "Gebruikersnaam of wachtwoord klopt niet.";
       }
+    });
 
-      document.getElementById("btn-open-story-modal").addEventListener("click", () => {
-        openModal(`
-          <div class="section-head" style="margin-bottom:0;"><h3>Nieuw verhaal (24u)</h3><button type="button" data-close-modal>Sluit</button></div>
-          <div class="stack">
-            <div class="field"><label>Foto of korte video</label><input id="story-file" type="file" accept="image/*,video/*" /></div>
-            <div class="field"><label>Bijschrift</label><input id="story-caption" type="text" /></div>
-            <button id="btn-save-story" class="primary" type="button">Plaatsen</button>
-          </div>
-        `, (card) => {
-          card.querySelector("#btn-save-story").addEventListener("click", async () => {
-            const file = card.querySelector("#story-file").files[0];
-            if (!file) return;
-            const mediaId = await putMedia(file);
-            db.stories.unshift({ id: makeId("st"), userId: me().id, mediaId, mediaType: file.type.startsWith("video/") ? "video" : "image", caption: card.querySelector("#story-caption").value.trim(), createdAt: Date.now() });
-            saveDb(); closeModal(); renderHome();
-          });
-        });
-      });
-
-      async function openStoryViewer(userId) {
-        const user = db.users[userId];
-        const items = activeStories().filter(s => s.userId === userId);
-        if (!items.length || !user) return;
-        let idx = 0;
-        async function draw() {
-          const item = items[idx];
-          const src = await getMedia(item.mediaId);
-          const mediaHtml = item.mediaType === "video"
-            ? `<video src="${src}" controls autoplay playsinline class="story-media"></video>`
-            : `<img src="${src}" alt="" class="story-media" />`;
-          openModal(`
-            <div class="section-head" style="margin-bottom:0;">
-              <div><strong>${escapeHtml(user.displayName)}</strong> <span class="muted">(${idx + 1}/${items.length})</span></div>
-              <button type="button" data-close-modal>Sluit</button>
-            </div>
-            ${mediaHtml}
-            ${item.caption ? `<p>${escapeHtml(item.caption)}</p>` : ""}
-            <div class="row" style="justify-content:space-between;">
-              <button id="prev-story" type="button" ${idx === 0 ? "disabled" : ""}>Vorige</button>
-              <button id="next-story" type="button" ${idx === items.length - 1 ? "disabled" : ""}>Volgende</button>
-            </div>
-          `, (card) => {
-            card.querySelector("#prev-story")?.addEventListener("click", () => { idx--; draw(); });
-            card.querySelector("#next-story")?.addEventListener("click", () => { idx++; draw(); });
-          });
-        }
-        draw();
-      }
-
-      document.getElementById("btn-open-post-modal").addEventListener("click", () => {
-        openModal(`
-          <div class="section-head" style="margin-bottom:0;"><h3>Nieuw bericht / foto</h3><button type="button" data-close-modal>Sluit</button></div>
-          <div class="stack">
-            <div class="field"><label>Tekst</label><textarea id="post-text" placeholder="Wat wil je delen?"></textarea></div>
-            <div class="field"><label>Foto (optioneel)</label><input id="post-file" type="file" accept="image/*" /></div>
-            <button id="btn-save-post" class="primary" type="button">Plaatsen</button>
-          </div>
-        `, (card) => {
-          card.querySelector("#btn-save-post").addEventListener("click", async () => {
-            const text = card.querySelector("#post-text").value.trim();
-            const file = card.querySelector("#post-file").files[0];
-            if (!text && !file) return;
-            const mediaId = file ? await putMedia(file) : null;
-            db.posts.unshift({ id: makeId("p"), userId: me().id, text, mediaId, createdAt: Date.now() });
-            saveDb(); closeModal(); renderHome();
-          });
-        });
-      });
-
-      document.getElementById("btn-filter-saved").addEventListener("click", (e) => {
-        onlySavedFeed = !onlySavedFeed;
-        e.currentTarget.classList.toggle("primary", onlySavedFeed);
-        renderHome();
-      });
-
-      async function renderHome() {
-        const user = me();
-        const stories = activeStories();
-        const strip = document.getElementById("stories-strip");
-        strip.innerHTML = "";
-        const hasStory = stories.some(s => s.userId === user.id);
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "story-item";
-        const av = document.createElement("div"); av.className = "avatar";
-        await renderAvatarEl(av, user, hasStory);
-        const label = document.createElement("span"); label.textContent = "Jij";
-        btn.append(av, label);
-        btn.addEventListener("click", () => { if (hasStory) openStoryViewer(user.id); else navigate("profile"); });
-        strip.appendChild(btn);
-
-        const feedEl = document.getElementById("feed-list");
-        feedEl.innerHTML = "";
-        let posts = db.posts.slice();
-        if (onlySavedFeed) {
-          const savedSet = new Set(user.savedPosts || []);
-          posts = posts.filter(p => savedSet.has(p.id));
-        }
-        if (!posts.length) { feedEl.innerHTML = `<p class="muted">Nog geen berichten in je feed.</p>`; return; }
-        for (const p of posts) {
-          const author = db.users[p.userId] || user;
-          const isSaved = (user.savedPosts || []).includes(p.id);
-          const card = document.createElement("article"); card.className = "card stack";
-          const head = document.createElement("div"); head.className = "row";
-          const av2 = document.createElement("div"); av2.className = "avatar";
-          await renderAvatarEl(av2, author, false);
-          head.append(av2);
-          head.innerHTML += `<strong>${escapeHtml(author.displayName)}</strong> <span class="muted">@${escapeHtml(author.username)}</span>`;
-          card.appendChild(head);
-          if (p.text) { const body = document.createElement("p"); body.textContent = p.text; card.appendChild(body); }
-          if (p.mediaId) {
-            const src = await getMedia(p.mediaId);
-            if (src) { const img = document.createElement("img"); img.src = src; img.alt = ""; img.className = "post-media"; card.appendChild(img); }
-          }
-          const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.textContent = isSaved ? "Opgeslagen" : "Bewaar";
-          saveBtn.addEventListener("click", () => {
-            user.savedPosts = user.savedPosts || [];
-            if (isSaved) user.savedPosts = user.savedPosts.filter(id => id !== p.id);
-            else user.savedPosts.push(p.id);
-            saveDb(); renderHome();
-          });
-          card.appendChild(saveBtn);
-          feedEl.appendChild(card);
-        }
-      }
-
-      // Shorts Upload + Editor
-      document.getElementById("btn-open-video-modal").addEventListener("click", () => {
-        openModal(`
-          <div class="section-head" style="margin-bottom:0;">
-            <h3>Short uploaden &amp; bewerken</h3>
-            <button type="button" data-close-modal>Sluit</button>
-          </div>
-          <div class="stack">
-            <div class="field"><label>Videobestand</label><input id="video-file" type="file" accept="video/*" /></div>
-            <div class="field"><label>Titel / bijschrift</label><input id="video-title" type="text" /></div>
-            <div class="field"><label>Tekst op het filmpje (optioneel)</label><input id="video-overlay-text" type="text" /></div>
-            <div class="field">
-              <label>Positie van de tekst</label>
-              <select id="video-overlay-pos">
-                <option value="top">Boven</option>
-                <option value="center">Midden</option>
-                <option value="bottom" selected>Onder</option>
-              </select>
-            </div>
-            <div class="field"><label>Muziekje / audio toevoegen (optioneel)</label><input id="video-music-file" type="file" accept="audio/*" /></div>
-            <div id="video-modal-err" class="error-msg"></div>
-            <button id="btn-save-video" class="primary" type="button">Publiceren</button>
-          </div>
-        `, (card) => {
-          card.querySelector("#btn-save-video").addEventListener("click", async () => {
-            const file = card.querySelector("#video-file").files[0];
-            if (!file) { card.querySelector("#video-modal-err").textContent = "Kies eerst een videobestand."; return; }
-            const musicFile = card.querySelector("#video-music-file").files[0];
-            const mediaId = await putMedia(file);
-            const musicMediaId = musicFile ? await putMedia(musicFile) : null;
-            db.videos.unshift({
-              id: makeId("v"), userId: me().id, mediaId, musicMediaId,
-              title: card.querySelector("#video-title").value.trim(),
-              overlayText: card.querySelector("#video-overlay-text").value.trim(),
-              overlayPos: card.querySelector("#video-overlay-pos").value || "bottom",
-              views: 0, totalWatchSeconds: 0, createdAt: Date.now()
-            });
-            saveDb(); closeModal(); renderVideos();
-          });
-        });
-      });
-
-      document.getElementById("video-sort").addEventListener("change", renderVideos);
-
-      function stopVideoWatchTracking() {
-        if (videoObserver) { videoObserver.disconnect(); videoObserver = null; }
-        if (activeWatchTimer) { clearInterval(activeWatchTimer); activeWatchTimer = null; }
-        document.querySelectorAll("#video-feed audio").forEach(a => a.pause());
-      }
-
-      async function renderVideos() {
-        stopVideoWatchTracking();
-        const feed = document.getElementById("video-feed");
-        feed.innerHTML = "";
-        const sortMode = document.getElementById("video-sort").value;
-        const list = db.videos.slice().sort((a, b) => sortMode === "newest" ? b.createdAt - a.createdAt : (b.totalWatchSeconds - a.totalWatchSeconds || b.views - a.views));
-        if (!list.length) {
-          feed.innerHTML = `<div class="card"><p class="muted">Nog geen filmpjes geplaatst. Tik op <strong>+ Filmpje</strong> om er een te uploaden!</p></div>`;
-          return;
-        }
-        const counted = new Set();
-        let currentVidEl = null, currentAudioEl = null, currentVidId = null;
-        for (const vid of list) {
-          const author = db.users[vid.userId] || me();
-          const src = await getMedia(vid.mediaId);
-          if (!src) continue;
-          const musicSrc = vid.musicMediaId ? await getMedia(vid.musicMediaId) : null;
-          const slide = document.createElement("div"); slide.className = "video-slide"; slide.dataset.videoId = vid.id;
-          slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>${escapeHtml(author.displayName)}</strong><span class="muted" id="vstats-${vid.id}">${vid.views}x • ${Math.round(vid.totalWatchSeconds)}s</span></div>`;
-          const stage = document.createElement("div"); stage.className = "video-stage";
-          const vEl = document.createElement("video"); vEl.src = src; vEl.controls = true; vEl.playsInline = true; vEl.loop = true;
-          stage.appendChild(vEl);
-          if (vid.overlayText) {
-            const ov = document.createElement("div"); ov.className = "video-overlay-text pos-" + (vid.overlayPos || "bottom"); ov.textContent = vid.overlayText;
-            stage.appendChild(ov);
-          }
-          let aEl = null;
-          if (musicSrc) {
-            aEl = document.createElement("audio"); aEl.src = musicSrc; aEl.loop = true; stage.appendChild(aEl);
-            vEl.addEventListener("play", () => { if (aEl) { aEl.currentTime = vEl.currentTime % (aEl.duration || 9999); aEl.play().catch(() => {}); } });
-            vEl.addEventListener("pause", () => { if (aEl) aEl.pause(); });
-          }
-          slide.appendChild(stage);
-          if (vid.title) { const p = document.createElement("p"); p.textContent = vid.title; slide.appendChild(p); }
-          feed.appendChild(slide);
-        }
-        if ("IntersectionObserver" in window) {
-          videoObserver = new IntersectionObserver((entries) => {
-            for (const entry of entries) {
-              const vEl = entry.target.querySelector("video");
-              const aEl = entry.target.querySelector("audio");
-              const vidId = entry.target.dataset.videoId;
-              if (!vEl || !vidId) continue;
-              if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-                if (currentVidEl && currentVidEl !== vEl) { currentVidEl.pause(); if (currentAudioEl) currentAudioEl.pause(); }
-                vEl.play().catch(() => {});
-                currentVidEl = vEl; currentAudioEl = aEl || null; currentVidId = vidId;
-                if (!counted.has(vidId)) {
-                  counted.add(vidId);
-                  const t = db.videos.find(x => x.id === vidId);
-                  if (t) { t.views += 1; saveDb(); const st = document.getElementById("vstats-" + vidId); if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`; }
-                }
-              } else if (!entry.isIntersecting) {
-                vEl.pause(); if (aEl) aEl.pause();
-                if (currentVidId === vidId) { currentVidId = null; currentVidEl = null; currentAudioEl = null; }
-              }
-            }
-          }, { root: feed, threshold: [0, 0.65] });
-          feed.querySelectorAll(".video-slide").forEach(el => videoObserver.observe(el));
-        }
-        activeWatchTimer = setInterval(() => {
-          if (!currentVidId || !currentVidEl || currentVidEl.paused) return;
-          const t = db.videos.find(x => x.id === currentVidId);
-          if (!t) return;
-          t.totalWatchSeconds += 1; saveDb();
-          const st = document.getElementById("vstats-" + currentVidId);
-          if (st) st.textContent = `${t.views}x • ${Math.round(t.totalWatchSeconds)}s`;
-        }, 1000);
-      }
-
-      // Live Chats & Friends via PeerJS
-      document.getElementById("btn-live-connect").addEventListener("click", () => {
-        connectToFriend(document.getElementById("live-connect-input").value);
-        document.getElementById("live-connect-input").value = "";
-      });
-
-      document.getElementById("btn-send-friend-req").addEventListener("click", () => {
-        connectToFriend(document.getElementById("friend-search-input").value);
-        document.getElementById("friend-search-input").value = "";
-      });
-
-      function renderChats() {
-        const threadsEl = document.getElementById("chat-threads");
-        threadsEl.innerHTML = "";
-        const contacts = db.remoteFriends || [];
-        if (!contacts.length) {
-          threadsEl.innerHTML = `<p class="muted">Nog geen contacten. Vul hierboven de gebruikersnaam van je vriend in.</p>`;
-          document.getElementById("active-chat-title").textContent = "Geen gesprek gekozen";
-          document.getElementById("active-chat-sub").textContent = "";
-          document.getElementById("btn-audio-call").disabled = true;
-          document.getElementById("btn-video-call").disabled = true;
-          document.getElementById("chat-messages").innerHTML = "";
-          return;
-        }
-        contacts.forEach(uname => {
-          const isOnline = peerConns.has(uname);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "thread-btn" + (activeChatUsername === uname ? " active" : "");
-          btn.innerHTML = `<span class="status-dot ${isOnline ? "online" : ""}"></span>@${escapeHtml(uname)}`;
-          btn.addEventListener("click", () => {
-            activeChatUsername = uname;
-            if (!peerConns.has(uname)) connectToFriend(uname);
-            renderChats();
-          });
-          threadsEl.appendChild(btn);
-        });
-        if (!activeChatUsername && contacts.length) activeChatUsername = contacts[0];
-        if (activeChatUsername) {
-          const online = peerConns.has(activeChatUsername);
-          document.getElementById("active-chat-title").textContent = "@" + activeChatUsername;
-          document.getElementById("active-chat-sub").textContent = online ? "Live verbonden" : "Niet live verbonden";
-          document.getElementById("btn-audio-call").disabled = !online;
-          document.getElementById("btn-video-call").disabled = !online;
-          renderMessages();
-        }
-      }
-
-      async function renderMessages() {
-        const box = document.getElementById("chat-messages");
-        box.innerHTML = "";
-        if (!activeChatUsername) return;
-        const list = db.chats[activeChatUsername] || [];
-        const user = me();
-        for (const m of list) {
-          if (m.oneTime && m.openedByMe) continue;
-          const div = document.createElement("div");
-          div.className = "msg" + (m.senderUsername === user.username ? " mine" : "");
-          if (m.text) { const p = document.createElement("p"); p.textContent = m.text; div.appendChild(p); }
-          if (m.mediaId) {
-            const src = await getMedia(m.mediaId);
-            if (src) {
-              if (m.kind === "audio") { const au = document.createElement("audio"); au.src = src; au.controls = true; au.style.maxWidth = "100%"; div.appendChild(au); }
-              else { const img = document.createElement("img"); img.src = src; img.className = "post-media"; div.appendChild(img); }
-            }
-          }
-          box.appendChild(div);
-        }
-        box.scrollTop = box.scrollHeight;
-      }
-
-      document.getElementById("btn-send-chat").addEventListener("click", async () => {
-        if (!activeChatUsername) return;
-        const inp = document.getElementById("chat-text");
-        const fileInp = document.getElementById("chat-media-input");
-        const text = inp.value.trim();
-        const file = fileInp.files[0];
-        if (!text && !file) return;
-        const oneTime = document.getElementById("chat-one-time").checked;
-        let mediaId = null, mediaDataUrl = null, kind = "text";
-        if (file) {
-          mediaDataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-          mediaId = await putMedia(mediaDataUrl);
-          kind = "image";
-        }
-        db.chats[activeChatUsername] = db.chats[activeChatUsername] || [];
-        db.chats[activeChatUsername].push({ id: makeId("msg"), senderUsername: me().username, text, mediaId, kind, oneTime, openedByMe: false, createdAt: Date.now() });
-        saveDb();
-
-        const conn = peerConns.get(activeChatUsername);
-        if (conn && conn.open) {
-          conn.send({ type: "chat", text, mediaDataUrl, kind, oneTime });
-        }
-        inp.value = ""; fileInp.value = ""; renderMessages();
-      });
-
-      const voiceBtn = document.getElementById("btn-record-voice");
-      voiceBtn.addEventListener("click", async () => {
-        if (!activeChatUsername) return;
-        if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); voiceBtn.textContent = "Spraak"; return; }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") return;
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          voiceChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) voiceChunks.push(ev.data); };
-          mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
-            const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            const mediaDataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
-            const mediaId = await putMedia(mediaDataUrl);
-            db.chats[activeChatUsername] = db.chats[activeChatUsername] || [];
-            db.chats[activeChatUsername].push({ id: makeId("msg"), senderUsername: me().username, text: "", mediaId, kind: "audio", createdAt: Date.now() });
-            saveDb();
-            const conn = peerConns.get(activeChatUsername);
-            if (conn && conn.open) conn.send({ type: "chat", text: "", mediaDataUrl, kind: "audio", oneTime: false });
-            renderMessages();
-          };
-          mediaRecorder.start(); voiceBtn.textContent = "Stop";
-        } catch (err) { voiceBtn.textContent = "Spraak"; }
-      });
-
-      document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
-      document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
-      document.getElementById("btn-end-call").addEventListener("click", stopCall);
-
-      function renderFriends() {
-        const listBox = document.getElementById("friends-list");
-        listBox.innerHTML = "";
-        const contacts = db.remoteFriends || [];
-        if (!contacts.length) { listBox.innerHTML = `<p class="muted">Nog geen vrienden toegevoegd.</p>`; return; }
-        contacts.forEach(uname => {
-          const online = peerConns.has(uname);
-          const row = document.createElement("div"); row.className = "row";
-          const b = document.createElement("button"); b.type = "button";
-          b.innerHTML = `<span class="status-dot ${online ? "online" : ""}"></span>@${escapeHtml(uname)} — ${online ? "Chat openen" : "Verbinden"}`;
-          b.addEventListener("click", () => { activeChatUsername = uname; if (!online) connectToFriend(uname); navigate("chats"); });
-          row.appendChild(b);
-          listBox.appendChild(row);
-        });
-      }
-
-      document.getElementById("btn-open-chapter-modal").addEventListener("click", () => {
-        openModal(`
-          <div class="section-head" style="margin-bottom:0;"><h3>Nieuw hoofdstuk</h3><button type="button" data-close-modal>Sluit</button></div>
-          <div class="stack">
-            <div class="field"><label>Titel</label><input id="ch-title" type="text" /></div>
-            <div class="field"><label>Notitie</label><textarea id="ch-note"></textarea></div>
-            <button id="btn-save-chapter" class="primary" type="button">Opslaan</button>
-          </div>
-        `, (card) => {
-          card.querySelector("#btn-save-chapter").addEventListener("click", () => {
-            const title = card.querySelector("#ch-title").value.trim();
-            const note = card.querySelector("#ch-note").value.trim();
-            if (!title && !note) return;
-            db.chapters.unshift({ id: makeId("ch"), userId: me().id, title, note, createdAt: Date.now() });
-            saveDb(); closeModal(); renderChapters();
-          });
-        });
-      });
-
-      function renderChapters() {
-        const box = document.getElementById("chapters-list");
-        box.innerHTML = "";
-        if (!db.chapters.length) { box.innerHTML = `<div class="card"><p class="muted">Nog geen hoofdstukken.</p></div>`; return; }
-        db.chapters.forEach(c => {
-          const d = document.createElement("div"); d.className = "card stack";
-          d.innerHTML = `<strong>${escapeHtml(c.title)}</strong><p>${escapeHtml(c.note)}</p><span class="muted">${new Date(c.createdAt).toLocaleDateString("nl-NL")}</span>`;
-          box.appendChild(d);
-        });
-      }
-
-      async function renderProfile(userId) {
-        const target = db.users[userId] || me();
-        if (!target) return;
-        const bannerEl = document.getElementById("profile-banner");
-        if (target.bannerType === "image" && target.bannerMediaId) {
-          const src = await getMedia(target.bannerMediaId);
-          bannerEl.style.backgroundImage = src ? `url("${src}")` : "";
-        } else {
-          bannerEl.style.backgroundImage = "";
-          bannerEl.style.background = target.bannerValue || "linear-gradient(135deg, #252c36, #4b5d52)";
-        }
-        await renderAvatarEl(document.getElementById("profile-avatar"), target, false);
-        document.getElementById("profile-display-name").textContent = target.displayName;
-        document.getElementById("profile-handle").textContent = "@" + target.username;
-        document.getElementById("profile-bio").textContent = target.bio || "";
-        const intBox = document.getElementById("profile-interests"); intBox.innerHTML = "";
-        (target.interests || []).forEach(tag => { const s = document.createElement("span"); s.className = "tag"; s.textContent = tag; intBox.appendChild(s); });
-        const actionsEl = document.getElementById("profile-actions"); actionsEl.innerHTML = "";
-        const editBtn = document.createElement("button"); editBtn.className = "primary"; editBtn.type = "button"; editBtn.textContent = "Aanpassen";
-        editBtn.addEventListener("click", openEditProfileModal);
-        actionsEl.appendChild(editBtn);
-
-        const postsGrid = document.getElementById("profile-posts-grid"); postsGrid.innerHTML = "";
-        for (const p of db.posts.filter(x => x.userId === target.id)) {
-          const item = document.createElement("div"); item.className = "card stack";
-          if (p.mediaId) { const src = await getMedia(p.mediaId); if (src) item.innerHTML += `<img src="${src}" class="post-media" style="margin-top:0;max-height:180px;" />`; }
-          if (p.text) item.innerHTML += `<p>${escapeHtml(p.text)}</p>`;
-          postsGrid.appendChild(item);
-        }
-
-        const videosGrid = document.getElementById("profile-videos-grid"); videosGrid.innerHTML = "";
-        for (const v of db.videos.filter(x => x.userId === target.id)) {
-          const src = await getMedia(v.mediaId);
-          const item = document.createElement("div"); item.className = "card stack";
-          if (src) item.innerHTML += `<video src="${src}" controls playsinline style="width:100%;max-height:180px;border-radius:8px;background:#000;"></video>`;
-          item.innerHTML += `<div>${escapeHtml(v.title || "")}</div><span class="muted">${v.views}x • ${Math.round(v.totalWatchSeconds)}s</span>`;
-          videosGrid.appendChild(item);
-        }
-      }
-
-      function openEditProfileModal() {
-        const user = me();
-        openModal(`
-          <div class="section-head" style="margin-bottom:0;"><h3>Profiel aanpassen</h3><button type="button" data-close-modal>Sluit</button></div>
-          <div class="stack">
-            <div class="field"><label>Weergavenaam</label><input id="ep-name" type="text" value="${escapeHtml(user.displayName)}" /></div>
-            <div class="field"><label>Bio</label><textarea id="ep-bio">${escapeHtml(user.bio || "")}</textarea></div>
-            <div class="field"><label>Interesses (komma's)</label><input id="ep-interests" type="text" value="${escapeHtml((user.interests || []).join(", "))}" /></div>
-            <div class="field"><label>Accentkleur</label><input id="ep-accent" type="color" value="${escapeHtml(user.accentColor || "#b89b5e")}" style="height:44px;padding:4px;" /></div>
-            <div class="field"><label>Achtergrondfoto</label><input id="ep-banner-file" type="file" accept="image/*" /></div>
-            <div class="field"><label>Profielfoto</label><input id="ep-avatar-file" type="file" accept="image/*" /></div>
-            <button id="btn-save-profile" class="primary" type="button">Opslaan</button>
-          </div>
-        `, (card) => {
-          card.querySelector("#btn-save-profile").addEventListener("click", async () => {
-            user.displayName = card.querySelector("#ep-name").value.trim() || user.displayName;
-            user.bio = card.querySelector("#ep-bio").value.trim();
-            user.interests = card.querySelector("#ep-interests").value.split(",").map(s => s.trim()).filter(Boolean);
-            user.accentColor = card.querySelector("#ep-accent").value;
-            const bf = card.querySelector("#ep-banner-file").files[0];
-            if (bf) { user.bannerMediaId = await putMedia(bf); user.bannerType = "image"; }
-            const af = card.querySelector("#ep-avatar-file").files[0];
-            if (af) { user.avatarMediaId = await putMedia(af); }
-            saveDb(); closeModal(); renderProfile(user.id);
-          });
-        });
-      }
-
-      document.getElementById("btn-theme-toggle").addEventListener("click", () => {
-        const html = document.documentElement;
-        html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
-      });
-      document.getElementById("btn-focus-toggle").addEventListener("click", (e) => {
-        focusMode = !focusMode;
-        e.currentTarget.textContent = "Focustijd: " + (focusMode ? "Aan" : "Uit");
-        renderSettings();
-      });
-      document.getElementById("btn-export-db").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = "kader-backup.json"; a.click();
-        URL.revokeObjectURL(url);
-        document.getElementById("backup-msg").textContent = "Back-up gedownload.";
-      });
-      document.getElementById("input-import-db").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          try {
-            const parsed = JSON.parse(r.result);
-            db = Object.assign(emptyDb(), parsed);
-            saveDb();
-            document.getElementById("backup-msg").textContent = "Back-up ingeladen!";
-            syncShell();
-          } catch (err) {
-            document.getElementById("backup-msg").textContent = "Ongeldig back-upbestand.";
-          }
-        };
-        r.readAsText(file);
-      });
-      document.getElementById("btn-logout").addEventListener("click", () => {
-        stopCall(); stopVideoWatchTracking();
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null; currentProfile = null;
         if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-        peerConns.clear();
-        db.sessionUserId = null; activeChatUsername = null; viewedProfileId = null;
-        saveDb(); showAuthTab("login"); syncShell();
-      });
-      function renderSettings() {
-        document.getElementById("focus-summary").textContent = "Totale focustijd: " + (db.focusSeconds || 0) + " seconden.";
+        authView.classList.remove("hidden"); appView.classList.add("hidden");
+        return;
       }
+      currentUser = user;
+      const snap = await getDoc(doc(db, "users", user.uid));
+      currentProfile = snap.exists() ? snap.data() : { uid: user.uid, username: user.email.split("@")[0], displayName: user.email.split("@")[0], friends: [] };
+      document.getElementById("current-user-pill").textContent = "@" + currentProfile.username;
+      authView.classList.add("hidden"); appView.classList.remove("hidden");
+      initPeer(user.uid);
+      subscribeAll();
+      navigate(currentRoute);
+    });
 
-      syncShell();
-    })();
+    // Navigatie
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.dataset.route));
+    });
+    function navigate(route) {
+      currentRoute = route;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.route === route));
+      document.querySelectorAll(".route").forEach(r => r.classList.toggle("hidden", r.id !== "route-" + route));
+      if (route === "profile") renderProfile();
+      if (route === "friends") renderFriends();
+      if (route === "chats") renderChatThreads();
+    }
+
+    // Real-time listeners
+    let listenersStarted = false;
+    function subscribeAll() {
+      if (listenersStarted) return;
+      listenersStarted = true;
+
+      // Feed
+      onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("feed-list");
+        el.innerHTML = "";
+        if (snap.empty) { el.innerHTML = `<p class="muted">Nog geen berichten geplaatst.</p>`; return; }
+        snap.forEach(d => {
+          const p = d.data();
+          const card = document.createElement("article");
+          card.className = "card stack";
+          card.innerHTML = `<strong>${escapeHtml(p.displayName || p.username)}</strong> <span class="muted">@${escapeHtml(p.username)}</span>` +
+            (p.text ? `<p>${escapeHtml(p.text)}</p>` : "") +
+            (p.imageData ? `<img src="${p.imageData}" class="post-media" alt="" />` : "");
+          el.appendChild(card);
+        });
+      });
+
+      // Shorts
+      onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("video-feed");
+        el.innerHTML = "";
+        if (snap.empty) { el.innerHTML = `<div class="card"><p class="muted">Nog geen Shorts geplaatst. Tik op <strong>+ Short</strong>!</p></div>`; return; }
+        snap.forEach(d => {
+          const v = d.data();
+          const slide = document.createElement("div");
+          slide.className = "video-slide";
+          slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>@${escapeHtml(v.username)}</strong></div>
+            <div class="video-stage">
+              <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
+              ${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}
+            </div>
+            ${v.title ? `<p>${escapeHtml(v.title)}</p>` : ""}`;
+          el.appendChild(slide);
+        });
+      });
+    }
+
+    // Bericht plaatsen (comprimeert kleine foto naar base64 voor Firestore)
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btn-open-post-modal").addEventListener("click", () => {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Nieuw bericht</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Tekst</label><textarea id="post-text" placeholder="Wat wil je delen?"></textarea></div>
+          <div class="field"><label>Foto (optioneel)</label><input id="post-file" type="file" accept="image/*" /></div>
+          <button id="btn-save-post" class="primary" type="button">Plaatsen</button>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-save-post").addEventListener("click", async () => {
+          const text = card.querySelector("#post-text").value.trim();
+          const file = card.querySelector("#post-file").files[0];
+          if (!text && !file) return;
+          const imageData = file ? await compressImage(file) : "";
+          await addDoc(collection(db, "posts"), {
+            uid: currentUser.uid,
+            username: currentProfile.username,
+            displayName: currentProfile.displayName,
+            text,
+            imageData,
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+        });
+      });
+    });
+
+    // Short plaatsen (via videolink)
+    document.getElementById("btn-open-video-modal").addEventListener("click", () => {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Short</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Directe videolink (bijv. .mp4 URL)</label><input id="vid-url" type="url" placeholder="https://.../video.mp4" /></div>
+          <div class="field"><label>Titel</label><input id="vid-title" type="text" /></div>
+          <div class="field"><label>Tekst op filmpje (optioneel)</label><input id="vid-overlay" type="text" /></div>
+          <div class="field">
+            <label>Positie</label>
+            <select id="vid-pos">
+              <option value="top">Boven</option>
+              <option value="center">Midden</option>
+              <option value="bottom" selected>Onder</option>
+            </select>
+          </div>
+          <button id="btn-save-vid" class="primary" type="button">Publiceren</button>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-save-vid").addEventListener("click", async () => {
+          const url = card.querySelector("#vid-url").value.trim();
+          if (!url) return;
+          await addDoc(collection(db, "videos"), {
+            uid: currentUser.uid,
+            username: currentProfile.username,
+            url,
+            title: card.querySelector("#vid-title").value.trim(),
+            overlayText: card.querySelector("#vid-overlay").value.trim(),
+            overlayPos: card.querySelector("#vid-pos").value,
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+        });
+      });
+    });
+
+    // Vrienden toevoegen & tonen
+    document.getElementById("btn-add-friend").addEventListener("click", async () => {
+      const msg = document.getElementById("friend-search-msg");
+      msg.textContent = "";
+      const uname = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@+/, "");
+      if (!uname || uname === currentProfile.username) { msg.textContent = "Vul de gebruikersnaam van een andere gebruiker in."; return; }
+      const snap = await getDocs(query(collection(db, "users"), where("username", "==", uname)));
+      if (snap.empty) { msg.textContent = "Gebruiker @" + uname + " niet gevonden."; return; }
+      const targetDoc = snap.docs[0];
+      const targetData = targetDoc.data();
+      await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(targetData.uid) });
+      await updateDoc(doc(db, "users", targetData.uid), { friends: arrayUnion(currentUser.uid) });
+      currentProfile.friends = Array.from(new Set([...(currentProfile.friends || []), targetData.uid]));
+      msg.textContent = "@" + targetData.username + " is toegevoegd!";
+      document.getElementById("friend-search-input").value = "";
+      renderFriends();
+    });
+
+    async function renderFriends() {
+      const list = document.getElementById("friends-list");
+      list.innerHTML = "";
+      const ids = currentProfile.friends || [];
+      if (!ids.length) { list.innerHTML = `<p class="muted">Nog geen vrienden toegevoegd.</p>`; return; }
+      for (const fuid of ids) {
+        const s = await getDoc(doc(db, "users", fuid));
+        if (!s.exists()) continue;
+        const fu = s.data();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `${fu.displayName} (@${fu.username}) — Chat`;
+        btn.addEventListener("click", () => { openChat(fu); navigate("chats"); });
+        list.appendChild(btn);
+      }
+    }
+
+    async function renderChatThreads() {
+      const el = document.getElementById("chat-threads");
+      el.innerHTML = "";
+      const ids = currentProfile.friends || [];
+      if (!ids.length) { el.innerHTML = `<p class="muted">Voeg eerst een vriend toe bij Vrienden.</p>`; return; }
+      for (const fuid of ids) {
+        const s = await getDoc(doc(db, "users", fuid));
+        if (!s.exists()) continue;
+        const fu = s.data();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "thread-btn" + (activeChatUid === fu.uid ? " active" : "");
+        btn.textContent = `@${fu.username}`;
+        btn.addEventListener("click", () => openChat(fu));
+        el.appendChild(btn);
+      }
+    }
+
+    function openChat(friendUser) {
+      activeChatUid = friendUser.uid;
+      activeChatUser = friendUser;
+      document.getElementById("active-chat-title").textContent = friendUser.displayName;
+      document.getElementById("active-chat-sub").textContent = "@" + friendUser.username;
+      document.getElementById("btn-audio-call").disabled = false;
+      document.getElementById("btn-video-call").disabled = false;
+      renderChatThreads();
+
+      const chatId = [currentUser.uid, friendUser.uid].sort().join("_");
+      if (unsubChat) unsubChat();
+      const box = document.getElementById("chat-messages");
+      unsubChat = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        box.innerHTML = "";
+        snap.forEach(d => {
+          const m = d.data();
+          const div = document.createElement("div");
+          div.className = "msg" + (m.senderUid === currentUser.uid ? " mine" : "");
+          div.textContent = m.text;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    document.getElementById("btn-send-chat").addEventListener("click", async () => {
+      if (!activeChatUid) return;
+      const inp = document.getElementById("chat-text");
+      const text = inp.value.trim();
+      if (!text) return;
+      const chatId = [currentUser.uid, activeChatUid].sort().join("_");
+      await addDoc(collection(db, "chats", chatId, "messages"), {
+        senderUid: currentUser.uid,
+        text,
+        createdAt: serverTimestamp()
+      });
+      inp.value = "";
+    });
+
+    document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
+    document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
+    document.getElementById("btn-end-call").addEventListener("click", stopCall);
+
+    // Profiel
+    function renderProfile() {
+      const av = document.getElementById("profile-avatar");
+      if (currentProfile.avatarUrl) av.innerHTML = `<img src="${currentProfile.avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+      else av.textContent = initials(currentProfile.displayName);
+      document.getElementById("profile-display-name").textContent = currentProfile.displayName;
+      document.getElementById("profile-handle").textContent = "@" + currentProfile.username;
+      document.getElementById("profile-bio").textContent = currentProfile.bio || "";
+      const intEl = document.getElementById("profile-interests"); intEl.innerHTML = "";
+      (currentProfile.interests || []).forEach(t => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; intEl.appendChild(s); });
+    }
+
+    document.getElementById("btn-edit-profile").addEventListener("click", () => {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Profiel aanpassen</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Weergavenaam</label><input id="ep-name" type="text" value="${escapeHtml(currentProfile.displayName)}" /></div>
+          <div class="field"><label>Bio</label><textarea id="ep-bio">${escapeHtml(currentProfile.bio || "")}</textarea></div>
+          <div class="field"><label>Interesses (komma's)</label><input id="ep-int" type="text" value="${escapeHtml((currentProfile.interests || []).join(", "))}" /></div>
+          <div class="field"><label>Profielfoto</label><input id="ep-avatar" type="file" accept="image/*" /></div>
+          <button id="btn-save-ep" class="primary" type="button">Opslaan</button>
+        </div>
+      `, (card) => {
+        card.querySelector("#btn-save-ep").addEventListener("click", async () => {
+          const displayName = card.querySelector("#ep-name").value.trim() || currentProfile.displayName;
+          const bio = card.querySelector("#ep-bio").value.trim();
+          const interests = card.querySelector("#ep-int").value.split(",").map(s => s.trim()).filter(Boolean);
+          const file = card.querySelector("#ep-avatar").files[0];
+          const avatarUrl = file ? await compressImage(file) : (currentProfile.avatarUrl || "");
+          await updateDoc(doc(db, "users", currentUser.uid), { displayName, bio, interests, avatarUrl });
+          currentProfile = Object.assign(currentProfile, { displayName, bio, interests, avatarUrl });
+          closeModal(); renderProfile();
+        });
+      });
+    });
+
+    document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
+    });
+    document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
   </script>
 </body>
 </html>
