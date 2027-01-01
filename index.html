@@ -527,7 +527,7 @@
                 <div id="profile-handle" class="muted"></div>
               </div>
             </div>
-            <div class="row"><button id="btn-edit-profile" class="primary" type="button">Profiel aanpassen</button></div>
+            <div class="row"><button id="btn-avatar" type="button">Maak avatar</button><button id="btn-edit-profile" class="primary" type="button">Profiel aanpassen</button></div>
           </div>
           <div class="stack" style="padding:0 16px 16px;">
             <p id="profile-bio"></p>
@@ -768,9 +768,10 @@
 
     function toEmail(username) { return username.toLowerCase().replace(/[^a-z0-9._-]/g, "") + "@kader.local"; }
     function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function safeSrc(url) { const v = String(url || ""); return /^(https:\/\/|data:(image|audio)\/)/i.test(v) ? escapeHtml(v) : ""; }
     function initials(name) { return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "?"; }
     function setAvatarBox(el, name, avatarUrl) {
-      if (avatarUrl) el.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />`;
+      if (avatarUrl) el.innerHTML = `<img src="${safeSrc(avatarUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;" />`;
       else el.textContent = initials(name || "?");
     }
 
@@ -1030,7 +1031,7 @@
             <button type="button" data-close-modal>Sluit</button>
           </div>
         </div>
-        ${st.imageData ? `<img src="${st.imageData}" style="width:100%;max-height:60dvh;object-fit:contain;border-radius:12px;background:#000;" />` : ""}
+        ${st.imageData ? `<img src="${safeSrc(st.imageData)}" style="width:100%;max-height:60dvh;object-fit:contain;border-radius:12px;background:#000;" />` : ""}
         ${st.text ? `<p style="text-align:center;font-size:1.05rem;">${escapeHtml(st.text)}</p>` : ""}
       `, (card) => {
         card.querySelector("#btn-rep-story")?.addEventListener("click", () => reportItem("story", st.id, st.text || "Foto-story"));
@@ -1087,11 +1088,11 @@
         } else {
           if (p.text) inner += `<p>${formatTextWithHashtags(p.text)}</p>`;
           if (Array.isArray(p.images) && p.images.length > 1) {
-            inner += `<div class="carousel-wrap">${p.images.map(src => `<img src="${src}" alt="Foto" />`).join("")}</div><span class="muted" style="font-size:0.78rem;">Swipe voor meer foto's (${p.images.length})</span>`;
+            inner += `<div class="carousel-wrap">${p.images.map(src => `<img src="${safeSrc(src)}" alt="Foto" />`).join("")}</div><span class="muted" style="font-size:0.78rem;">Swipe voor meer foto's (${p.images.length})</span>`;
           } else if (Array.isArray(p.images) && p.images.length === 1) {
-            inner += `<img src="${p.images[0]}" class="post-media" alt="" />`;
+            inner += `<img src="${safeSrc(p.images[0])}" class="post-media" alt="" />`;
           } else if (p.imageData) {
-            inner += `<img src="${p.imageData}" class="post-media" alt="" />`;
+            inner += `<img src="${safeSrc(p.imageData)}" class="post-media" alt="" />`;
           }
         }
 
@@ -1479,6 +1480,7 @@
     // --- SHORTS (FULLSCREEN REELS / SPOTLIGHT) ---
     function renderShortsFeed() {
       const el = document.getElementById("video-feed");
+      const pos = el.scrollTop;
       el.innerHTML = "";
       if (!allVideosCache.length) {
         el.innerHTML = `<div style="display:grid;place-items:center;height:100%;color:var(--muted);">Nog geen Shorts geplaatst.</div>`;
@@ -1564,6 +1566,7 @@
       }, { root: el, threshold: 0.65 });
 
       el.querySelectorAll(".video-slide").forEach(s => observer.observe(s));
+      el.scrollTop = pos;
     }
 
     function openCommentsModal(video) {
@@ -1786,9 +1789,9 @@
           let bodyHtml = "";
           if (activeChatType === "group" && !isMine) bodyHtml += `<strong style="font-size:0.78rem;color:var(--accent);">@${escapeHtml(m.senderName || "lid")}</strong>`;
           if (m.replyToText) bodyHtml += `<div class="msg-reply-quote">${escapeHtml(m.replyToText)}</div>`;
-          if (m.type === "image" && m.imageData) bodyHtml += `<img src="${m.imageData}" alt="Foto" />`;
-          else if (m.type === "post" && m.imageData) bodyHtml += `<div class="stack" style="gap:6px;"><span class="muted" style="font-size:0.78rem;">Gedeelde post van @${escapeHtml(m.postAuthor || "")}</span><img src="${m.imageData}" alt="Foto" style="max-width:240px;max-height:260px;border-radius:8px;object-fit:cover;" />${m.postText ? `<span>${escapeHtml(m.postText)}</span>` : ""}</div>`;
-          else if (m.type === "audio" && m.audioData) bodyHtml += `<div class="row-nowrap"><audio src="${m.audioData}" controls></audio><button type="button" class="msg-react-btn" data-spd="1">1x</button></div>`;
+          if (m.type === "image" && m.imageData) bodyHtml += `<img src="${safeSrc(m.imageData)}" alt="Foto" />`;
+          else if (m.type === "post" && m.imageData) bodyHtml += `<div class="stack" style="gap:6px;"><span class="muted" style="font-size:0.78rem;">Gedeelde post van @${escapeHtml(m.postAuthor || "")}</span><img src="${safeSrc(m.imageData)}" alt="Foto" style="max-width:240px;max-height:260px;border-radius:8px;object-fit:cover;" />${m.postText ? `<span>${escapeHtml(m.postText)}</span>` : ""}</div>`;
+          else if (m.type === "audio" && m.audioData) bodyHtml += `<div class="row-nowrap"><audio src="${safeSrc(m.audioData)}" controls></audio><button type="button" class="msg-react-btn" data-spd="1">1x</button></div>`;
           else if (m.type === "short" && m.shortUrl) bodyHtml += `<div class="shared-short-box"><span class="muted" style="font-size:0.78rem;">Short van @${escapeHtml(m.shortAuthor || "")}</span><video src="${escapeHtml(m.shortUrl)}" controls playsinline></video>${m.shortTitle ? `<div style="font-size:0.85rem;">${escapeHtml(m.shortTitle)}</div>` : ""}</div>`;
           else if (m.type === "event") {
             const going = Array.isArray(m.going) ? m.going : []; const notGoing = Array.isArray(m.notGoing) ? m.notGoing : [];
@@ -1861,7 +1864,7 @@
           mediaRecorder.onstop = async () => {
             stream.getTracks().forEach(t => t.stop());
             const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            const reader = new FileReader(); reader.onloadend = async () => { await sendChatPayload({ type: "audio", text: "Spraakbericht", audioData: reader.result }); }; reader.readAsDataURL(blob);
+            await sendChatPayload({ type: "audio", text: "Spraakbericht", audioData: await uploadOrInline(blob) });
           };
           mediaRecorder.start(); isRecording = true; btn.textContent = "Stop"; btn.classList.add("rec-active");
         } catch (err) { alert("Geen toegang tot microfoon."); }
@@ -1870,7 +1873,7 @@
     document.getElementById("btn-audio-call").addEventListener("click", () => startCall(false));
     document.getElementById("btn-video-call").addEventListener("click", () => startCall(true));
 
-    function compressImage(file) {
+    function compressLocal(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -2179,7 +2182,7 @@
       const pinPost = allPostsCache.find(p => p.id === currentProfile.pinnedPostId);
       if (pinPost) {
         pinCard.classList.remove("hidden");
-        document.getElementById("pinned-post-content").innerHTML = `<div class="muted">${formatPostDate(pinPost)}</div><p>${escapeHtml(pinPost.text || pinPost.question || "")}</p>${pinPost.imageData ? `<img src="${pinPost.imageData}" class="post-media" />` : ""}`;
+        document.getElementById("pinned-post-content").innerHTML = `<div class="muted">${formatPostDate(pinPost)}</div><p>${escapeHtml(pinPost.text || pinPost.question || "")}</p>${pinPost.imageData ? `<img src="${safeSrc(pinPost.imageData)}" class="post-media" />` : ""}`;
       } else { pinCard.classList.add("hidden"); }
 
       renderProfileHighlights();
@@ -2263,9 +2266,95 @@
       });
     });
 
+    // --- UPLOADS (Cloudinary, met terugval) ---
+    async function uploadOrInline(blob) {
+      try {
+        const fd = new FormData(); fd.append("file", blob); fd.append("upload_preset", "kader_vid_2027");
+        const res = await fetch("https://api.cloudinary.com/v1_1/akkhwjws/auto/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.secure_url) return data.secure_url;
+      } catch (e) {}
+      const inline = await new Promise(r => { const fr = new FileReader(); fr.onloadend = () => r(fr.result); fr.readAsDataURL(blob); });
+      if (inline.length > 900000) { alert("Upload mislukt en het bestand is te groot om zo te bewaren."); throw new Error("te groot"); }
+      return inline;
+    }
+    async function compressImage(file) {
+      const data = await compressLocal(file);
+      return uploadOrInline(await (await fetch(data)).blob());
+    }
+
+    // --- AVATARMAKER (eigen tekeningen) ---
+    const AV = {
+      bg: ["#2f6f73", "#c8553d", "#6b4e9b", "#d9a43b", "#33527a", "#7a8f3c"],
+      huid: ["#ffe0c2", "#f1bd92", "#d39468", "#a86b45", "#7a4a2e", "#4e2f20"],
+      haarkleur: ["#1d1a1a", "#5b3720", "#c98b3c", "#b0442c", "#e8e2d6", "#3f7fd1", "#d65f9e"],
+      vorm: {
+        "Rond": '<circle cx="100" cy="108" r="58"/>',
+        "Kei": '<path d="M52 78Q60 48 102 50Q150 50 154 96Q160 150 120 166Q82 176 58 148Q40 118 52 78Z"/>',
+        "Druppel": '<path d="M100 48C140 48 160 82 158 114C156 148 130 170 100 170S42 150 42 116C42 84 66 48 100 48Z"/>',
+        "Blok": '<rect x="46" y="52" width="108" height="116" rx="34"/>'
+      },
+      haar: {
+        "Golf": '<path d="M42 100C36 46 86 30 118 42C150 36 172 66 156 104C148 76 132 70 116 74C100 92 66 70 54 92Z"/>',
+        "Wolk": '<g><circle cx="56" cy="74" r="22"/><circle cx="80" cy="52" r="25"/><circle cx="116" cy="50" r="27"/><circle cx="146" cy="74" r="22"/></g>',
+        "Vlam": '<path d="M58 76L66 26L88 54L104 14L118 52L144 30L142 78Q100 52 58 76Z"/>',
+        "Knotjes": '<g><circle cx="54" cy="52" r="20"/><circle cx="146" cy="52" r="20"/><path d="M46 96Q50 46 100 46T154 96Q128 66 100 70T46 96Z"/></g>',
+        "Gordijn": '<path d="M38 160Q30 42 100 40T162 160L142 150Q150 92 102 66Q52 90 58 150Z"/>',
+        "Kaal": ''
+      },
+      ogen: {
+        "Stip": '<circle cx="78" cy="104" r="7"/><circle cx="122" cy="104" r="7"/>',
+        "Blij": '<path d="M68 108q10-14 20 0M112 108q10-14 20 0" fill="none" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>',
+        "Slaperig": '<path d="M68 103h20a10 10 0 01-20 0zM112 103h20a10 10 0 01-20 0z"/>',
+        "Ster": '<path d="M78 92l4 9 9 3-9 4-4 9-4-9-9-4 9-3zM122 92l4 9 9 3-9 4-4 9-4-9-9-4 9-3z"/>',
+        "Knipoog": '<circle cx="78" cy="104" r="7"/><path d="M112 104h20" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>'
+      },
+      mond: {
+        "Lach": '<path d="M78 132q22 24 44 0" fill="none" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>',
+        "Grijns": '<path d="M76 130h48q-4 24-24 24t-24-24z"/><path d="M82 131h36v7H82z" fill="#fff"/>',
+        "Oeh": '<ellipse cx="100" cy="140" rx="9" ry="12"/>',
+        "Scheef": '<path d="M82 142q22 4 38-12" fill="none" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>',
+        "Tong": '<path d="M78 132q22 20 44 0z"/><path d="M92 141q8 22 20 0z" fill="#e0607a"/>'
+      },
+      extra: {
+        "Geen": '',
+        "Bril": '<g fill="none" stroke="#1d1a1a" stroke-width="4"><rect x="60" y="89" width="34" height="29" rx="9"/><rect x="106" y="89" width="34" height="29" rx="9"/><path d="M94 100h12"/></g>',
+        "Sproeten": '<g fill="#8a4b2a"><circle cx="64" cy="122" r="3"/><circle cx="74" cy="128" r="3"/><circle cx="126" cy="128" r="3"/><circle cx="136" cy="122" r="3"/></g>',
+        "Koptelefoon": '<path d="M40 112V96a60 60 0 01120 0v16" fill="none" stroke="#222" stroke-width="9"/><rect x="30" y="98" width="22" height="38" rx="10" fill="#222"/><rect x="148" y="98" width="22" height="38" rx="10" fill="#222"/>',
+        "Pleister": '<rect x="118" y="124" width="30" height="12" rx="6" fill="#f3d2a2" transform="rotate(-25 133 130)"/>'
+      }
+    };
+    const AV_LABELS = { bg: "Achtergrond", huid: "Huid", vorm: "Gezicht", haar: "Haar", haarkleur: "Haarkleur", ogen: "Ogen", mond: "Mond", extra: "Extra" };
+    const avOptions = k => Array.isArray(AV[k]) ? AV[k] : Object.keys(AV[k]);
+
+    function avatarSvg(c) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${AV.bg[c.bg]}"/><path d="M40 200q8-42 60-42t60 42z" fill="#20252d"/><g fill="${AV.huid[c.huid]}">${AV.vorm[avOptions("vorm")[c.vorm]]}</g><g fill="${AV.haarkleur[c.haarkleur]}">${AV.haar[avOptions("haar")[c.haar]]}</g><g fill="#1d1a1a">${AV.ogen[avOptions("ogen")[c.ogen]]}${AV.mond[avOptions("mond")[c.mond]]}</g>${AV.extra[avOptions("extra")[c.extra]]}</svg>`;
+    }
+
+    document.getElementById("btn-avatar").addEventListener("click", () => {
+      const c = Object.assign({ bg: 0, huid: 1, vorm: 0, haar: 0, haarkleur: 1, ogen: 0, mond: 0, extra: 0 }, currentProfile.avatarConfig);
+      const fields = Object.keys(AV_LABELS).map(k => `<div class="field"><label for="av-${k}">${AV_LABELS[k]}</label><select id="av-${k}" data-k="${k}">${avOptions(k).map((o, i) => `<option value="${i}">${Array.isArray(AV[k]) ? "Kleur " + (i + 1) : o}</option>`).join("")}</select></div>`).join("");
+      openModal(`<div class="section-head"><h3>Maak je avatar</h3><button type="button" data-close-modal>Sluit</button></div><div id="av-preview" style="width:160px;margin:auto;border-radius:50%;overflow:hidden;line-height:0;"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${fields}</div><div class="row"><button id="av-random" type="button">Verras me</button><button id="av-save" class="primary" type="button">Gebruik als profielfoto</button></div>`, (card) => {
+        const draw = () => {
+          card.querySelector("#av-preview").innerHTML = avatarSvg(c);
+          card.querySelectorAll("[data-k]").forEach(s => s.value = c[s.dataset.k]);
+        };
+        card.querySelectorAll("[data-k]").forEach(s => s.addEventListener("change", () => { c[s.dataset.k] = Number(s.value); draw(); }));
+        card.querySelector("#av-random").addEventListener("click", () => { Object.keys(AV_LABELS).forEach(k => c[k] = Math.floor(Math.random() * avOptions(k).length)); draw(); });
+        card.querySelector("#av-save").addEventListener("click", async () => {
+          const avatarUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSvg(c));
+          await updateDoc(doc(db, "users", currentUser.uid), { avatarUrl, avatarConfig: c });
+          Object.assign(currentProfile, { avatarUrl, avatarConfig: c });
+          closeModal(); renderProfile();
+        });
+        draw();
+      });
+    });
+
+
     bindPreferences();
     loadPreferences();
-    document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+    document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
   </script>
 </body>
 </html>
