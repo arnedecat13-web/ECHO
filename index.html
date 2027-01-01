@@ -127,6 +127,7 @@
     .tag-list { display: flex; gap: 8px; flex-wrap: wrap; }
     .tag { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; }
     .badge-pill { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; }
+    .admin-pill { background: rgba(224,108,117,0.18); border: 1px solid var(--danger); color: var(--danger); border-radius: 999px; padding: 2px 9px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
     .ai-pill { background: rgba(91,155,213,0.18); border: 1px solid #5b9bd5; color: #5b9bd5; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 600; }
     .mood-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 0.78rem; color: var(--muted); }
     .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 4px; }
@@ -295,6 +296,7 @@
           <strong class="brand-title" style="font-size:1.1rem;">KADER</strong>
         </span>
         <span id="current-user-pill" class="muted"></span>
+        <span id="admin-badge" class="admin-pill hidden">ADMIN</span>
         <span class="muted" style="font-size:0.8rem;"><span class="status-dot"></span>Cloud</span>
       </div>
       <nav class="nav-list" aria-label="Hoofdnavigatie">
@@ -1281,6 +1283,7 @@
       ["savedVideos","blockedUsers","friends"].forEach(k => { if (!currentProfile[k]) currentProfile[k] = []; });
       if (!currentProfile.bannerPreset) currentProfile.bannerPreset = "default";
       document.getElementById("current-user-pill").textContent = "@" + currentProfile.username;
+      document.getElementById("admin-badge").classList.toggle("hidden", !isAdmin());
       authView.classList.add("hidden"); appView.classList.remove("hidden");
       loadPreferences();
       updateDoc(doc(db, "users", user.uid), { lastActiveMs: Date.now() }).catch(() => {});
@@ -1422,9 +1425,20 @@
 
     function openCommentsModal(video) {
       const comments = (Array.isArray(video.comments) ? video.comments : []).filter(c => !isUserBlocked(c.uid));
-      const listHtml = comments.length ? comments.map((c, idx) => `<div class="comment-item"><span><strong>@${escapeHtml(c.username)}</strong>: ${escapeHtml(c.text)}</span><button type="button" class="msg-react-btn" data-rep-c="${idx}">Meld</button></div>`).join("") : `<p class="muted">Nog geen reacties.</p>`;
+      const listHtml = comments.length
+        ? comments.map((c, idx) => {
+            const canDelC = c.uid === currentUser?.uid || isAdmin();
+            return `<div class="comment-item"><span><strong>@${escapeHtml(c.username)}</strong>: ${escapeHtml(c.text)}</span><div class="row">${canDelC ? `<button type="button" class="msg-react-btn danger" data-del-c="${idx}">Verwijder</button>` : ""}<button type="button" class="msg-react-btn" data-rep-c="${idx}">Meld</button></div></div>`;
+          }).join("")
+        : `<p class="muted">Nog geen reacties.</p>`;
       openModal(`<div class="section-head" style="margin-bottom:0;"><h3>Reacties</h3><button type="button" data-close-modal>Sluit</button></div><div class="stack" style="max-height:40dvh;overflow-y:auto;">${listHtml}</div><div class="stack"><div class="row-nowrap"><input id="comment-input" type="text" placeholder="Schrijf een vriendelijke reactie..." /><button id="btn-post-comment" class="primary" type="button">Plaats</button></div><div id="comment-err" class="error-msg"></div></div>`, (card) => {
         card.querySelectorAll("[data-rep-c]").forEach(b => b.addEventListener("click", () => reportItem("comment", video.id, comments[parseInt(b.dataset.repC, 10)]?.text || "Reactie")));
+        card.querySelectorAll("[data-del-c]").forEach(b => b.addEventListener("click", async () => {
+          const target = comments[parseInt(b.dataset.delC, 10)];
+          if (!target || !confirm("Reactie verwijderen?")) return;
+          await updateDoc(doc(db, "videos", video.id), { comments: arrayRemove(target) });
+          closeModal();
+        }));
         card.querySelector("#btn-post-comment").addEventListener("click", async () => {
           const text = card.querySelector("#comment-input").value.trim(); const err = card.querySelector("#comment-err"); err.textContent = "";
           if (!text) return; if (containsHate(text)) { err.textContent = "Je reactie bevat woorden die niet zijn toegestaan."; return; }
@@ -1623,6 +1637,7 @@
         snap.forEach(d => {
           const m = d.data(); const msgRef = doc(db, rootCol, docId, "messages", d.id);
           const isMine = m.senderUid === currentUser.uid;
+          const canDelMsg = isMine || isAdmin();
           const div = document.createElement("div"); div.className = "msg" + (isMine ? " mine" : "");
 
           let bodyHtml = "";
@@ -1647,7 +1662,7 @@
             ? `<span class="muted" style="font-size:0.72rem;color:${(m.createdAtMs || 0) <= lastReadByOther ? "var(--accent)" : "var(--muted)"};">${(m.createdAtMs || 0) <= lastReadByOther ? "✓✓" : "✓"}</span>`
             : "";
 
-          div.innerHTML = bodyHtml + `<div class="msg-meta-row">${reactPills}<button type="button" class="msg-react-btn" data-reply="1">Beantwoord</button>${isMine ? `<button type="button" class="msg-react-btn" data-del="1">Verwijder</button>` : ""}${readTick}</div>`;
+          div.innerHTML = bodyHtml + `<div class="msg-meta-row">${reactPills}<button type="button" class="msg-react-btn" data-reply="1">Beantwoord</button>${canDelMsg ? `<button type="button" class="msg-react-btn danger" data-del="1">Verwijder</button>` : ""}${readTick}</div>`;
 
           const spdBtn = div.querySelector('[data-spd="1"]');
           if (spdBtn) {
