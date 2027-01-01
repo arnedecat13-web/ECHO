@@ -121,7 +121,6 @@
     .offline-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--border); margin-left: 4px; }
     .post-media { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; background: #0d1013; margin-top: 6px; }
 
-    /* Carrousel voor meerdere foto's */
     .carousel-wrap { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
     .carousel-wrap img { flex: 0 0 92%; max-height: 420px; object-fit: cover; border-radius: 10px; scroll-snap-align: center; background: #0d1013; }
 
@@ -431,7 +430,6 @@
           </div>
         </div>
 
-        <!-- #5 Story-hoogtepunten (Highlights) -->
         <div class="card stack">
           <strong style="font-size:0.9rem;">Story-hoogtepunten (Highlights)</strong>
           <div id="profile-highlights" class="stories-bar"></div>
@@ -445,7 +443,6 @@
           <div id="pinned-post-content"></div>
         </div>
 
-        <!-- #6 Gearchiveerde berichten (privé) -->
         <div class="card stack">
           <h3>Gearchiveerde berichten (privé)</h3>
           <div id="archived-posts-list" class="stack"></div>
@@ -864,7 +861,7 @@
       });
     }
 
-    // --- STORIES & #5 HIGHLIGHTS ---
+    // --- STORIES & HIGHLIGHTS ---
     function renderStoriesBar() {
       const bar = document.getElementById("stories-bar"); if (!bar) return; bar.innerHTML = "";
       const addBtn = document.createElement("button"); addBtn.type = "button"; addBtn.className = "story-bubble";
@@ -933,7 +930,7 @@
       });
     }
 
-    // --- FEED (#2 Carrousel, #6 Archiveren, #7 Likes verbergen, #9 AI-label) ---
+    // --- FEED ---
     document.getElementById("btn-clear-tag").addEventListener("click", () => {
       activeTagFilter = null;
       document.getElementById("active-tag-bar").classList.add("hidden");
@@ -1057,11 +1054,32 @@
       const buttonsHtml = friends.map(f => `<button type="button" class="user-result-card" data-sp-uid="${escapeHtml(f.uid)}"><span><strong>${escapeHtml(f.displayName)}</strong> <span class="muted">@${escapeHtml(f.username)}</span></span><span style="color:var(--accent);font-weight:600;">Stuur →</span></button>`).join("");
       openModal(`<div class="section-head" style="margin-bottom:0;"><h3>Bericht doorsturen naar...</h3><button type="button" data-close-modal>Sluit</button></div><div class="stack">${buttonsHtml}</div>`, (card) => {
         card.querySelectorAll("[data-sp-uid]").forEach(btn => btn.addEventListener("click", async () => {
-          const targetUid = btn.dataset.spUid; const chatId = [currentUser.uid, targetUid].sort().join("_");
-          const txt = `Gedeelde post van @${p.username}: ${p.text || p.question || "(foto)"}`;
-          await addDoc(collection(db, "chats", chatId, "messages"), { senderUid: currentUser.uid, senderName: currentProfile.username, type: "text", text: txt, reactions: {}, createdAtMs: Date.now(), createdAt: serverTimestamp() });
-          await addDoc(collection(db, "notifications"), { toUid: targetUid, fromUid: currentUser.uid, fromName: currentProfile.displayName || currentProfile.username, text: txt, createdAt: serverTimestamp() });
-          closeModal(); alert("Bericht doorgestuurd!");
+          const targetUid = btn.dataset.spUid;
+          const chatId = [currentUser.uid, targetUid].sort().join("_");
+          const firstImg = (Array.isArray(p.images) && p.images[0]) ? p.images[0] : (p.imageData || "");
+          const postText = p.text || p.question || "";
+          const txt = `Gedeelde post van @${p.username}${postText ? ": " + postText : ""}`;
+          await addDoc(collection(db, "chats", chatId, "messages"), {
+            senderUid: currentUser.uid,
+            senderName: currentProfile.username,
+            type: firstImg ? "post" : "text",
+            text: txt,
+            postAuthor: p.username || "",
+            postText,
+            imageData: firstImg,
+            reactions: {},
+            createdAtMs: Date.now(),
+            createdAt: serverTimestamp()
+          });
+          await addDoc(collection(db, "notifications"), {
+            toUid: targetUid,
+            fromUid: currentUser.uid,
+            fromName: currentProfile.displayName || currentProfile.username,
+            text: postText ? txt : `Stuurde een foto van @${p.username}`,
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          alert("Bericht doorgestuurd!");
         }));
       });
     }
@@ -1565,6 +1583,7 @@
           if (activeChatType === "group" && !isMine) bodyHtml += `<strong style="font-size:0.78rem;color:var(--accent);">@${escapeHtml(m.senderName || "lid")}</strong>`;
           if (m.replyToText) bodyHtml += `<div class="msg-reply-quote">${escapeHtml(m.replyToText)}</div>`;
           if (m.type === "image" && m.imageData) bodyHtml += `<img src="${m.imageData}" alt="Foto" />`;
+          else if (m.type === "post" && m.imageData) bodyHtml += `<div class="stack" style="gap:6px;"><span class="muted" style="font-size:0.78rem;">Gedeelde post van @${escapeHtml(m.postAuthor || "")}</span><img src="${m.imageData}" alt="Foto" style="max-width:240px;max-height:260px;border-radius:8px;object-fit:cover;" />${m.postText ? `<span>${escapeHtml(m.postText)}</span>` : ""}</div>`;
           else if (m.type === "audio" && m.audioData) bodyHtml += `<div class="row-nowrap"><audio src="${m.audioData}" controls></audio><button type="button" class="msg-react-btn" data-spd="1">1x</button></div>`;
           else if (m.type === "short" && m.shortUrl) bodyHtml += `<div class="shared-short-box"><span class="muted" style="font-size:0.78rem;">Short van @${escapeHtml(m.shortAuthor || "")}</span><video src="${escapeHtml(m.shortUrl)}" controls playsinline></video>${m.shortTitle ? `<div style="font-size:0.85rem;">${escapeHtml(m.shortTitle)}</div>` : ""}</div>`;
           else if (m.type === "event") {
@@ -1659,7 +1678,7 @@
       });
     }
 
-    // --- BERICHT (#2 Meerdere foto's, #7 Likes verbergen, #9 AI-label) ---
+    // --- BERICHT, POLL & SHORT ---
     document.getElementById("btn-open-post-modal").addEventListener("click", () => {
       const draft = localStorage.getItem("kader-post-draft") || "";
       openModal(`
@@ -1727,7 +1746,7 @@
       });
     });
 
-    // --- PROFIEL (#5 Highlights & #6 Gearchiveerde berichten) ---
+    // --- PROFIEL ---
     document.getElementById("btn-unpin-post").addEventListener("click", async () => {
       await updateDoc(doc(db, "users", currentUser.uid), { pinnedPostId: "" });
       currentProfile.pinnedPostId = ""; renderProfile(); renderFeed();
