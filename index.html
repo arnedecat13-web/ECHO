@@ -574,9 +574,6 @@
       getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
       query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, getDocs, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import {
-      getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA8MV75nzuJXoL-kXD5IK06_lR0cRgrmXY",
@@ -591,7 +588,6 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const storage = getStorage(app);
 
     const RTC_CONFIG = {
       iceTransportPolicy: "all",
@@ -1968,20 +1964,33 @@
           progWrap.classList.remove("hidden");
 
           try {
-            const safeName = `${Date.now()}_${selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-            const sRef = storageRef(storage, `shorts/${currentUser.uid}/${safeName}`);
-            const task = uploadBytesResumable(sRef, selectedFile);
+            const CLOUD_NAME = "akkhwjws";
+            const UPLOAD_PRESET = "kader_vid_2027"; // <-- pas aan als je een andere naam koos
+
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+            formData.append("upload_preset", UPLOAD_PRESET);
 
             const downloadUrl = await new Promise((resolve, reject) => {
-              task.on("state_changed",
-                (snap) => {
-                  const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+              const xhr = new XMLHttpRequest();
+              xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`);
+              xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                  const pct = Math.round((e.loaded / e.total) * 100);
                   progFill.style.width = pct + "%";
                   progText.textContent = `Uploaden: ${pct}%`;
-                },
-                (err) => reject(err),
-                async () => resolve(await getDownloadURL(task.snapshot.ref))
-              );
+                }
+              };
+              xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                  const data = JSON.parse(xhr.responseText);
+                  resolve(data.secure_url);
+                } else {
+                  reject(new Error("Upload mislukt"));
+                }
+              };
+              xhr.onerror = () => reject(new Error("Netwerkfout"));
+              xhr.send(formData);
             });
 
             await addDoc(collection(db, "videos"), {
@@ -2004,7 +2013,7 @@
             if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
             closeModal();
           } catch (err) {
-            errEl.textContent = "Uploaden mislukt. Controleer of Firebase Storage aanstaat.";
+            errEl.textContent = "Uploaden mislukt. Controleer je Cloud name en Upload preset (Unsigned).";
             saveBtn.disabled = false;
           }
         });
