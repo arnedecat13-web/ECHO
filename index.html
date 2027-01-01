@@ -2668,6 +2668,19 @@ draw();
       modalCard.appendChild(p);
     };
 
+    // --- VLOT: lichtere Shorts via Cloudinary ---
+    const plainShorts = renderShortsFeed;
+    renderShortsFeed = function () {
+      plainShorts();
+      document.querySelectorAll("#video-feed video").forEach(v => {
+        const original = v.getAttribute("src");
+        v.preload = "metadata";
+        if (!original.startsWith("https://res.cloudinary.com/") || !original.includes("/video/upload/")) return;
+        v.addEventListener("error", () => { v.src = original; }, { once: true });
+        v.src = original.replace("/video/upload/", "/video/upload/c_limit,w_720,vc_h264,q_auto,f_mp4/");
+      });
+    };
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
