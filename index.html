@@ -2411,57 +2411,57 @@ return uploadOrInline(await (await fetch(data)).blob());
 }
 
 // --- AVATARMAKER (eigen tekeningen) ---
-const AV = {
-bg: ["#2f6f73", "#c8553d", "#6b4e9b", "#d9a43b", "#33527a", "#7a8f3c"],
-huid: ["#ffe0c2", "#f1bd92", "#d39468", "#a86b45", "#7a4a2e", "#4e2f20"],
-haarkleur: ["#1d1a1a", "#5b3720", "#c98b3c", "#b0442c", "#e8e2d6", "#3f7fd1", "#d65f9e"],
-vorm: {
-"Rond": '<circle cx="100" cy="108" r="58"/>',
-"Kei": '<path d="M52 78Q60 48 102 50Q150 50 154 96Q160 150 120 166Q82 176 58 148Q40 118 52 78Z"/>',
-"Druppel": '<path d="M100 48C140 48 160 82 158 114C156 148 130 170 100 170S42 150 42 116C42 84 66 48 100 48Z"/>',
-"Blok": '<rect x="46" y="52" width="108" height="116" rx="34"/>'
-},
-haar: {
-"Golf": '<path d="M42 100C36 46 86 30 118 42C150 36 172 66 156 104C148 76 132 70 116 74C100 92 66 70 54 92Z"/>',
-"Wolk": '<g><circle cx="56" cy="74" r="22"/><circle cx="80" cy="52" r="25"/><circle cx="116" cy="50" r="27"/><circle cx="146" cy="74" r="22"/></g>',
-"Vlam": '<path d="M58 76L66 26L88 54L104 14L118 52L144 30L142 78Q100 52 58 76Z"/>',
-"Knotjes": '<g><circle cx="54" cy="52" r="20"/><circle cx="146" cy="52" r="20"/><path d="M46 96Q50 46 100 46T154 96Q128 66 100 70T46 96Z"/></g>',
-"Gordijn": '<path d="M38 160Q30 42 100 40T162 160L142 150Q150 92 102 66Q52 90 58 150Z"/>',
-"Kaal": ''
-},
-ogen: (() => {
-const eye = (x, iris, lid) => `<ellipse cx="${x}" cy="102" rx="11" ry="${lid ? 5 : 7.5}" fill="#fbf7f4"/><circle cx="${x}" cy="102" r="${lid ? 4.5 : 6}" fill="${iris}"/><circle cx="${x}" cy="102" r="2.6" fill="#111"/><circle cx="${x + 2}" cy="99.5" r="1.8" fill="#fff"/><path d="M${x - 12} 101q12 ${lid ? -8 : -14} 24 0" fill="none" stroke="#2a1a14" stroke-width="2.6" stroke-linecap="round"/>`;
-const closed = (x, d) => `<path d="M${x - 10} 103q10 ${d} 20 0" fill="none" stroke="#2a1a14" stroke-width="3.5" stroke-linecap="round"/>`;
-const pair = (iris, lid) => eye(79, iris, lid) + eye(121, iris, lid);
-return { "Bruin": pair("#6b4226"), "Blauw": pair("#3f7fc4"), "Groen": pair("#4f8a55"), "Slaperig": pair("#6b4226", true), "Blij": closed(79, -11) + closed(121, -11), "Knipoog": eye(79, "#6b4226") + closed(121, -8) };
-})(),
-mond: {
-"Lach": '<path d="M81 136q19 17 38 0q-19 6-38 0z" fill="#b5545a" stroke="#8e3d45" stroke-width="2" stroke-linejoin="round"/>',
-"Grijns": '<path d="M78 134q22 4 44 0q-5 22-22 22t-22-22z" fill="#6d2430"/><path d="M81 136q19 3 38 0l-2 6q-17 3-34 0z" fill="#fff"/><path d="M89 151q11-7 22 0q-11 8-22 0z" fill="#d9707a"/>',
-"Rustig": '<path d="M85 139q8-5 15-1q7-4 15 1q-15 11-30 0z" fill="#b5545a"/><path d="M85 139q15 3 30 0" fill="none" stroke="#8e3d45" stroke-width="1.5"/>',
-"Oeh": '<ellipse cx="100" cy="141" rx="8" ry="10" fill="#6d2430" stroke="#b5545a" stroke-width="3"/>',
-"Scheef": '<path d="M85 142q20 3 33-10" fill="none" stroke="#8e3d45" stroke-width="4" stroke-linecap="round"/>'
-},
-extra: {
-"Geen": '',
-"Bril": '<g fill="none" stroke="#1d1a1a" stroke-width="4"><rect x="60" y="89" width="34" height="29" rx="9"/><rect x="106" y="89" width="34" height="29" rx="9"/><path d="M94 100h12"/></g>',
-"Sproeten": '<g fill="#8a4b2a"><circle cx="64" cy="122" r="3"/><circle cx="74" cy="128" r="3"/><circle cx="126" cy="128" r="3"/><circle cx="136" cy="122" r="3"/></g>',
-"Koptelefoon": '<path d="M40 112V96a60 60 0 01120 0v16" fill="none" stroke="#222" stroke-width="9"/><rect x="30" y="98" width="22" height="38" rx="10" fill="#222"/><rect x="148" y="98" width="22" height="38" rx="10" fill="#222"/>',
-"Pleister": '<rect x="118" y="124" width="30" height="12" rx="6" fill="#f3d2a2" transform="rotate(-25 133 130)"/>'
-}
-};
-const AV_LABELS = { bg: "Achtergrond", huid: "Huid", vorm: "Gezicht", haar: "Haar", haarkleur: "Haarkleur", ogen: "Ogen", mond: "Mond", extra: "Extra" };
-const avOptions = k => Array.isArray(AV[k]) ? AV[k] : Object.keys(AV[k]);
+    const AV = {
+      bg: ["#2f6f73", "#c8553d", "#6b4e9b", "#d9a43b", "#33527a", "#7a8f3c"],
+      huid: ["#ffe0c2", "#f1bd92", "#d39468", "#a86b45", "#7a4a2e", "#4e2f20"],
+      haarkleur: ["#1d1a1a", "#5b3720", "#c98b3c", "#b0442c", "#e8e2d6", "#3f7fd1", "#d65f9e"],
+      vorm: {
+        "Rond": '<circle cx="100" cy="108" r="58"/>',
+        "Kei": '<path d="M52 78Q60 48 102 50Q150 50 154 96Q160 150 120 166Q82 176 58 148Q40 118 52 78Z"/>',
+        "Druppel": '<path d="M100 48C140 48 160 82 158 114C156 148 130 170 100 170S42 150 42 116C42 84 66 48 100 48Z"/>',
+        "Blok": '<rect x="46" y="52" width="108" height="116" rx="34"/>'
+      },
+      haar: {
+        "Golf": '<path d="M42 100C36 46 86 30 118 42C150 36 172 66 156 104C148 76 132 70 116 74C100 92 66 70 54 92Z"/>',
+        "Wolk": '<g><circle cx="56" cy="74" r="22"/><circle cx="80" cy="52" r="25"/><circle cx="116" cy="50" r="27"/><circle cx="146" cy="74" r="22"/></g>',
+        "Vlam": '<path d="M58 76L66 26L88 54L104 14L118 52L144 30L142 78Q100 52 58 76Z"/>',
+        "Knotjes": '<g><circle cx="54" cy="52" r="20"/><circle cx="146" cy="52" r="20"/><path d="M46 96Q50 46 100 46T154 96Q128 66 100 70T46 96Z"/></g>',
+        "Gordijn": '<path d="M38 160Q30 42 100 40T162 160L142 150Q150 92 102 66Q52 90 58 150Z"/>',
+        "Kaal": ''
+      },
+      ogen: (() => {
+        const eye = (x, iris, lid) => `<ellipse cx="${x}" cy="102" rx="11" ry="${lid ? 5 : 7.5}" fill="#fbf7f4"/><circle cx="${x}" cy="102" r="${lid ? 4.5 : 6}" fill="${iris}"/><circle cx="${x}" cy="102" r="2.6" fill="#111"/><circle cx="${x + 2}" cy="99.5" r="1.8" fill="#fff"/><path d="M${x - 12} 101q12 ${lid ? -8 : -14} 24 0" fill="none" stroke="#2a1a14" stroke-width="2.6" stroke-linecap="round"/>`;
+        const closed = (x, d) => `<path d="M${x - 10} 103q10 ${d} 20 0" fill="none" stroke="#2a1a14" stroke-width="3.5" stroke-linecap="round"/>`;
+        const pair = (iris, lid) => eye(79, iris, lid) + eye(121, iris, lid);
+        return { "Bruin": pair("#6b4226"), "Blauw": pair("#3f7fc4"), "Groen": pair("#4f8a55"), "Slaperig": pair("#6b4226", true), "Blij": closed(79, -11) + closed(121, -11), "Knipoog": eye(79, "#6b4226") + closed(121, -8) };
+      })(),
+      mond: {
+        "Lach": '<path d="M81 136q19 17 38 0q-19 6-38 0z" fill="#b5545a" stroke="#8e3d45" stroke-width="2" stroke-linejoin="round"/>',
+        "Grijns": '<path d="M78 134q22 4 44 0q-5 22-22 22t-22-22z" fill="#6d2430"/><path d="M81 136q19 3 38 0l-2 6q-17 3-34 0z" fill="#fff"/><path d="M89 151q11-7 22 0q-11 8-22 0z" fill="#d9707a"/>',
+        "Rustig": '<path d="M85 139q8-5 15-1q7-4 15 1q-15 11-30 0z" fill="#b5545a"/><path d="M85 139q15 3 30 0" fill="none" stroke="#8e3d45" stroke-width="1.5"/>',
+        "Oeh": '<ellipse cx="100" cy="141" rx="8" ry="10" fill="#6d2430" stroke="#b5545a" stroke-width="3"/>',
+        "Scheef": '<path d="M85 142q20 3 33-10" fill="none" stroke="#8e3d45" stroke-width="4" stroke-linecap="round"/>'
+      },
+      extra: {
+        "Geen": '',
+        "Bril": '<g fill="none" stroke="#1d1a1a" stroke-width="4"><rect x="60" y="89" width="34" height="29" rx="9"/><rect x="106" y="89" width="34" height="29" rx="9"/><path d="M94 100h12"/></g>',
+        "Sproeten": '<g fill="#8a4b2a"><circle cx="64" cy="122" r="3"/><circle cx="74" cy="128" r="3"/><circle cx="126" cy="128" r="3"/><circle cx="136" cy="122" r="3"/></g>',
+        "Koptelefoon": '<path d="M40 112V96a60 60 0 01120 0v16" fill="none" stroke="#222" stroke-width="9"/><rect x="30" y="98" width="22" height="38" rx="10" fill="#222"/><rect x="148" y="98" width="22" height="38" rx="10" fill="#222"/>',
+        "Pleister": '<rect x="118" y="124" width="30" height="12" rx="6" fill="#f3d2a2" transform="rotate(-25 133 130)"/>'
+      }
+    };
+    const AV_LABELS = { bg: "Achtergrond", huid: "Huid", vorm: "Gezicht", haar: "Haar", haarkleur: "Haarkleur", ogen: "Ogen", mond: "Mond", extra: "Extra" };
+    const avOptions = k => Array.isArray(AV[k]) ? AV[k] : Object.keys(AV[k]);
 
-function avatarSvg(c) {
-const pick = k => AV[k][avOptions(k)[c[k]] || avOptions(k)[0]];
-const skin = AV.huid[c.huid], hair = AV.haarkleur[c.haarkleur];
-const shade = (shape, color) => `<g fill="${color}">${shape}</g><g fill="url(#d)">${shape}</g>`;
-const face = pick("vorm");
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="d" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a0f05" stop-opacity=".42"/></radialGradient></defs><rect width="200" height="200" fill="${AV.bg[c.bg]}"/><rect width="200" height="200" fill="url(#d)"/>${shade('<path d="M30 200q6-46 70-46t70 46z"/>', "#2f3846")}${shade('<path d="M83 140h34v28q-17 14-34 0z"/>', skin)}<path d="M83 156q17 16 34 0v-10H83z" fill="#3a1505" opacity=".22"/>${shade('<ellipse cx="45" cy="111" rx="11" ry="15"/><ellipse cx="155" cy="111" rx="11" ry="15"/>', skin)}${shade(face, skin)}<g fill="#e4666a" opacity=".2"><ellipse cx="70" cy="125" rx="11" ry="7"/><ellipse cx="130" cy="125" rx="11" ry="7"/></g><path d="M68 89q11-7 23-1M109 88q12-6 23 1" fill="none" stroke="${c.haarkleur === 4 ? "#a9a49a" : hair}" stroke-width="4.5" stroke-linecap="round"/><path d="M102 101q-1 14 6 20q-6 7-16 2" fill="none" stroke="#5a2a14" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><ellipse cx="99" cy="118" rx="3" ry="5" fill="#fff" opacity=".3"/>${pick("ogen")}${pick("mond")}${shade(pick("haar"), hair)}${pick("extra")}</svg>`;
-}
+    function avatarSvg(c) {
+      const pick = k => AV[k][avOptions(k)[c[k]] || avOptions(k)[0]];
+      const skin = AV.huid[c.huid], hair = AV.haarkleur[c.haarkleur];
+      const shade = (shape, color) => `<g fill="${color}">${shape}</g><g fill="url(#d)">${shape}</g>`;
+      const face = pick("vorm");
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="d" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a0f05" stop-opacity=".42"/></radialGradient></defs><rect width="200" height="200" fill="${AV.bg[c.bg]}"/><rect width="200" height="200" fill="url(#d)"/>${shade('<path d="M30 200q6-46 70-46t70 46z"/>', "#2f3846")}${shade('<path d="M83 140h34v28q-17 14-34 0z"/>', skin)}<path d="M83 156q17 16 34 0v-10H83z" fill="#3a1505" opacity=".22"/>${shade('<ellipse cx="45" cy="111" rx="11" ry="15"/><ellipse cx="155" cy="111" rx="11" ry="15"/>', skin)}${shade(face, skin)}<g fill="#e4666a" opacity=".2"><ellipse cx="70" cy="125" rx="11" ry="7"/><ellipse cx="130" cy="125" rx="11" ry="7"/></g><path d="M68 89q11-7 23-1M109 88q12-6 23 1" fill="none" stroke="${c.haarkleur === 4 ? "#a9a49a" : hair}" stroke-width="4.5" stroke-linecap="round"/><path d="M102 101q-1 14 6 20q-6 7-16 2" fill="none" stroke="#5a2a14" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><ellipse cx="99" cy="118" rx="3" ry="5" fill="#fff" opacity=".3"/>${pick("ogen")}${pick("mond")}${shade(pick("haar"), hair)}${pick("extra")}</svg>`;
+    }
 
-document.getElementById("btn-avatar").addEventListener("click", () => {
+    document.getElementById("btn-avatar").addEventListener("click", () => {
 const c = Object.assign({ bg: 0, huid: 1, vorm: 0, haar: 0, haarkleur: 1, ogen: 0, mond: 0, extra: 0 }, currentProfile.avatarConfig);
 const fields = Object.keys(AV_LABELS).map(k => `<div class="field"><label for="av-${k}">${AV_LABELS[k]}</label><select id="av-${k}" data-k="${k}">${avOptions(k).map((o, i) => `<option value="${i}">${Array.isArray(AV[k]) ? "Kleur " + (i + 1) : o}</option>`).join("")}</select></div>`).join("");
 openModal(`<div class="section-head"><h3>Maak je avatar</h3><button type="button" data-close-modal>Sluit</button></div><div id="av-preview" style="width:160px;margin:auto;border-radius:50%;overflow:hidden;line-height:0;"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${fields}</div><div class="row"><button id="av-random" type="button">Verras me</button><button id="av-save" class="primary" type="button">Gebruik als profielfoto</button></div>`, (card) => {
@@ -2481,7 +2481,117 @@ draw();
 });
 });
 
-bindPreferences();
+// --- PLUS: volgen, story-reacties, verjaardag, profiel delen ---
+    const plusStyle = document.createElement("style");
+    plusStyle.textContent = `.bday{border-color:#f5c542!important;box-shadow:0 0 0 4px #f5c542;cursor:pointer}
+    .party{position:fixed;inset:0;z-index:200;background:#111 center/cover;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:40px;color:#fff;font-size:1.6rem;font-weight:700;text-align:center;text-shadow:0 2px 8px #000}
+    .party i{position:absolute;bottom:-80px;font-style:normal;font-size:3rem;animation:rise 6s linear infinite}
+    @keyframes rise{to{transform:translateY(-120vh)}}`;
+    document.head.appendChild(plusStyle);
+
+    const isBday = u => {
+      const [d, m] = String(u?.birthday || "").split(/[-\/.]/).map(Number);
+      const n = new Date(); return d === n.getDate() && m === n.getMonth() + 1;
+    };
+    function party(u) {
+      const el = document.createElement("div"); el.className = "party";
+      if (u.avatarUrl) el.style.backgroundImage = `url("${String(u.avatarUrl).replace(/["\\\n]/g, "")}")`;
+      el.textContent = `Gelukkige verjaardag, ${u.displayName || u.username}!`;
+      for (let i = 0; i < 14; i++) { const b = document.createElement("i"); b.textContent = "🎈"; b.style.left = (i * 7) + "%"; b.style.animationDelay = (Math.random() * 5) + "s"; el.appendChild(b); }
+      el.addEventListener("click", () => el.remove()); document.body.appendChild(el);
+    }
+    function markBday(el, u) {
+      el.classList.toggle("bday", isBday(u));
+      el.onclick = isBday(u) ? () => party(u) : null;
+    }
+
+    async function shareProfile(u) {
+      const url = location.origin + location.pathname + "?u=" + encodeURIComponent(u.username);
+      try {
+        if (navigator.share) await navigator.share({ title: "KADER", text: "@" + u.username + " op KADER", url });
+        else { await navigator.clipboard.writeText(url); alert("Link gekopieerd: " + url); }
+      } catch (e) { if (e.name !== "AbortError") prompt("Kopieer deze link:", url); }
+    }
+    function addButton(parent, label, fn) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+      b.addEventListener("click", () => fn(b)); parent.appendChild(b); return b;
+    }
+
+    const oldRenderProfile = renderProfile;
+    renderProfile = function () { oldRenderProfile(); markBday(document.getElementById("profile-avatar"), currentProfile); };
+    addButton(document.getElementById("btn-edit-profile").parentElement, "Deel profiel", () => shareProfile(currentProfile));
+
+    const oldPreview = openUserProfilePreview;
+    openUserProfilePreview = function (u) {
+      oldPreview(u);
+      markBday(modalCard.querySelector("#preview-av"), u);
+      const row = document.createElement("div"); row.className = "row"; modalCard.appendChild(row);
+      const follows = () => (currentProfile.following || []).includes(u.uid);
+      const fans = allUsersCache.filter(x => (x.following || []).includes(u.uid)).length;
+      addButton(row, follows() ? "Ontvolgen" : `Volgen (${fans})`, async (b) => {
+        const was = follows();
+        await updateDoc(doc(db, "users", currentUser.uid), { following: was ? arrayRemove(u.uid) : arrayUnion(u.uid) });
+        currentProfile.following = was ? currentProfile.following.filter(id => id !== u.uid) : [...(currentProfile.following || []), u.uid];
+        b.textContent = was ? "Volgen" : "Ontvolgen";
+      });
+      addButton(row, "Deel profiel", () => shareProfile(u));
+    };
+
+    const oldStory = openViewStoryModal;
+    openViewStoryModal = function (st) {
+      oldStory(st);
+      const box = document.createElement("div"); box.className = "stack"; modalCard.appendChild(box);
+      const draw = () => {
+        const likes = st.likes || [], mine = likes.includes(currentUser.uid);
+        box.innerHTML = "";
+        addButton(box, `♥ ${likes.length}`, async () => {
+          await updateDoc(doc(db, "stories", st.id), { likes: mine ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+          st.likes = mine ? likes.filter(id => id !== currentUser.uid) : [...likes, currentUser.uid]; draw();
+        }).className = mine ? "primary" : "";
+        (st.comments || []).filter(c => !isUserBlocked(c.uid)).forEach(c => {
+          const p = document.createElement("div"); p.className = "comment-item"; p.textContent = `@${c.username}: ${c.text}`; box.appendChild(p);
+        });
+        const input = document.createElement("input"); input.placeholder = "Schrijf een reactie..."; box.appendChild(input);
+        addButton(box, "Plaats", async () => {
+          const text = input.value.trim(); if (!text) return;
+          if (containsHate(text)) { alert("Deze woorden zijn niet toegestaan."); return; }
+          const c = { uid: currentUser.uid, username: currentProfile.username, text, ts: Date.now() };
+          await updateDoc(doc(db, "stories", st.id), { comments: arrayUnion(c) });
+          st.comments = [...(st.comments || []), c]; draw();
+        });
+      };
+      draw();
+    };
+
+    let plusStarted = false, linkDone = false;
+    const oldBirthdays = checkFriendBirthdays;
+    checkFriendBirthdays = function () {
+      oldBirthdays();
+      const today = new Date().toDateString();
+      allUsersCache.filter(u => (currentProfile.friends || []).includes(u.uid) && isBday(u)).forEach(u => {
+        const key = "kader-bday-" + currentUser.uid + u.uid;
+        if (localStorage.getItem(key) === today) return;
+        localStorage.setItem(key, today);
+        showMsgToast(u.uid, "🎂 " + (u.displayName || u.username), "is vandaag jarig!");
+      });
+      const name = new URLSearchParams(location.search).get("u");
+      const target = !linkDone && allUsersCache.find(u => u.username === name);
+      if (target) { linkDone = true; if (target.uid !== currentUser.uid) openUserProfilePreview(target); }
+      if (plusStarted) return; plusStarted = true;
+      const seenKey = "kader-seen-" + currentUser.uid;
+      const since = Number(localStorage.getItem(seenKey)) || Date.now();
+      localStorage.setItem(seenKey, Date.now());
+      [["stories", "een nieuw verhaal"], ["videos", "een nieuwe Short"]].forEach(([col, what]) => {
+        onSnapshot(collection(db, col), snap => snap.docChanges().forEach(ch => {
+          const d = ch.doc.data(), ms = d.createdAtMs || d.createdAt?.toMillis?.() || 0;
+          if (ch.type !== "added" || ms <= since || !(currentProfile.following || []).includes(d.uid) || !canViewContent(d.uid)) return;
+          showMsgToast(d.uid, "@" + d.username, "plaatste " + what);
+          localStorage.setItem(seenKey, Date.now());
+        }));
+      });
+    };
+
+    bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
 </script>
