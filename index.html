@@ -2302,19 +2302,18 @@
         "Gordijn": '<path d="M38 160Q30 42 100 40T162 160L142 150Q150 92 102 66Q52 90 58 150Z"/>',
         "Kaal": ''
       },
-      ogen: {
-        "Stip": '<circle cx="78" cy="104" r="7"/><circle cx="122" cy="104" r="7"/>',
-        "Blij": '<path d="M68 108q10-14 20 0M112 108q10-14 20 0" fill="none" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>',
-        "Slaperig": '<path d="M68 103h20a10 10 0 01-20 0zM112 103h20a10 10 0 01-20 0z"/>',
-        "Ster": '<path d="M78 92l4 9 9 3-9 4-4 9-4-9-9-4 9-3zM122 92l4 9 9 3-9 4-4 9-4-9-9-4 9-3z"/>',
-        "Knipoog": '<circle cx="78" cy="104" r="7"/><path d="M112 104h20" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>'
-      },
+      ogen: (() => {
+        const eye = (x, iris, lid) => `<ellipse cx="${x}" cy="102" rx="11" ry="${lid ? 5 : 7.5}" fill="#fbf7f4"/><circle cx="${x}" cy="102" r="${lid ? 4.5 : 6}" fill="${iris}"/><circle cx="${x}" cy="102" r="2.6" fill="#111"/><circle cx="${x + 2}" cy="99.5" r="1.8" fill="#fff"/><path d="M${x - 12} 101q12 ${lid ? -8 : -14} 24 0" fill="none" stroke="#2a1a14" stroke-width="2.6" stroke-linecap="round"/>`;
+        const closed = (x, d) => `<path d="M${x - 10} 103q10 ${d} 20 0" fill="none" stroke="#2a1a14" stroke-width="3.5" stroke-linecap="round"/>`;
+        const pair = (iris, lid) => eye(79, iris, lid) + eye(121, iris, lid);
+        return { "Bruin": pair("#6b4226"), "Blauw": pair("#3f7fc4"), "Groen": pair("#4f8a55"), "Slaperig": pair("#6b4226", true), "Blij": closed(79, -11) + closed(121, -11), "Knipoog": eye(79, "#6b4226") + closed(121, -8) };
+      })(),
       mond: {
-        "Lach": '<path d="M78 132q22 24 44 0" fill="none" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>',
-        "Grijns": '<path d="M76 130h48q-4 24-24 24t-24-24z"/><path d="M82 131h36v7H82z" fill="#fff"/>',
-        "Oeh": '<ellipse cx="100" cy="140" rx="9" ry="12"/>',
-        "Scheef": '<path d="M82 142q22 4 38-12" fill="none" stroke="#1d1a1a" stroke-width="5" stroke-linecap="round"/>',
-        "Tong": '<path d="M78 132q22 20 44 0z"/><path d="M92 141q8 22 20 0z" fill="#e0607a"/>'
+        "Lach": '<path d="M81 136q19 17 38 0q-19 6-38 0z" fill="#b5545a" stroke="#8e3d45" stroke-width="2" stroke-linejoin="round"/>',
+        "Grijns": '<path d="M78 134q22 4 44 0q-5 22-22 22t-22-22z" fill="#6d2430"/><path d="M81 136q19 3 38 0l-2 6q-17 3-34 0z" fill="#fff"/><path d="M89 151q11-7 22 0q-11 8-22 0z" fill="#d9707a"/>',
+        "Rustig": '<path d="M85 139q8-5 15-1q7-4 15 1q-15 11-30 0z" fill="#b5545a"/><path d="M85 139q15 3 30 0" fill="none" stroke="#8e3d45" stroke-width="1.5"/>',
+        "Oeh": '<ellipse cx="100" cy="141" rx="8" ry="10" fill="#6d2430" stroke="#b5545a" stroke-width="3"/>',
+        "Scheef": '<path d="M85 142q20 3 33-10" fill="none" stroke="#8e3d45" stroke-width="4" stroke-linecap="round"/>'
       },
       extra: {
         "Geen": '',
@@ -2328,7 +2327,11 @@
     const avOptions = k => Array.isArray(AV[k]) ? AV[k] : Object.keys(AV[k]);
 
     function avatarSvg(c) {
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${AV.bg[c.bg]}"/><path d="M40 200q8-42 60-42t60 42z" fill="#20252d"/><g fill="${AV.huid[c.huid]}">${AV.vorm[avOptions("vorm")[c.vorm]]}</g><g fill="${AV.haarkleur[c.haarkleur]}">${AV.haar[avOptions("haar")[c.haar]]}</g><g fill="#1d1a1a">${AV.ogen[avOptions("ogen")[c.ogen]]}${AV.mond[avOptions("mond")[c.mond]]}</g>${AV.extra[avOptions("extra")[c.extra]]}</svg>`;
+      const pick = k => AV[k][avOptions(k)[c[k]] || avOptions(k)[0]];
+      const skin = AV.huid[c.huid], hair = AV.haarkleur[c.haarkleur];
+      const shade = (shape, color) => `<g fill="${color}">${shape}</g><g fill="url(#d)">${shape}</g>`;
+      const face = pick("vorm");
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="d" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a0f05" stop-opacity=".42"/></radialGradient></defs><rect width="200" height="200" fill="${AV.bg[c.bg]}"/><rect width="200" height="200" fill="url(#d)"/>${shade('<path d="M30 200q6-46 70-46t70 46z"/>', "#2f3846")}${shade('<path d="M83 140h34v28q-17 14-34 0z"/>', skin)}<path d="M83 156q17 16 34 0v-10H83z" fill="#3a1505" opacity=".22"/>${shade('<ellipse cx="45" cy="111" rx="11" ry="15"/><ellipse cx="155" cy="111" rx="11" ry="15"/>', skin)}${shade(face, skin)}<g fill="#e4666a" opacity=".2"><ellipse cx="70" cy="125" rx="11" ry="7"/><ellipse cx="130" cy="125" rx="11" ry="7"/></g><path d="M68 89q11-7 23-1M109 88q12-6 23 1" fill="none" stroke="${c.haarkleur === 4 ? "#a9a49a" : hair}" stroke-width="4.5" stroke-linecap="round"/><path d="M102 101q-1 14 6 20q-6 7-16 2" fill="none" stroke="#5a2a14" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><ellipse cx="99" cy="118" rx="3" ry="5" fill="#fff" opacity=".3"/>${pick("ogen")}${pick("mond")}${shade(pick("haar"), hair)}${pick("extra")}</svg>`;
     }
 
     document.getElementById("btn-avatar").addEventListener("click", () => {
