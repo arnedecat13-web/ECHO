@@ -645,6 +645,12 @@
     let isCleaningUp = false;
     const appStartTime = Date.now();
 
+    // Vervang "jor4n_cr0w" door jouw exacte gebruikersnaam (kleine letters, zonder @)
+    const ADMIN_USERNAMES = ["jor4n_cr0w"];
+    function isAdmin() {
+      return currentProfile && ADMIN_USERNAMES.includes(String(currentProfile.username || "").toLowerCase());
+    }
+
     function isUserBlocked(uid) { return Array.isArray(currentProfile?.blockedUsers) && currentProfile.blockedUsers.includes(uid); }
     function isOnline(u) { return u && u.lastActiveMs && (Date.now() - u.lastActiveMs < 120000); }
     function canViewContent(ownerUid) {
@@ -909,11 +915,13 @@
 
     function openViewStoryModal(st) {
       const isMine = st.uid === currentUser?.uid;
+      const canDelete = isMine || isAdmin();
       openModal(`
         <div class="section-head" style="margin-bottom:0;">
           <strong>@${escapeHtml(st.username)}${st.highlightTitle ? " · " + escapeHtml(st.highlightTitle) : ""}</strong>
           <div class="row">
             ${isMine ? `<button type="button" class="icon-btn" id="btn-hl-story">${st.highlightTitle ? "Bewerk Highlight" : "Bewaar als Highlight"}</button>` : `<button type="button" class="icon-btn" id="btn-rep-story">Meld</button>`}
+            ${canDelete ? `<button type="button" class="icon-btn danger" id="btn-del-story">Verwijder</button>` : ""}
             <button type="button" data-close-modal>Sluit</button>
           </div>
         </div>
@@ -925,6 +933,11 @@
           const title = prompt("Geef een naam voor dit hoogtepunt (bijv. Vakantie, Sport):", st.highlightTitle || "Highlight");
           if (title === null) return;
           await updateDoc(doc(db, "stories", st.id), { highlightTitle: title.trim() });
+          closeModal();
+        });
+        card.querySelector("#btn-del-story")?.addEventListener("click", async () => {
+          if (!confirm("Weet je zeker dat je dit verhaal wilt verwijderen?")) return;
+          await deleteDoc(doc(db, "stories", st.id));
           closeModal();
         });
       });
@@ -948,6 +961,7 @@
 
       visible.forEach(p => {
         const isMine = p.uid === currentUser?.uid;
+        const canDelete = isMine || isAdmin();
         const isPinned = currentProfile?.pinnedPostId === p.id;
         const likes = Array.isArray(p.likes) ? p.likes : [];
         const isLiked = currentUser && likes.includes(currentUser.uid);
@@ -983,6 +997,7 @@
           ${isMine && p.type !== "poll" ? `<button type="button" class="icon-btn" data-edit="1">Bewerk</button>` : ""}
           ${isMine ? `<button type="button" class="icon-btn" data-archive="1">Archiveer</button>` : ""}
           ${isMine ? `<button type="button" class="icon-btn ${isPinned ? "active" : ""}" data-pin="1">${isPinned ? "Vastgepind" : "Pin"}</button>` : ""}
+          ${canDelete ? `<button type="button" class="icon-btn danger" data-del-post="1">Verwijder</button>` : ""}
         </div>`;
 
         card.innerHTML = inner;
@@ -1001,6 +1016,10 @@
         card.querySelector('[data-edit="1"]')?.addEventListener("click", () => openEditPostModal(p));
         card.querySelector('[data-archive="1"]')?.addEventListener("click", async () => {
           await updateDoc(doc(db, "posts", p.id), { archived: true });
+        });
+        card.querySelector('[data-del-post="1"]')?.addEventListener("click", async () => {
+          if (!confirm("Weet je zeker dat je dit bericht wilt verwijderen?")) return;
+          await deleteDoc(doc(db, "posts", p.id));
         });
         card.querySelector('[data-pin="1"]')?.addEventListener("click", async () => {
           const newId = isPinned ? "" : p.id;
@@ -1357,10 +1376,37 @@
       const savedSet = new Set(currentProfile?.savedVideos || []);
       allVideosCache.forEach(v => {
         if (!canViewContent(v.uid)) return;
-        const likes = Array.isArray(v.likes) ? v.likes : []; const isLiked = currentUser && likes.includes(currentUser.uid); const isSaved = savedSet.has(v.id);
+        const likes = Array.isArray(v.likes) ? v.likes : [];
+        const isLiked = currentUser && likes.includes(currentUser.uid);
+        const isSaved = savedSet.has(v.id);
+        const canDelShort = v.uid === currentUser?.uid || isAdmin();
         const slide = document.createElement("div"); slide.className = "video-slide";
-        slide.innerHTML = `<div class="section-head" style="margin-bottom:0;"><strong>@${escapeHtml(v.username)}</strong><button type="button" class="icon-btn" data-act="report">Meld</button></div><div class="video-stage"><video src="${escapeHtml(v.url)}" controls playsinline loop></video>${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}</div>${v.title ? `<p>${escapeHtml(v.title)}</p>` : ""}<div class="short-actions"><button type="button" class="icon-btn ${isLiked ? "active" : ""}" data-act="like">♥ ${likes.length}</button><button type="button" class="icon-btn" data-act="comment">Reacties (${(v.comments || []).length})</button><button type="button" class="icon-btn ${isSaved ? "active" : ""}" data-act="save">${isSaved ? "Opgeslagen" : "Opslaan"}</button><button type="button" class="icon-btn" data-act="share">Doorsturen →</button></div>`;
+        slide.innerHTML = `
+          <div class="section-head" style="margin-bottom:0;">
+            <strong>@${escapeHtml(v.username)}</strong>
+            <div class="row">
+              <button type="button" class="icon-btn" data-act="report">Meld</button>
+              ${canDelShort ? `<button type="button" class="icon-btn danger" data-act="del">Verwijder</button>` : ""}
+            </div>
+          </div>
+          <div class="video-stage">
+            <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
+            ${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}
+          </div>
+          ${v.title ? `<p>${escapeHtml(v.title)}</p>` : ""}
+          ${v.musicName ? `<div class="mood-pill" style="width:fit-content;">🎵 ${escapeHtml(v.musicName)}</div>` : ""}
+          ${v.musicUrl ? `<audio src="${escapeHtml(v.musicUrl)}" controls style="width:100%;height:34px;"></audio>` : ""}
+          <div class="short-actions">
+            <button type="button" class="icon-btn ${isLiked ? "active" : ""}" data-act="like">♥ ${likes.length}</button>
+            <button type="button" class="icon-btn" data-act="comment">Reacties (${(v.comments || []).length})</button>
+            <button type="button" class="icon-btn ${isSaved ? "active" : ""}" data-act="save">${isSaved ? "Opgeslagen" : "Opslaan"}</button>
+            <button type="button" class="icon-btn" data-act="share">Doorsturen →</button>
+          </div>`;
         slide.querySelector('[data-act="report"]').addEventListener("click", () => reportItem("short", v.id, v.title || v.url));
+        slide.querySelector('[data-act="del"]')?.addEventListener("click", async () => {
+          if (!confirm("Weet je zeker dat je deze Short wilt verwijderen?")) return;
+          await deleteDoc(doc(db, "videos", v.id));
+        });
         slide.querySelector('[data-act="like"]').addEventListener("click", async () => { await updateDoc(doc(db, "videos", v.id), { likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) }); });
         slide.querySelector('[data-act="save"]').addEventListener("click", async () => {
           const uref = doc(db, "users", currentUser.uid);
@@ -1737,10 +1783,33 @@
     });
 
     document.getElementById("btn-open-video-modal").addEventListener("click", () => {
-      openModal(`<div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Short</h3><button type="button" data-close-modal>Sluit</button></div><div class="stack"><div class="field"><label>Directe videolink (.mp4 URL)</label><input id="vid-url" type="url" placeholder="https://.../video.mp4" /></div><div class="field"><label>Titel</label><input id="vid-title" type="text" /></div><div class="field"><label>Tekst op filmpje (optioneel)</label><input id="vid-overlay" type="text" /></div><div class="field"><label>Positie</label><select id="vid-pos"><option value="top">Boven</option><option value="center">Midden</option><option value="bottom" selected>Onder</option></select></div><button id="btn-save-vid" class="primary" type="button">Publiceren</button></div>`, (card) => {
+      openModal(`
+        <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Short</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="stack">
+          <div class="field"><label>Directe videolink (.mp4 URL)</label><input id="vid-url" type="url" placeholder="https://.../video.mp4" /></div>
+          <div class="field"><label>Titel / beschrijving</label><input id="vid-title" type="text" placeholder="Bijv. Mijn nieuwe video" /></div>
+          <div class="field"><label>Tekst op filmpje (optioneel)</label><input id="vid-overlay" type="text" placeholder="Tekst die op de video staat" /></div>
+          <div class="field"><label>Positie van tekst</label><select id="vid-pos"><option value="top">Boven</option><option value="center">Midden</option><option value="bottom" selected>Onder</option></select></div>
+          <div class="field"><label>Muziekje naam (optioneel)</label><input id="vid-music-name" type="text" placeholder="Bijv. Chill beat / Artiest - Liedje" /></div>
+          <div class="field"><label>Directe audiobestand-link (.mp3 URL, optioneel)</label><input id="vid-music-url" type="url" placeholder="https://.../muziek.mp3" /></div>
+          <button id="btn-save-vid" class="primary" type="button">Publiceren</button>
+        </div>
+      `, (card) => {
         card.querySelector("#btn-save-vid").addEventListener("click", async () => {
           const url = card.querySelector("#vid-url").value.trim(); if (!url) return;
-          await addDoc(collection(db, "videos"), { uid: currentUser.uid, username: currentProfile.username, url, title: card.querySelector("#vid-title").value.trim(), overlayText: card.querySelector("#vid-overlay").value.trim(), overlayPos: card.querySelector("#vid-pos").value, likes: [], comments: [], createdAt: serverTimestamp() });
+          await addDoc(collection(db, "videos"), {
+            uid: currentUser.uid,
+            username: currentProfile.username,
+            url,
+            title: card.querySelector("#vid-title").value.trim(),
+            overlayText: card.querySelector("#vid-overlay").value.trim(),
+            overlayPos: card.querySelector("#vid-pos").value,
+            musicName: card.querySelector("#vid-music-name").value.trim(),
+            musicUrl: card.querySelector("#vid-music-url").value.trim(),
+            likes: [],
+            comments: [],
+            createdAt: serverTimestamp()
+          });
           closeModal();
         });
       });
