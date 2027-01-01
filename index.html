@@ -233,7 +233,7 @@ border-radius: 0;
 width: 100%;
 height: 100%;
 max-height: none;
-object-fit: cover;
+object-fit: contain;
 display: block;
 }
 .video-overlay-text {
@@ -354,6 +354,9 @@ width: min(94vw, 380px); z-index: 120; background: var(--surface); border: 2px s
 border-radius: 18px; padding: 16px; display: grid; gap: 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.65);
 }
 .rec-active { background: #d94c56 !important; border-color: #d94c56 !important; color: #fff !important; }
+/* staande shorts */
+.video-stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.video-feed { width:100%; max-width:450px; margin:0 auto; }
 </style>
 </head>
 <body>
@@ -2589,6 +2592,78 @@ draw();
           localStorage.setItem(seenKey, Date.now());
         }));
       });
+    };
+
+    // --- FOTOPRET: filters, stickers, wie zag mijn verhaal ---
+    const photoEdits = new WeakMap();
+    const FILTERS = {
+      "Geen filter": null,
+      "Zwart-wit": (r, g, b) => { const v = .3 * r + .59 * g + .11 * b; return [v, v, v]; },
+      "Warm": (r, g, b) => [r * 1.15 + 10, g * 1.03, b * .85],
+      "Koel": (r, g, b) => [r * .85, g, b * 1.18 + 10],
+      "Vintage": (r, g, b) => [r * .6 + g * .35 + 30, r * .25 + g * .65 + 20, b * .6 + 30],
+      "Helder": (r, g, b) => [r * 1.2, g * 1.2, b * 1.2]
+    };
+    async function renderPhoto(file, edit) {
+      const url = URL.createObjectURL(file);
+      const img = new Image(); img.src = url; await img.decode(); URL.revokeObjectURL(url);
+      const c = document.createElement("canvas"), s = Math.min(1, 720 / img.width);
+      c.width = img.width * s; c.height = img.height * s;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height);
+      const f = FILTERS[edit.filter];
+      if (f) {
+        const data = x.getImageData(0, 0, c.width, c.height), p = data.data;
+        for (let i = 0; i < p.length; i += 4) [p[i], p[i + 1], p[i + 2]] = f(p[i], p[i + 1], p[i + 2]);
+        x.putImageData(data, 0, 0);
+      }
+      x.font = Math.round(c.width / 7) + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+      edit.stickers.forEach(k => x.fillText(k.emoji, k.x * c.width, k.y * c.height));
+      return c;
+    }
+    const plainCompress = compressImage;
+    compressImage = async function (file) {
+      const edit = photoEdits.get(file);
+      if (!edit) return plainCompress(file);
+      const c = await renderPhoto(file, edit);
+      return plainCompress(await new Promise(r => c.toBlob(r, "image/jpeg", .9)));
+    };
+
+    modalCard.addEventListener("change", async (e) => {
+      if (!["story-file", "post-file"].includes(e.target.id)) return;
+      modalCard.querySelector("#photo-editor")?.remove();
+      const files = Array.from(e.target.files); if (!files.length) return;
+      const edit = { filter: "Geen filter", stickers: [] };
+      files.forEach(f => photoEdits.set(f, edit));
+      const box = document.createElement("div"); box.id = "photo-editor"; box.className = "stack";
+      box.innerHTML = `<select aria-label="Filter">${Object.keys(FILTERS).map(n => `<option>${n}</option>`).join("")}</select><select aria-label="Sticker">${["😂","😍","🔥","⭐","❤️","🎉","😎","👑"].map(n => `<option>${n}</option>`).join("")}</select><span class="muted">Tik op de foto om de sticker te plaatsen.${files.length > 1 ? " Geldt voor alle foto's." : ""}</span><div></div><button type="button">Stickers wissen</button>`;
+      e.target.closest(".field").after(box);
+      const [filterSel, stickerSel] = box.querySelectorAll("select"), view = box.querySelector("div");
+      const draw = async () => {
+        const c = await renderPhoto(files[0], edit);
+        c.style.cssText = "width:100%;border-radius:10px;cursor:crosshair";
+        c.addEventListener("click", ev => {
+          const r = c.getBoundingClientRect();
+          edit.stickers.push({ emoji: stickerSel.value, x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height });
+          draw();
+        });
+        view.replaceChildren(c);
+      };
+      filterSel.addEventListener("change", () => { edit.filter = filterSel.value; draw(); });
+      box.querySelector("button").addEventListener("click", () => { edit.stickers = []; draw(); });
+      draw();
+    });
+
+    const storyBeforeViews = openViewStoryModal;
+    openViewStoryModal = function (st) {
+      storyBeforeViews(st);
+      if (st.uid !== currentUser.uid) {
+        updateDoc(doc(db, "stories", st.id), { viewers: arrayUnion(currentUser.uid) }).catch(() => {});
+        return;
+      }
+      const names = (st.viewers || []).map(id => allUsersCache.find(u => u.uid === id)).filter(Boolean).map(u => "@" + u.username);
+      const p = document.createElement("p"); p.className = "muted";
+      p.textContent = `👁 Gezien door ${names.length}${names.length ? ": " + names.join(", ") : ""}`;
+      modalCard.appendChild(p);
     };
 
     bindPreferences();
