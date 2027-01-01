@@ -2,7 +2,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
   import {
-    getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
+    initializeFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
     query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, getDocs, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -18,7 +18,55 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app);
+
+  // Gebruik long-polling voor betere verbinding op strenge netwerken/browsers
+  const db = initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true
+  });
+
+  // =========================================
+  // WIT-SCHERM BEVEILIGING (Melding bij blokkade)
+  // =========================================
+  function showBlockBanner(msg) {
+    if (document.getElementById("kader-block-banner") || !document.body) return;
+    const bar = document.createElement("div");
+    bar.id = "kader-block-banner";
+    bar.style.cssText = `
+      position: fixed; inset: 16px 16px auto 16px; z-index: 99999;
+      background: #1f242c; color: #fff; border: 1px solid #d9a43b;
+      border-radius: 12px; padding: 14px 16px; font-family: sans-serif;
+      font-size: 14px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    `;
+    bar.innerHTML = `
+      <strong>Verbinding geblokkeerd</strong><br>
+      ${msg}<br>
+      <button type="button" onclick="location.reload()" style="margin-top:8px;padding:6px 12px;border-radius:8px;border:none;background:#d9a43b;color:#111;font-weight:bold;cursor:pointer;">
+        Opnieuw proberen
+      </button>
+    `;
+    document.body.appendChild(bar);
+  }
+
+  async function checkFirestoreBlocked() {
+    try {
+      await fetch("https://firestore.googleapis.com/", { mode: "no-cors" });
+    } catch (e) {
+      showBlockBanner("Je browser of adblocker houdt de verbinding met KADER tegen. Zet je adblocker even uit voor deze site of open de app in een ander tabblad.");
+    }
+  }
+
+  window.addEventListener("error", (e) => {
+    console.error("KADER fout:", e.message);
+  });
+
+  window.addEventListener("unhandledrejection", (e) => {
+    const txt = String(e.reason || "");
+    if (txt.includes("BLOCKED_BY_CLIENT") || txt.includes("Failed to fetch") || txt.includes("network")) {
+      showBlockBanner("Je adblocker of netwerk blokkeert de server. Zet je adblocker even uit voor deze site.");
+    }
+  });
+
+  checkFirestoreBlocked();
 
   // =========================================
   // ADMIN CONFIGURATIE (Alleen arnouts)
@@ -163,7 +211,6 @@
     const motion = localStorage.getItem("kader-motion") || "normal";
     const st = localStorage.getItem("kader-screentime") || "0";
     html.dataset.theme = theme; html.dataset.accent = accent; html.dataset.size = size; html.dataset.motion = motion;
-    document.getElementById("set-theme")?.setAttribute("value", theme);
     const setThemeEl = document.getElementById("set-theme"); if (setThemeEl) setThemeEl.value = theme;
     const setAccentEl = document.getElementById("set-accent"); if (setAccentEl) setAccentEl.value = accent;
     const setSizeEl = document.getElementById("set-size"); if (setSizeEl) setSizeEl.value = size;
@@ -269,17 +316,17 @@
   function showMsgToast(senderUid, senderName, text) {
     if (isUserBlocked(senderUid)) return;
     toastSenderUid = senderUid;
-    document.getElementById("msg-toast-from").textContent = senderName;
-    document.getElementById("msg-toast-text").textContent = text;
-    const el = document.getElementById("msg-toast"); el.classList.remove("hidden");
+    const fromEl = document.getElementById("msg-toast-from"); if (fromEl) fromEl.textContent = senderName;
+    const textEl = document.getElementById("msg-toast-text"); if (textEl) textEl.textContent = text;
+    const el = document.getElementById("msg-toast"); if (el) el.classList.remove("hidden");
     playMessageTone();
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 5000);
+    toastTimer = setTimeout(() => el?.classList.add("hidden"), 5000);
     sendBrowserNotification(senderName, text, async () => { const s = await getDoc(doc(db, "users", senderUid)); if (s.exists()) { openChat(s.data()); navigate("chats"); } });
   }
 
   document.getElementById("msg-toast")?.addEventListener("click", async () => {
-    document.getElementById("msg-toast").classList.add("hidden");
+    document.getElementById("msg-toast")?.classList.add("hidden");
     if (!toastSenderUid) return;
     const s = await getDoc(doc(db, "users", toastSenderUid)); if (s.exists()) { openChat(s.data()); navigate("chats"); }
   });
@@ -299,9 +346,9 @@
       if (activeChatUid === targetUid) {
         activeChatUid = null; activeChatUser = null; activeChatId = null; activeChatType = null;
         if (unsubChat) { unsubChat(); unsubChat = null; }
-        document.getElementById("active-chat-title").textContent = "Kies een chat";
-        document.getElementById("active-chat-sub").textContent = "";
-        document.getElementById("chat-messages").innerHTML = "";
+        const t = document.getElementById("active-chat-title"); if (t) t.textContent = "Kies een chat";
+        const s = document.getElementById("active-chat-sub"); if (s) s.textContent = "";
+        const m = document.getElementById("chat-messages"); if (m) m.innerHTML = "";
       }
       renderUserSearchResults();
       renderFriends();
@@ -324,9 +371,9 @@
     if (activeChatUid === targetUid) {
       activeChatUid = null; activeChatUser = null; activeChatId = null; activeChatType = null;
       if (unsubChat) { unsubChat(); unsubChat = null; }
-      document.getElementById("active-chat-title").textContent = "Kies een chat";
-      document.getElementById("active-chat-sub").textContent = "";
-      document.getElementById("chat-messages").innerHTML = "";
+      const t = document.getElementById("active-chat-title"); if (t) t.textContent = "Kies een chat";
+      const s = document.getElementById("active-chat-sub"); if (s) s.textContent = "";
+      const m = document.getElementById("chat-messages"); if (m) m.innerHTML = "";
       ["btn-audio-call","btn-video-call","btn-chat-photo","btn-chat-voice","btn-block-chat"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
     }
     renderChatThreads(); renderFriends(); renderUserSearchResults(); renderBlockedUsers();
