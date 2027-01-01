@@ -71,7 +71,7 @@ textarea { resize: vertical; min-height: 84px; }
 .kader-logo { width: 30px; height: 30px; flex-shrink: 0; }
 .kader-logo.lg { width: 42px; height: 42px; }
 
-#auth-view { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
+#auth-view, #kicked-view { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
 .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: grid; gap: 16px; }
 .brand-title { font-size: 1.45rem; letter-spacing: 0.18em; font-weight: 700; }
 .muted { color: var(--muted); font-size: 0.85rem; }
@@ -357,6 +357,17 @@ border-radius: 18px; padding: 16px; display: grid; gap: 14px; box-shadow: 0 14px
 </style>
 </head>
 <body>
+<!-- KICKED VIEW -->
+<section id="kicked-view" class="hidden">
+<div class="auth-card" style="text-align:center;">
+<span class="admin-pill" style="justify-self:center;font-size:0.85rem;padding:4px 12px;">TIJDELIJK GEKICKT</span>
+<h2 id="kicked-title">Je bent tijdelijk uit KADER gezet</h2>
+<p id="kicked-until" class="muted"></p>
+<p id="kicked-reason" class="muted"></p>
+<button id="btn-kicked-logout" type="button">Uitloggen</button>
+</div>
+</section>
+
 <!-- AUTH VIEW -->
 <section id="auth-view">
 <div class="auth-card">
@@ -751,9 +762,81 @@ let isBgDimmed = false;
 let isCleaningUp = false;
 const appStartTime = Date.now();
 
-const ADMIN_USERNAMES = ["jor4n_cr0w", "arnouts"];
+// --- ALLEEN ARNOUTS IS ADMIN ---
+const ADMIN_USERNAMES = ["arnouts"];
 function isAdmin() {
 return currentProfile && ADMIN_USERNAMES.includes(String(currentProfile.username || "").toLowerCase());
+}
+
+function isUserKicked(u) {
+return !!(u && u.kickedUntil && Number(u.kickedUntil) > Date.now());
+}
+
+function formatKickRemaining(untilMs) {
+const d = new Date(Number(untilMs));
+return d.toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" }) + " om " +
+d.toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
+}
+
+function checkKickStatus() {
+const kickedView = document.getElementById("kicked-view");
+const appView = document.getElementById("app-view");
+if (!currentUser || !currentProfile) return false;
+if (!isAdmin() && isUserKicked(currentProfile)) {
+document.getElementById("kicked-until").textContent = "Je hebt weer toegang op: " + formatKickRemaining(currentProfile.kickedUntil);
+document.getElementById("kicked-reason").textContent = currentProfile.kickedReason ? ("Reden: " + currentProfile.kickedReason) : "";
+appView.classList.add("hidden");
+kickedView.classList.remove("hidden");
+return true;
+}
+kickedView.classList.add("hidden");
+return false;
+}
+
+document.getElementById("btn-kicked-logout").addEventListener("click", async () => {
+await signOut(auth);
+location.reload();
+});
+
+function openKickModal(u) {
+if (!isAdmin() || !u || u.uid === currentUser?.uid) return;
+const currentlyKicked = isUserKicked(u);
+openModal(`
+<div class="section-head" style="margin-bottom:0;">
+<h3>Beheer @${escapeHtml(u.username)}</h3>
+<button type="button" data-close-modal>Sluit</button>
+</div>
+<div class="stack">
+${currentlyKicked ? `<p class="error-msg">Momenteel gekickt tot: ${formatKickRemaining(u.kickedUntil)}</p><button id="btn-unkick-user" class="primary" type="button">Kick opheffen (direct terug toelaten)</button>` : ""}
+<div class="field"><label>Aantal</label><input id="kick-amount" type="number" min="1" value="10" /></div>
+<div class="field">
+<label>Eenheid</label>
+<select id="kick-unit">
+<option value="minutes">Minuten</option>
+<option value="hours">Uren</option>
+<option value="days">Dagen</option>
+</select>
+</div>
+<div class="field"><label>Reden (optioneel)</label><input id="kick-reason" type="text" placeholder="Bijv. pesten of spam" /></div>
+<button id="btn-confirm-kick" class="danger" type="button">Kick gebruiker</button>
+</div>
+`, (card) => {
+card.querySelector("#btn-unkick-user")?.addEventListener("click", async () => {
+await setDoc(doc(db, "users", u.uid), { kickedUntil: 0, kickedReason: "" }, { merge: true });
+closeModal();
+alert(`Kick voor @${u.username} is opgeheven.`);
+});
+card.querySelector("#btn-confirm-kick").addEventListener("click", async () => {
+const amt = Math.max(1, parseInt(card.querySelector("#kick-amount").value, 10) || 1);
+const unit = card.querySelector("#kick-unit").value;
+const reason = card.querySelector("#kick-reason").value.trim();
+const mult = unit === "days" ? 86400000 : unit === "hours" ? 3600000 : 60000;
+const kickedUntil = Date.now() + amt * mult;
+await setDoc(doc(db, "users", u.uid), { kickedUntil, kickedReason: reason }, { merge: true });
+closeModal();
+alert(`@${u.username} is gekickt tot ${formatKickRemaining(kickedUntil)}.`);
+});
+});
 }
 
 function isUserBlocked(uid) { return Array.isArray(currentProfile?.blockedUsers) && currentProfile.blockedUsers.includes(uid); }
@@ -825,7 +908,7 @@ document.getElementById("set-screentime").addEventListener("change", (e) => { lo
 document.getElementById("set-privacy").addEventListener("change", async (e) => {
 if (!currentUser) return;
 const isPrivate = e.target.value === "private";
-await updateDoc(doc(db, "users", currentUser.uid), { isPrivate });
+await setDoc(doc(db, "users", currentUser.uid), { isPrivate }, { merge: true });
 currentProfile.isPrivate = isPrivate;
 });
 }
@@ -936,7 +1019,7 @@ alert("Bedankt voor je melding.");
 async function blockUser(targetUid, targetName) {
 if (!targetUid || targetUid === currentUser.uid) return;
 if (!confirm(`Weet je zeker dat je ${targetName || "deze gebruiker"} wilt blokkeren?`)) return;
-await updateDoc(doc(db, "users", currentUser.uid), { blockedUsers: arrayUnion(targetUid), friends: arrayRemove(targetUid) });
+await setDoc(doc(db, "users", currentUser.uid), { blockedUsers: arrayUnion(targetUid), friends: arrayRemove(targetUid) }, { merge: true });
 await updateDoc(doc(db, "users", targetUid), { friends: arrayRemove(currentUser.uid) }).catch(() => {});
 currentProfile.blockedUsers = Array.from(new Set([...(currentProfile.blockedUsers || []), targetUid]));
 currentProfile.friends = (currentProfile.friends || []).filter(id => id !== targetUid);
@@ -953,7 +1036,7 @@ alert("Gebruiker geblokkeerd.");
 }
 
 async function unblockUser(targetUid) {
-await updateDoc(doc(db, "users", currentUser.uid), { blockedUsers: arrayRemove(targetUid) });
+await setDoc(doc(db, "users", currentUser.uid), { blockedUsers: arrayRemove(targetUid) }, { merge: true });
 currentProfile.blockedUsers = (currentProfile.blockedUsers || []).filter(id => id !== targetUid);
 renderBlockedUsers(); renderUserSearchResults();
 alert("Gebruiker gedeblokkeerd!");
@@ -1129,7 +1212,7 @@ await deleteDoc(doc(db, "posts", p.id));
 });
 card.querySelector('[data-pin="1"]')?.addEventListener("click", async () => {
 const newId = isPinned ? "" : p.id;
-await updateDoc(doc(db, "users", currentUser.uid), { pinnedPostId: newId });
+await setDoc(doc(db, "users", currentUser.uid), { pinnedPostId: newId }, { merge: true });
 currentProfile.pinnedPostId = newId;
 renderFeed(); if (currentRoute === "profile") renderProfile();
 });
@@ -1366,7 +1449,7 @@ try {
 const snap = await getDocs(query(collection(db, "users"), where("username", "==", username)));
 if (!snap.empty) { errEl.textContent = "Deze gebruikersnaam is al in gebruik."; return; }
 const cred = await createUserWithEmailAndPassword(auth, toEmail(username), password);
-await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, displayName, username, bio: "", interests: [], avatarUrl: "", badge: "", birthday: "", pinnedPostId: "", isPrivate: false, bannerPreset: "default", friends: [], savedVideos: [], blockedUsers: [], lastActiveMs: Date.now(), createdAt: serverTimestamp() });
+await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, displayName, username, bio: "", interests: [], avatarUrl: "", badge: "", birthday: "", pinnedPostId: "", isPrivate: false, bannerPreset: "default", friends: [], savedVideos: [], blockedUsers: [], kickedUntil: 0, kickedReason: "", lastActiveMs: Date.now(), createdAt: serverTimestamp() });
 } catch (err) { errEl.textContent = "Fout bij registreren: " + (err.message || err.code); }
 });
 
@@ -1380,18 +1463,26 @@ catch (err) { errEl.textContent = "Gebruikersnaam of wachtwoord klopt niet."; }
 });
 
 onAuthStateChanged(auth, async (user) => {
-if (!user) { currentUser = null; currentProfile = null; authView.classList.remove("hidden"); appView.classList.add("hidden"); return; }
+if (!user) { currentUser = null; currentProfile = null; authView.classList.remove("hidden"); appView.classList.add("hidden"); document.getElementById("kicked-view").classList.add("hidden"); return; }
 currentUser = user;
 const snap = await getDoc(doc(db, "users", user.uid));
-currentProfile = snap.exists() ? snap.data() : { uid: user.uid, username: user.email.split("@")[0], displayName: user.email.split("@")[0], friends: [], savedVideos: [], blockedUsers: [] };
-["savedVideos","blockedUsers","friends"].forEach(k => { if (!currentProfile[k]) currentProfile[k] = []; });
+currentProfile = snap.exists() ? snap.data() : { uid: user.uid, username: user.email.split("@")[0], displayName: user.email.split("@")[0], bio: "", interests: [], avatarUrl: "", badge: "", birthday: "", pinnedPostId: "", isPrivate: false, bannerPreset: "default", friends: [], savedVideos: [], blockedUsers: [], kickedUntil: 0, kickedReason: "", lastActiveMs: Date.now() };
+if (!snap.exists()) {
+await setDoc(doc(db, "users", user.uid), currentProfile, { merge: true }).catch(() => {});
+}
+["savedVideos","blockedUsers","friends"].forEach(k => { if (!Array.isArray(currentProfile[k])) currentProfile[k] = []; });
 if (!currentProfile.bannerPreset) currentProfile.bannerPreset = "default";
 document.getElementById("current-user-pill").textContent = "@" + currentProfile.username;
 document.getElementById("admin-badge").classList.toggle("hidden", !isAdmin());
-authView.classList.add("hidden"); appView.classList.remove("hidden");
+authView.classList.add("hidden");
+if (checkKickStatus()) {
+subscribeAll();
+return;
+}
+appView.classList.remove("hidden");
 loadPreferences();
-updateDoc(doc(db, "users", user.uid), { lastActiveMs: Date.now() }).catch(() => {});
-setInterval(() => { if (currentUser) updateDoc(doc(db, "users", currentUser.uid), { lastActiveMs: Date.now() }).catch(() => {}); }, 60000);
+setDoc(doc(db, "users", user.uid), { lastActiveMs: Date.now() }, { merge: true }).catch(() => {});
+setInterval(() => { if (currentUser) setDoc(doc(db, "users", currentUser.uid), { lastActiveMs: Date.now() }, { merge: true }).catch(() => {}); }, 60000);
 subscribeAll();
 navigate(currentRoute);
 updateNotifStatus();
@@ -1418,6 +1509,10 @@ const me = allUsersCache.find(u => u.uid === currentUser?.uid);
 if (me) {
 currentProfile = Object.assign(currentProfile || {}, me);
 ["savedVideos","blockedUsers","friends"].forEach(k => { if (!Array.isArray(currentProfile[k])) currentProfile[k] = []; });
+if (checkKickStatus()) return;
+if (document.getElementById("app-view").classList.contains("hidden") && currentUser) {
+document.getElementById("app-view").classList.remove("hidden");
+}
 }
 checkFriendBirthdays();
 if (currentRoute === "friends") { renderUserSearchResults(); renderFriends(); }
@@ -1472,8 +1567,8 @@ const row = document.createElement("div"); row.className = "user-result-card"; r
 row.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><strong>${escapeHtml(req.fromName || req.fromUsername)}</strong><div class="muted">@${escapeHtml(req.fromUsername || "")} wil vrienden worden</div></div></div><div class="row"><button type="button" class="primary" style="min-height:36px;padding:6px 12px;" data-req="accept">Accepteren</button><button type="button" style="min-height:36px;padding:6px 12px;" data-req="decline">Weigeren</button></div>`;
 setAvatarBox(row.querySelector('[data-av="1"]'), req.fromName || req.fromUsername, req.fromAvatar || "");
 row.querySelector('[data-req="accept"]').addEventListener("click", async () => {
-await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(req.fromUid) });
-await updateDoc(doc(db, "users", req.fromUid), { friends: arrayUnion(currentUser.uid) });
+await setDoc(doc(db, "users", currentUser.uid), { friends: arrayUnion(req.fromUid) }, { merge: true });
+await setDoc(doc(db, "users", req.fromUid), { friends: arrayUnion(currentUser.uid) }, { merge: true });
 await deleteDoc(doc(db, "friendRequests", req.id));
 currentProfile.friends = Array.from(new Set([...(currentProfile.friends || []), req.fromUid]));
 renderFriends(); renderUserSearchResults(); checkFriendBirthdays();
@@ -1548,10 +1643,10 @@ await updateDoc(doc(db, "videos", v.id), { likes: isLiked ? arrayRemove(currentU
 slide.querySelector('[data-act="save"]').addEventListener("click", async () => {
 const uref = doc(db, "users", currentUser.uid);
 if (isSaved) {
-await updateDoc(uref, { savedVideos: arrayRemove(v.id) });
+await setDoc(uref, { savedVideos: arrayRemove(v.id) }, { merge: true });
 currentProfile.savedVideos = currentProfile.savedVideos.filter(id => id !== v.id);
 } else {
-await updateDoc(uref, { savedVideos: arrayUnion(v.id) });
+await setDoc(uref, { savedVideos: arrayUnion(v.id) }, { merge: true });
 currentProfile.savedVideos = Array.from(new Set([...currentProfile.savedVideos, v.id]));
 }
 renderShortsFeed();
@@ -1634,8 +1729,9 @@ if (!filtered.length) { container.innerHTML = `<p class="muted">Geen gebruikers 
 filtered.forEach(u => {
 const isFriend = (currentProfile.friends || []).includes(u.uid); const isSent = outgoingRequestsCache.some(r => r.toUid === u.uid);
 const dot = isOnline(u) ? `<span class="online-dot"></span>` : `<span class="offline-dot"></span>`;
+const kickedTag = (isAdmin() && isUserKicked(u)) ? `<span class="admin-pill" style="margin-left:6px;">GEKICKT</span>` : "";
 const btn = document.createElement("button"); btn.type = "button"; btn.className = "user-result-card";
-btn.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><div><strong>${escapeHtml(u.displayName || u.username)}</strong>${dot}</div><div class="muted">@${escapeHtml(u.username)}</div></div></div><span class="muted" style="font-size:0.82rem;">${isFriend ? "Vriend ✓" : isSent ? "Verzoek verstuurd" : "Bekijk profiel"}</span>`;
+btn.innerHTML = `<div class="row-nowrap"><div class="avatar" data-av="1"></div><div><div><strong>${escapeHtml(u.displayName || u.username)}</strong>${dot}${kickedTag}</div><div class="muted">@${escapeHtml(u.username)}</div></div></div><span class="muted" style="font-size:0.82rem;">${isFriend ? "Vriend ✓" : isSent ? "Verzoek verstuurd" : "Bekijk profiel"}</span>`;
 setAvatarBox(btn.querySelector('[data-av="1"]'), u.displayName || u.username, u.avatarUrl);
 btn.addEventListener("click", () => openUserProfilePreview(u)); container.appendChild(btn);
 });
@@ -1645,6 +1741,7 @@ function openUserProfilePreview(u) {
 const isFriend = (currentProfile.friends || []).includes(u.uid); const isSent = outgoingRequestsCache.some(r => r.toUid === u.uid);
 const bannerBg = BANNER_PRESETS[u.bannerPreset || "default"] || BANNER_PRESETS.default;
 const tagsHtml = (u.interests || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+const kickBtnHtml = isAdmin() ? `<button id="btn-prev-kick" class="danger" type="button">${isUserKicked(u) ? "Beheer kick" : "Kick"}</button>` : "";
 openModal(`
 <div class="section-head" style="margin-bottom:0;"><h3>Profiel bekijken</h3><button type="button" data-close-modal>Sluit</button></div>
 <div style="height:90px;border-radius:12px;background:${bannerBg};margin-bottom:-44px;"></div>
@@ -1654,6 +1751,7 @@ ${u.birthday ? `<div class="muted">🎂 Verjaardag: ${escapeHtml(u.birthday)}</d
 ${tagsHtml ? `<div class="tag-list">${tagsHtml}</div>` : ""}
 <div class="row">
 ${isFriend ? `<button id="btn-prev-chat" class="primary" type="button" style="flex:1;">Stuur bericht</button>` : isSent ? `<button type="button" style="flex:1;" disabled>Verzoek verstuurd</button>` : `<button id="btn-prev-req" class="primary" type="button" style="flex:1;">Vriendschapsverzoek sturen</button>`}
+${kickBtnHtml}
 <button id="btn-prev-block" class="danger" type="button">Blokkeer</button>
 </div>
 `, (card) => {
@@ -1664,6 +1762,7 @@ await addDoc(collection(db, "friendRequests"), { fromUid: currentUser.uid, fromU
 await addDoc(collection(db, "notifications"), { toUid: u.uid, fromUid: currentUser.uid, fromName: currentProfile.displayName || currentProfile.username, text: "Stuurde je een vriendschapsverzoek", createdAt: serverTimestamp() });
 closeModal(); alert("Vriendschapsverzoek verstuurd!");
 });
+card.querySelector("#btn-prev-kick")?.addEventListener("click", () => { closeModal(); openKickModal(u); });
 card.querySelector("#btn-prev-block")?.addEventListener("click", () => { closeModal(); blockUser(u.uid, u.displayName || u.username); });
 });
 }
@@ -2168,7 +2267,7 @@ saveBtn.disabled = false;
 
 // --- PROFIEL ---
 document.getElementById("btn-unpin-post").addEventListener("click", async () => {
-await updateDoc(doc(db, "users", currentUser.uid), { pinnedPostId: "" });
+await setDoc(doc(db, "users", currentUser.uid), { pinnedPostId: "" }, { merge: true });
 currentProfile.pinnedPostId = ""; renderProfile(); renderFeed();
 });
 
@@ -2218,7 +2317,7 @@ if (!saved.length) { el.innerHTML = `<p class="muted">Je hebt nog geen Shorts op
 saved.forEach(v => {
 const card = document.createElement("div"); card.className = "saved-card";
 card.innerHTML = `<video src="${escapeHtml(v.url)}" class="${escapeHtml(v.filter || "filter-none")}" controls playsinline></video><div style="font-size:0.86rem;"><strong>@${escapeHtml(v.username)}</strong>${v.title ? " — " + escapeHtml(v.title) : ""}</div><button type="button" class="icon-btn" data-unsave="1">Verwijderen</button>`;
-card.querySelector('[data-unsave="1"]').addEventListener("click", async () => { await updateDoc(doc(db, "users", currentUser.uid), { savedVideos: arrayRemove(v.id) }); currentProfile.savedVideos = currentProfile.savedVideos.filter(id => id !== v.id); renderSavedShorts(); renderShortsFeed(); });
+card.querySelector('[data-unsave="1"]').addEventListener("click", async () => { await setDoc(doc(db, "users", currentUser.uid), { savedVideos: arrayRemove(v.id) }, { merge: true }); currentProfile.savedVideos = currentProfile.savedVideos.filter(id => id !== v.id); renderSavedShorts(); renderShortsFeed(); });
 el.appendChild(card);
 });
 }
@@ -2272,7 +2371,17 @@ let avatarUrl = currentProfile.avatarUrl || "";
 if (file) {
 avatarUrl = await compressImage(file);
 }
-await updateDoc(doc(db, "users", currentUser.uid), { displayName, bio, interests, birthday, badge, bannerPreset, avatarUrl });
+await setDoc(doc(db, "users", currentUser.uid), {
+uid: currentUser.uid,
+username: currentProfile.username,
+displayName,
+bio,
+interests,
+birthday,
+badge,
+bannerPreset,
+avatarUrl
+}, { merge: true });
 currentProfile = Object.assign(currentProfile, { displayName, bio, interests, birthday, badge, bannerPreset, avatarUrl });
 closeModal(); renderProfile(); checkFriendBirthdays();
 } catch (err) {
@@ -2364,7 +2473,7 @@ card.querySelectorAll("[data-k]").forEach(s => s.addEventListener("change", () =
 card.querySelector("#av-random").addEventListener("click", () => { Object.keys(AV_LABELS).forEach(k => c[k] = Math.floor(Math.random() * avOptions(k).length)); draw(); });
 card.querySelector("#av-save").addEventListener("click", async () => {
 const avatarUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSvg(c));
-await updateDoc(doc(db, "users", currentUser.uid), { avatarUrl, avatarConfig: c });
+await setDoc(doc(db, "users", currentUser.uid), { avatarUrl, avatarConfig: c }, { merge: true });
 Object.assign(currentProfile, { avatarUrl, avatarConfig: c });
 closeModal(); renderProfile();
 });
