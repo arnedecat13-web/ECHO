@@ -203,6 +203,21 @@
     .video-overlay-text.pos-top { top: 14px; }
     .video-overlay-text.pos-center { top: 50%; transform: translateY(-50%); }
     .video-overlay-text.pos-bottom { bottom: 52px; }
+
+    /* Short Video Editor (Galerij + Filters) */
+    .editor-preview-wrap {
+      position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden;
+      display: grid; place-items: center; max-height: 40dvh;
+    }
+    .editor-preview-wrap video { width: 100%; max-height: 40dvh; object-fit: contain; }
+    .filter-none { filter: none; }
+    .filter-bw { filter: grayscale(100%); }
+    .filter-warm { filter: sepia(35%) saturate(140%); }
+    .filter-cool { filter: hue-rotate(180deg) saturate(85%) brightness(1.05); }
+    .filter-bright { filter: brightness(1.25) contrast(1.1); }
+    .upload-bar { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .upload-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease; }
+
     .short-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .comment-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
@@ -336,7 +351,7 @@
         <div class="section-head">
           <div>
             <h2>Shorts</h2>
-            <p class="muted">Like, reageer, bewaar, meld of stuur door.</p>
+            <p class="muted">Upload uit je galerij, bewerk, like, reageer, bewaar of stuur door.</p>
           </div>
           <button id="btn-open-video-modal" class="primary" type="button">+ Short</button>
         </div>
@@ -559,6 +574,9 @@
       getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
       query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, getDocs, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA8MV75nzuJXoL-kXD5IK06_lR0cRgrmXY",
@@ -573,6 +591,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
 
     const RTC_CONFIG = {
       iceTransportPolicy: "all",
@@ -1393,7 +1412,7 @@
             </div>
           </div>
           <div class="video-stage">
-            <video src="${escapeHtml(v.url)}" controls playsinline loop></video>
+            <video src="${escapeHtml(v.url)}" class="${escapeHtml(v.filter || "filter-none")}" controls playsinline loop></video>
             ${v.overlayText ? `<div class="video-overlay-text pos-${escapeHtml(v.overlayPos || "bottom")}">${escapeHtml(v.overlayText)}</div>` : ""}
           </div>
           ${v.title ? `<p>${escapeHtml(v.title)}</p>` : ""}
@@ -1405,6 +1424,16 @@
             <button type="button" class="icon-btn ${isSaved ? "active" : ""}" data-act="save">${isSaved ? "Opgeslagen" : "Opslaan"}</button>
             <button type="button" class="icon-btn" data-act="share">Doorsturen →</button>
           </div>`;
+
+        const vidEl = slide.querySelector("video");
+        if (v.trimEnd && v.trimEnd > (v.trimStart || 0)) {
+          vidEl.addEventListener("timeupdate", () => {
+            const s = v.trimStart || 0;
+            const e = v.trimEnd;
+            if (vidEl.currentTime < s || vidEl.currentTime > e) vidEl.currentTime = s;
+          });
+        }
+
         slide.querySelector('[data-act="report"]').addEventListener("click", () => reportItem("short", v.id, v.title || v.url));
         slide.querySelector('[data-act="del"]')?.addEventListener("click", async () => {
           if (!confirm("Weet je zeker dat je deze Short wilt verwijderen?")) return;
@@ -1799,33 +1828,185 @@
 
     document.getElementById("btn-open-video-modal").addEventListener("click", () => {
       openModal(`
-        <div class="section-head" style="margin-bottom:0;"><h3>Nieuwe Short</h3><button type="button" data-close-modal>Sluit</button></div>
+        <div class="section-head" style="margin-bottom:0;">
+          <h3>Short maken &amp; bewerken</h3>
+          <button type="button" data-close-modal>Sluit</button>
+        </div>
         <div class="stack">
-          <div class="field"><label>Directe videolink (.mp4 URL)</label><input id="vid-url" type="url" placeholder="https://.../video.mp4" /></div>
-          <div class="field"><label>Titel / beschrijving</label><input id="vid-title" type="text" placeholder="Bijv. Mijn nieuwe video" /></div>
-          <div class="field"><label>Tekst op filmpje (optioneel)</label><input id="vid-overlay" type="text" placeholder="Tekst die op de video staat" /></div>
-          <div class="field"><label>Positie van tekst</label><select id="vid-pos"><option value="top">Boven</option><option value="center">Midden</option><option value="bottom" selected>Onder</option></select></div>
-          <div class="field"><label>Muziekje naam (optioneel)</label><input id="vid-music-name" type="text" placeholder="Bijv. Chill beat / Artiest - Liedje" /></div>
-          <div class="field"><label>Directe audiobestand-link (.mp3 URL, optioneel)</label><input id="vid-music-url" type="url" placeholder="https://.../muziek.mp3" /></div>
-          <button id="btn-save-vid" class="primary" type="button">Publiceren</button>
+          <div class="field">
+            <label>1. Kies video uit je galerij</label>
+            <input id="vid-file" type="file" accept="video/*" />
+          </div>
+
+          <div id="vid-editor" class="stack hidden">
+            <div class="editor-preview-wrap">
+              <video id="vid-preview" playsinline muted loop controls></video>
+              <div id="vid-live-overlay" class="video-overlay-text pos-bottom hidden"></div>
+            </div>
+
+            <div class="row" style="justify-content:space-between;">
+              <div class="field" style="flex:1;">
+                <label>Begin (sec)</label>
+                <input id="vid-trim-start" type="number" min="0" step="0.5" value="0" />
+              </div>
+              <div class="field" style="flex:1;">
+                <label>Einde (sec)</label>
+                <input id="vid-trim-end" type="number" min="1" step="0.5" value="15" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Filter</label>
+              <select id="vid-filter">
+                <option value="filter-none">Normaal</option>
+                <option value="filter-bw">Zwart-wit</option>
+                <option value="filter-warm">Warm</option>
+                <option value="filter-cool">Koel</option>
+                <option value="filter-bright">Helder</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Tekst op filmpje (optioneel)</label>
+              <input id="vid-overlay" type="text" placeholder="Typ tekst voor op de video..." />
+            </div>
+
+            <div class="field">
+              <label>Positie van tekst</label>
+              <select id="vid-pos">
+                <option value="top">Boven</option>
+                <option value="center">Midden</option>
+                <option value="bottom" selected>Onder</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Titel / beschrijving</label>
+              <input id="vid-title" type="text" placeholder="Bijv. Mijn nieuwe video" />
+            </div>
+
+            <div class="field">
+              <label>Muziekje naam (optioneel)</label>
+              <input id="vid-music-name" type="text" placeholder="Bijv. Chill beat" />
+            </div>
+
+            <div id="vid-progress-wrap" class="stack hidden">
+              <div class="upload-bar"><div id="vid-progress-fill" class="upload-bar-fill"></div></div>
+              <span id="vid-progress-text" class="muted">Uploaden: 0%</span>
+            </div>
+
+            <div id="vid-err" class="error-msg"></div>
+            <button id="btn-save-vid" class="primary" type="button">Uploaden &amp; Publiceren</button>
+          </div>
         </div>
       `, (card) => {
-        card.querySelector("#btn-save-vid").addEventListener("click", async () => {
-          const url = card.querySelector("#vid-url").value.trim(); if (!url) return;
-          await addDoc(collection(db, "videos"), {
-            uid: currentUser.uid,
-            username: currentProfile.username,
-            url,
-            title: card.querySelector("#vid-title").value.trim(),
-            overlayText: card.querySelector("#vid-overlay").value.trim(),
-            overlayPos: card.querySelector("#vid-pos").value,
-            musicName: card.querySelector("#vid-music-name").value.trim(),
-            musicUrl: card.querySelector("#vid-music-url").value.trim(),
-            likes: [],
-            comments: [],
-            createdAt: serverTimestamp()
-          });
-          closeModal();
+        const fileInput = card.querySelector("#vid-file");
+        const editor = card.querySelector("#vid-editor");
+        const preview = card.querySelector("#vid-preview");
+        const liveOverlay = card.querySelector("#vid-live-overlay");
+        const filterSel = card.querySelector("#vid-filter");
+        const overlayInput = card.querySelector("#vid-overlay");
+        const posSel = card.querySelector("#vid-pos");
+        const startInput = card.querySelector("#vid-trim-start");
+        const endInput = card.querySelector("#vid-trim-end");
+        const errEl = card.querySelector("#vid-err");
+        const saveBtn = card.querySelector("#btn-save-vid");
+
+        let selectedFile = null;
+        let previewObjectUrl = null;
+
+        function updateOverlay() {
+          const txt = overlayInput.value.trim();
+          liveOverlay.textContent = txt;
+          liveOverlay.className = `video-overlay-text pos-${posSel.value}${txt ? "" : " hidden"}`;
+        }
+
+        overlayInput.addEventListener("input", updateOverlay);
+        posSel.addEventListener("change", updateOverlay);
+        filterSel.addEventListener("change", () => {
+          preview.className = filterSel.value;
+        });
+
+        fileInput.addEventListener("change", () => {
+          errEl.textContent = "";
+          const f = fileInput.files[0];
+          if (!f) { editor.classList.add("hidden"); return; }
+          if (f.size > 50 * 1024 * 1024) {
+            errEl.textContent = "Video is te groot (max. 50 MB).";
+            return;
+          }
+          selectedFile = f;
+          if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = URL.createObjectURL(f);
+          preview.src = previewObjectUrl;
+          preview.onloadedmetadata = () => {
+            const dur = Math.floor(preview.duration * 2) / 2;
+            startInput.value = 0;
+            endInput.value = Math.min(dur || 15, 60);
+            endInput.max = dur || 60;
+            startInput.max = Math.max(0, (dur || 60) - 0.5);
+            preview.play().catch(() => {});
+          };
+          editor.classList.remove("hidden");
+        });
+
+        preview.addEventListener("timeupdate", () => {
+          const s = parseFloat(startInput.value) || 0;
+          const e = parseFloat(endInput.value) || preview.duration;
+          if (preview.currentTime < s || preview.currentTime > e) {
+            preview.currentTime = s;
+          }
+        });
+
+        saveBtn.addEventListener("click", async () => {
+          if (!selectedFile) return;
+          errEl.textContent = "";
+          saveBtn.disabled = true;
+          const progWrap = card.querySelector("#vid-progress-wrap");
+          const progFill = card.querySelector("#vid-progress-fill");
+          const progText = card.querySelector("#vid-progress-text");
+          progWrap.classList.remove("hidden");
+
+          try {
+            const safeName = `${Date.now()}_${selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            const sRef = storageRef(storage, `shorts/${currentUser.uid}/${safeName}`);
+            const task = uploadBytesResumable(sRef, selectedFile);
+
+            const downloadUrl = await new Promise((resolve, reject) => {
+              task.on("state_changed",
+                (snap) => {
+                  const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+                  progFill.style.width = pct + "%";
+                  progText.textContent = `Uploaden: ${pct}%`;
+                },
+                (err) => reject(err),
+                async () => resolve(await getDownloadURL(task.snapshot.ref))
+              );
+            });
+
+            await addDoc(collection(db, "videos"), {
+              uid: currentUser.uid,
+              username: currentProfile.username,
+              url: downloadUrl,
+              title: card.querySelector("#vid-title").value.trim(),
+              overlayText: overlayInput.value.trim(),
+              overlayPos: posSel.value,
+              filter: filterSel.value,
+              trimStart: parseFloat(startInput.value) || 0,
+              trimEnd: parseFloat(endInput.value) || 0,
+              musicName: card.querySelector("#vid-music-name").value.trim(),
+              musicUrl: "",
+              likes: [],
+              comments: [],
+              createdAt: serverTimestamp()
+            });
+
+            if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+            closeModal();
+          } catch (err) {
+            errEl.textContent = "Uploaden mislukt. Controleer of Firebase Storage aanstaat.";
+            saveBtn.disabled = false;
+          }
         });
       });
     });
@@ -1881,7 +2062,7 @@
       if (!saved.length) { el.innerHTML = `<p class="muted">Je hebt nog geen Shorts opgeslagen.</p>`; return; }
       saved.forEach(v => {
         const card = document.createElement("div"); card.className = "saved-card";
-        card.innerHTML = `<video src="${escapeHtml(v.url)}" controls playsinline></video><div style="font-size:0.86rem;"><strong>@${escapeHtml(v.username)}</strong>${v.title ? " — " + escapeHtml(v.title) : ""}</div><button type="button" class="icon-btn" data-unsave="1">Verwijderen</button>`;
+        card.innerHTML = `<video src="${escapeHtml(v.url)}" class="${escapeHtml(v.filter || "filter-none")}" controls playsinline></video><div style="font-size:0.86rem;"><strong>@${escapeHtml(v.username)}</strong>${v.title ? " — " + escapeHtml(v.title) : ""}</div><button type="button" class="icon-btn" data-unsave="1">Verwijderen</button>`;
         card.querySelector('[data-unsave="1"]').addEventListener("click", async () => { await updateDoc(doc(db, "users", currentUser.uid), { savedVideos: arrayRemove(v.id) }); currentProfile.savedVideos = currentProfile.savedVideos.filter(id => id !== v.id); renderSavedShorts(); renderShortsFeed(); });
         el.appendChild(card);
       });
