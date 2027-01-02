@@ -2699,6 +2699,90 @@ draw();
       });
     };
 
+    // --- EXTRA5: dubbeltik, chats vastpinnen, eigen stickers ---
+    let lastTap = { el: null, time: 0 };
+    function doubleTap(e) {
+      const media = e.target.closest("video, .post-media, .carousel-wrap img");
+      if (!media) return;
+      const now = Date.now(), twice = lastTap.el === media && now - lastTap.time < 350;
+      lastTap = { el: media, time: twice ? 0 : now };
+      if (!twice) return;
+      const like = media.closest(".video-slide, article")?.querySelector('[data-act="like"], [data-like-post="1"]');
+      const heart = document.createElement("div");
+      heart.textContent = "❤️";
+      heart.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:6rem;z-index:300;pointer-events:none;";
+      document.body.appendChild(heart); setTimeout(() => heart.remove(), 700);
+      if (like && !like.classList.contains("active")) like.click();
+    }
+    document.getElementById("video-feed").addEventListener("click", doubleTap);
+    document.getElementById("feed-list").addEventListener("click", doubleTap);
+
+    const pinBtn = document.createElement("button"); pinBtn.type = "button"; pinBtn.textContent = "📌 Pin";
+    document.getElementById("btn-block-chat").before(pinBtn);
+    const plainThreads = renderChatThreads;
+    renderChatThreads = async function () {
+      await plainThreads();
+      const pins = currentProfile.pinnedChats || [], el = document.getElementById("chat-threads");
+      pinBtn.textContent = pins.includes(activeChatUid) ? "📌 Losmaken" : "📌 Pin";
+      allUsersCache.filter(u => pins.includes(u.uid)).forEach(u => {
+        [...el.children].filter(b => b.querySelector("span")?.textContent.replace("📌 ", "") === "@" + u.username).forEach(b => {
+          const label = b.querySelector("span");
+          if (!label.textContent.startsWith("📌")) label.prepend("📌 ");
+          el.prepend(b);
+        });
+      });
+    };
+    pinBtn.addEventListener("click", async () => {
+      if (activeChatType !== "dm" || !activeChatUid) { alert("Kies eerst een chat met een vriend."); return; }
+      const pins = currentProfile.pinnedChats || [], was = pins.includes(activeChatUid);
+      await updateDoc(doc(db, "users", currentUser.uid), { pinnedChats: was ? arrayRemove(activeChatUid) : arrayUnion(activeChatUid) });
+      currentProfile.pinnedChats = was ? pins.filter(id => id !== activeChatUid) : [...pins, activeChatUid];
+      renderChatThreads();
+    });
+
+    let myStickers = [];
+    try { myStickers = JSON.parse(localStorage.getItem("kader-stickers") || "[]"); } catch (e) {}
+    const stickerImages = new Map();
+    async function loadSticker(src, i) {
+      const img = new Image(); img.src = src; await img.decode(); stickerImages.set("mijn-" + i, img);
+    }
+    myStickers.forEach(loadSticker);
+    const emojiRender = renderPhoto;
+    renderPhoto = async function (file, edit) {
+      const c = await emojiRender(file, { filter: edit.filter, stickers: edit.stickers.filter(s => !s.emoji.startsWith("mijn-")) });
+      const x = c.getContext("2d"), size = c.width / 4;
+      edit.stickers.forEach(s => {
+        const img = stickerImages.get(s.emoji);
+        if (img) x.drawImage(img, s.x * c.width - size / 2, s.y * c.height - size / 2, size, size);
+      });
+      return c;
+    };
+    async function makeSticker(file) {
+      const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode(); URL.revokeObjectURL(url);
+      const c = document.createElement("canvas"); c.width = c.height = 200;
+      const x = c.getContext("2d"), side = Math.min(img.width, img.height);
+      x.beginPath(); x.arc(100, 100, 96, 0, Math.PI * 2); x.save(); x.clip();
+      x.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+      x.restore(); x.lineWidth = 8; x.strokeStyle = "#fff"; x.stroke();
+      return c.toDataURL("image/png");
+    }
+    modalCard.addEventListener("change", (e) => {
+      if (!["story-file", "post-file"].includes(e.target.id)) return;
+      const box = modalCard.querySelector("#photo-editor"); if (!box) return;
+      const select = box.querySelectorAll("select")[1];
+      const add = i => select.add(new Option("Mijn sticker " + (i + 1), "mijn-" + i));
+      myStickers.forEach((s, i) => add(i));
+      const label = document.createElement("label"); label.textContent = "Maak een sticker van een foto uit je galerij";
+      const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
+      label.appendChild(input); select.after(label);
+      input.addEventListener("change", async () => {
+        if (!input.files[0]) return;
+        const src = await makeSticker(input.files[0]), i = myStickers.length;
+        myStickers.push(src); await loadSticker(src, i); add(i); select.value = "mijn-" + i;
+        try { localStorage.setItem("kader-stickers", JSON.stringify(myStickers)); } catch (err) {}
+      });
+    });
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
