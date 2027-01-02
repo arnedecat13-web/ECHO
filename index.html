@@ -2927,6 +2927,79 @@ draw();
       }
     };
 
+    // --- ACCOUNT: wachtwoord, verwijderen, ontvrienden, beheer ---
+    const AUTH_URL = "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    async function relogin(password) {
+      const A = await import(AUTH_URL);
+      await A.reauthenticateWithCredential(auth.currentUser, A.EmailAuthProvider.credential(auth.currentUser.email, password));
+      return A;
+    }
+    const logoutRow = document.getElementById("btn-logout").parentElement;
+    addButton(logoutRow, "Wachtwoord wijzigen", () => {
+      openModal(`<h3>Wachtwoord wijzigen</h3><input id="pw-old" type="password" placeholder="Huidig wachtwoord" autocomplete="current-password" /><input id="pw-new" type="password" placeholder="Nieuw wachtwoord (min. 6)" autocomplete="new-password" /><button id="pw-save" class="primary" type="button">Opslaan</button><button type="button" data-close-modal>Sluit</button>`, card => {
+        card.querySelector("#pw-save").addEventListener("click", async () => {
+          const next = card.querySelector("#pw-new").value;
+          if (next.length < 6) { alert("Minstens 6 tekens."); return; }
+          try { const A = await relogin(card.querySelector("#pw-old").value); await A.updatePassword(auth.currentUser, next); closeModal(); alert("Wachtwoord gewijzigd."); }
+          catch (e) { alert("Niet gelukt. Klopt je huidige wachtwoord?"); }
+        });
+      });
+    });
+    addButton(logoutRow, "Account verwijderen", () => {
+      openModal(`<h3>Account verwijderen</h3><p>Dit kan je niet terugdraaien.</p><input id="del-pw" type="password" placeholder="Je wachtwoord" /><button id="del-go" class="danger" type="button">Definitief verwijderen</button><button type="button" data-close-modal>Annuleer</button>`, card => {
+        card.querySelector("#del-go").addEventListener("click", async () => {
+          try {
+            const A = await relogin(card.querySelector("#del-pw").value), me = currentUser.uid;
+            for (const [col, field] of [["posts", "uid"], ["videos", "uid"], ["stories", "uid"], ["friendRequests", "fromUid"], ["friendRequests", "toUid"]]) {
+              const snap = await getDocs(query(collection(db, col), where(field, "==", me)));
+              for (const d of snap.docs) await deleteDoc(d.ref);
+            }
+            for (const id of currentProfile.friends || []) await updateDoc(doc(db, "users", id), { friends: arrayRemove(me) }).catch(() => {});
+            await deleteDoc(doc(db, "users", me));
+            await A.deleteUser(auth.currentUser);
+            location.reload();
+          } catch (e) { alert("Niet gelukt: " + (e.code || e.message)); }
+        });
+      });
+    });
+
+    const previewBeforeUnfriend = openUserProfilePreview;
+    openUserProfilePreview = function (u) {
+      previewBeforeUnfriend(u);
+      if (!(currentProfile.friends || []).includes(u.uid)) return;
+      addButton(modalCard, "Vriend verwijderen", async () => {
+        if (!confirm(`${u.displayName || u.username} verwijderen als vriend?`)) return;
+        await updateDoc(doc(db, "users", currentUser.uid), { friends: arrayRemove(u.uid) });
+        await updateDoc(doc(db, "users", u.uid), { friends: arrayRemove(currentUser.uid) }).catch(() => {});
+        currentProfile.friends = currentProfile.friends.filter(id => id !== u.uid);
+        closeModal(); renderFriends(); renderUserSearchResults(); renderChatThreads();
+      });
+    };
+
+    async function openAdmin() {
+      if (!isAdmin()) return;
+      let snap;
+      try { snap = await getDocs(collection(db, "reports")); } catch (e) { alert("Meldingen laden mislukt: " + e.code); return; }
+      openModal(`<h3>Meldingen (${snap.size})</h3><button type="button" data-close-modal>Sluit</button>`, card => {
+        snap.forEach(d => {
+          const r = d.data(), box = document.createElement("div"); box.className = "card stack";
+          const who = allUsersCache.find(u => u.uid === r.reporterUid);
+          const text = document.createElement("p"); text.textContent = `${r.type}: ${r.targetText} | Reden: ${r.reason} | Door: @${who?.username || "onbekend"}`; box.appendChild(text);
+          const col = { post: "posts", short: "videos", story: "stories" }[r.type];
+          if (col) addButton(box, "Verwijder inhoud", async () => {
+            if (!confirm("Inhoud verwijderen?")) return;
+            await deleteDoc(doc(db, col, r.targetId)); await deleteDoc(d.ref); box.remove();
+          });
+          addButton(box, "Afgehandeld", async () => { await deleteDoc(d.ref); box.remove(); });
+          card.appendChild(box);
+        });
+      });
+    }
+    const adminBtn = addButton(logoutRow, "Beheerpaneel", openAdmin);
+    adminBtn.classList.add("hidden");
+    const beforeAdmin = checkFriendBirthdays;
+    checkFriendBirthdays = function () { beforeAdmin(); adminBtn.classList.toggle("hidden", !isAdmin()); };
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
