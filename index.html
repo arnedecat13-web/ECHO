@@ -3246,6 +3246,11 @@ draw();
     const shortsBeforeRank = renderShortsFeed;
     renderShortsFeed = function () { shortsBeforeRank(); renderRanking(); };
 
+    // --- VERHAALTIJD: verlopen verhalen verdwijnen ook terwijl de app open is ---
+    const refreshStories = () => { if (currentUser && currentProfile) renderStoriesBar(); };
+    setInterval(refreshStories, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshStories(); });
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
