@@ -2681,6 +2681,24 @@ draw();
       });
     };
 
+    // --- BUFFER: alleen de huidige en volgende Short laden ---
+    const shortsBeforeBuffer = renderShortsFeed;
+    renderShortsFeed = function () {
+      shortsBeforeBuffer();
+      const feed = document.getElementById("video-feed");
+      const loader = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        [entry.target, entry.target.nextElementSibling].forEach(slide => {
+          const v = slide?.querySelector("video");
+          if (v) v.preload = "auto";
+        });
+      }), { root: feed, threshold: 0.65 });
+      feed.querySelectorAll(".video-slide").forEach(slide => {
+        slide.querySelector("video").preload = "none";
+        loader.observe(slide);
+      });
+    };
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
