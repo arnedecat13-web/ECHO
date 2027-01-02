@@ -3190,6 +3190,62 @@ draw();
       remindStreaks(); setInterval(remindStreaks, 30 * 60000);
     };
 
+    // --- RANGLIJST: nieuwe puntentelling, meer kaders, maker van de week ---
+    const POINTS_START = Date.parse("2027-01-02T17:00:00Z");
+    const madeAt = x => x.createdAt?.toMillis?.() || Date.now();
+    function score(uid, from, to) {
+      const days = {}; let likes = 0;
+      [[allVideosCache, "shorts"], [allPostsCache, "posts"]].forEach(([list, kind]) => list.forEach(x => {
+        const t = madeAt(x);
+        if (x.uid !== uid || t < from || t >= to) return;
+        const day = new Date(t).toLocaleDateString("sv-SE");
+        days[day] = days[day] || { shorts: 0, posts: 0 }; days[day][kind]++;
+        likes += (x.likes || []).filter(id => id !== uid).length;
+      }));
+      let total = likes * 2, run = 0, previous = null;
+      Object.keys(days).sort().forEach(day => {
+        total += Math.min(days[day].shorts, 2) * 10 + Math.min(days[day].posts, 2) * 4;
+        run = previous && Date.parse(day) - Date.parse(previous) === 86400000 ? run + 1 : 1;
+        if (run % 7 === 0) total += 50;
+        previous = day;
+      });
+      return total;
+    }
+    points = u => score(u.uid, POINTS_START, Infinity);
+    FRAMES.splice(0, FRAMES.length,
+      ["Geen", 0, "none"],
+      ["Brons", 100, "0 0 0 4px #b87333"],
+      ["Zilver", 250, "0 0 0 4px #c0c0c0"],
+      ["Goud", 500, "0 0 0 4px #ffd700"],
+      ["Smaragd", 900, "0 0 0 4px #2ecc71, 0 0 12px #2ecc71"],
+      ["Saffier", 1400, "0 0 0 4px #3498db, 0 0 14px #3498db"],
+      ["Robijn", 2000, "0 0 0 4px #e0115f, 0 0 16px #e0115f"],
+      ["Vuur", 3000, "0 0 0 3px #ffd000, 0 0 0 7px #ff5a00, 0 0 20px #ff2a00"],
+      ["Diamant", 4500, "0 0 0 3px #fff, 0 0 0 7px #9be8ff, 0 0 22px #9be8ff"],
+      ["Legende", 7000, "0 0 0 3px #e06c75, 0 0 0 6px #ffd700, 0 0 0 9px #5ea87b, 0 0 0 12px #9b7ed9, 0 0 24px #ffd700"]);
+    frameOf = u => { const f = FRAMES.find(x => x[0] === u.frame); return f && points(u) >= f[1] ? f[2] : "none"; };
+
+    const rankCard = document.createElement("div"); rankCard.className = "card stack";
+    document.getElementById("feed-list").before(rankCard);
+    function renderRanking() {
+      const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+      const start = monday.getTime(), lastStart = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 7).getTime();
+      const people = allUsersCache.filter(u => u.uid === currentUser.uid || ((currentProfile.friends || []).includes(u.uid) && !isUserBlocked(u.uid)));
+      const top = (from, to) => people.map(u => [u, score(u.uid, Math.max(from, POINTS_START), to)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      const line = text => { const p = document.createElement("div"); p.textContent = text; rankCard.appendChild(p); };
+      rankCard.replaceChildren();
+      const title = document.createElement("strong"); title.textContent = "🏆 Ranglijst van deze week"; rankCard.appendChild(title);
+      const winner = top(lastStart, start)[0];
+      if (winner) line(`👑 Maker van de week: ${winner[0].displayName}`);
+      const list = top(start, Infinity).slice(0, 5);
+      list.forEach((x, i) => line(`${["🥇", "🥈", "🥉", "4.", "5."][i]} ${x[0].displayName}: ${x[1]} punten`));
+      if (!list.length) line("Nog niemand. Post een Short en neem de leiding!");
+    }
+    const feedBeforeRank = renderFeed;
+    renderFeed = function () { feedBeforeRank(); renderRanking(); };
+    const shortsBeforeRank = renderShortsFeed;
+    renderShortsFeed = function () { shortsBeforeRank(); renderRanking(); };
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
