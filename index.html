@@ -3000,6 +3000,196 @@ draw();
     const beforeAdmin = checkFriendBirthdays;
     checkFriendBirthdays = function () { beforeAdmin(); adminBtn.classList.toggle("hidden", !isAdmin()); };
 
+    // --- GROEP beheren en locatie delen ---
+    const head = document.getElementById("btn-block-chat").parentElement;
+    const locBtn = addButton(head, "📍 Locatie", () => {
+      if (activeChatType !== "dm") return;
+      const id = activeChatId, name = activeChatUser?.displayName || "je vriend";
+      if (!confirm(`Je huidige locatie één keer delen met ${name}?`)) return;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        if (activeChatId !== id) { alert("Je wisselde van chat. Er is niets verstuurd."); return; }
+        await sendChatPayload({ type: "text", text: `📍 Locatie: https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}` });
+      }, () => alert("Locatie niet beschikbaar. Geef toestemming in je browser."), { enableHighAccuracy: true, timeout: 15000 });
+    });
+    const locBox = document.getElementById("chat-messages");
+    new MutationObserver(() => locBox.querySelectorAll(".msg > span").forEach(span => {
+      const m = span.textContent.match(/^📍 Locatie: (https:\/\/maps\.google\.com\/\?q=-?[\d.]+,-?[\d.]+)$/);
+      if (!m) return;
+      const a = document.createElement("a"); a.href = m[1]; a.target = "_blank"; a.rel = "noopener"; a.textContent = "📍 Bekijk locatie op de kaart"; a.style.color = "var(--accent)";
+      span.replaceChildren(a);
+    })).observe(locBox, { childList: true });
+
+    const manageBtn = addButton(head, "Beheer groep", () => {
+      const g = allGroupsCache.find(x => x.id === activeChatId); if (!g) return;
+      const ref = doc(db, "groups", g.id);
+      openModal(`<h3>Groep beheren</h3><div class="field"><label>Naam</label><input id="g-name" type="text" /></div><div class="field"><label>Groepsfoto</label><input id="g-photo" type="file" accept="image/*" /></div><strong>Leden toevoegen</strong><div id="g-add" class="stack"></div><button id="g-save" class="primary" type="button">Opslaan</button><button id="g-leave" class="danger" type="button">Groep verlaten</button><button type="button" data-close-modal>Sluit</button>`, card => {
+        card.querySelector("#g-name").value = g.name;
+        const list = card.querySelector("#g-add");
+        allUsersCache.filter(u => (currentProfile.friends || []).includes(u.uid) && !g.members.includes(u.uid)).forEach(u => {
+          const label = document.createElement("label"); label.className = "row";
+          const box = document.createElement("input"); box.type = "checkbox"; box.value = u.uid;
+          label.append(box, "@" + u.username); list.appendChild(label);
+        });
+        card.querySelector("#g-save").addEventListener("click", async () => {
+          const name = card.querySelector("#g-name").value.trim() || g.name;
+          const file = card.querySelector("#g-photo").files[0];
+          const added = [...list.querySelectorAll("input:checked")].map(b => b.value);
+          const upd = { name };
+          if (file) upd.photo = await compressImage(file);
+          if (added.length) upd.members = arrayUnion(...added);
+          await updateDoc(ref, upd); closeModal();
+          document.getElementById("active-chat-title").textContent = name;
+          document.getElementById("active-chat-sub").textContent = `${g.members.length + added.length} leden`;
+        });
+        card.querySelector("#g-leave").addEventListener("click", async () => {
+          if (!confirm("Groep verlaten?")) return;
+          await updateDoc(ref, { members: arrayRemove(currentUser.uid) });
+          location.reload();
+        });
+      });
+    });
+    locBtn.classList.add("hidden"); manageBtn.classList.add("hidden");
+    const dmOpen = openChat;
+    openChat = function (u) { dmOpen(u); locBtn.classList.toggle("hidden", activeChatType !== "dm"); manageBtn.classList.add("hidden"); };
+    const groupOpen = openGroupChat;
+    openGroupChat = function (g) { groupOpen(g); locBtn.classList.add("hidden"); manageBtn.classList.remove("hidden"); };
+    const plainGroups = renderGroupThreads;
+    renderGroupThreads = function () {
+      plainGroups();
+      const items = document.getElementById("group-threads").children;
+      allGroupsCache.forEach((g, i) => {
+        if (!g.photo || !items[i]) return;
+        const av = document.createElement("div"); av.className = "avatar"; av.style.cssText = "width:34px;height:34px;";
+        setAvatarBox(av, g.name, g.photo); items[i].prepend(av);
+      });
+    };
+
+    // --- BADGES: verdienen ---
+    async function bestStreak() {
+      const key = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString("sv-SE"); };
+      let best = 0;
+      for (const id of currentProfile.friends || []) {
+        try {
+          const days = (await getDoc(doc(db, "chats", [currentUser.uid, id].sort().join("_")))).data()?.days || {};
+          const both = n => (days[currentUser.uid] || []).includes(key(n)) && (days[id] || []).includes(key(n));
+          let count = both(0) ? 1 : 0, n = 1;
+          while (both(n)) { count++; n++; }
+          best = Math.max(best, count);
+        } catch (e) {}
+      }
+      return best;
+    }
+    const badgeCard = document.createElement("div"); badgeCard.className = "card stack";
+    badgeCard.innerHTML = '<h3>Verdiende badges</h3><div class="tag-list"></div>';
+    document.getElementById("profile-highlights").closest(".card").before(badgeCard);
+    function showBadges(list, names) {
+      list.replaceChildren(...names.map(n => { const s = document.createElement("span"); s.className = "badge-pill"; s.textContent = n; return s; }));
+      if (!names.length) list.textContent = "Nog geen badges.";
+    }
+    let badgesBusy = false;
+    async function updateBadges() {
+      if (badgesBusy) return; badgesBusy = true;
+      const me = currentUser.uid, streak = await bestStreak();
+      const shorts = allVideosCache.filter(v => v.uid === me);
+      const likes = [...shorts, ...allPostsCache.filter(p => p.uid === me)].reduce((sum, x) => sum + (x.likes || []).length, 0);
+      const earned = [
+        [streak >= 3, "🔥 3 dagen streak"], [streak >= 7, "🔥 Weekstreak"], [streak >= 30, "🏆 Maandstreak"],
+        [shorts.length >= 1, "🎬 Eerste Short"], [shorts.length >= 10, "🎥 10 Shorts"],
+        [(currentProfile.friends || []).length >= 5, "🤝 5 vrienden"], [likes >= 10, "❤️ 10 likes"], [likes >= 100, "💖 100 likes"]
+      ].filter(x => x[0]).map(x => x[1]);
+      const saved = currentProfile.badges || [];
+      const all = [...new Set([...saved, ...earned])];
+      showBadges(badgeCard.querySelector(".tag-list"), all);
+      if (all.length > saved.length) {
+        currentProfile.badges = all;
+        await updateDoc(doc(db, "users", me), { badges: all }).catch(() => {});
+      }
+      badgesBusy = false;
+    }
+    const profileBeforeBadges = renderProfile;
+    renderProfile = function () { profileBeforeBadges(); updateBadges(); };
+    const previewBeforeBadges = openUserProfilePreview;
+    openUserProfilePreview = function (u) {
+      previewBeforeBadges(u);
+      if (!(u.badges || []).length) return;
+      const list = document.createElement("div"); list.className = "tag-list"; modalCard.appendChild(list);
+      showBadges(list, u.badges);
+    };
+
+    // --- PUNTEN, streakherinnering, profielbezoeken ---
+    const FRAMES = [["Geen", 0, "none"], ["Brons", 50, "0 0 0 4px #b87333"], ["Zilver", 150, "0 0 0 4px #c0c0c0"], ["Goud", 300, "0 0 0 4px #ffd700, 0 0 14px #ffd700"], ["Regenboog", 600, "0 0 0 3px #e06c75, 0 0 0 6px #ffd700, 0 0 0 9px #5b9bd5"]];
+    function points(u) {
+      const mine = x => x.uid === u.uid;
+      const shorts = allVideosCache.filter(mine), posts = allPostsCache.filter(mine);
+      return shorts.length * 10 + posts.length * 5 + (u.badges || []).length * 20 + [...shorts, ...posts].reduce((s, x) => s + (x.likes || []).length, 0);
+    }
+    const frameOf = u => (FRAMES.find(f => f[0] === u.frame) || FRAMES[0])[2];
+
+    const pointsCard = document.createElement("div"); pointsCard.className = "card stack";
+    pointsCard.innerHTML = '<h3></h3><label for="frame-pick">Profielkader</label><select id="frame-pick"></select><label class="row"><input type="checkbox" id="visit-on" /><span>Profielbezoeken tonen (alleen tussen mensen die dit aanzetten)</span></label><div class="muted" id="visit-list"></div>';
+    document.getElementById("profile-highlights").closest(".card").before(pointsCard);
+    const framePick = pointsCard.querySelector("#frame-pick"), visitOn = pointsCard.querySelector("#visit-on");
+    async function showVisits() {
+      const out = pointsCard.querySelector("#visit-list"); out.textContent = "";
+      if (!currentProfile.showVisits) return;
+      try {
+        const v = (await getDoc(doc(db, "visits", currentUser.uid))).data()?.v || {};
+        const names = Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([id]) => allUsersCache.find(u => u.uid === id && u.showVisits && !isUserBlocked(id))).filter(Boolean).map(u => "@" + u.username);
+        out.textContent = names.length ? "Recent bekeken door " + names.join(", ") : "Nog geen bezoeken.";
+      } catch (e) {}
+    }
+    const profileBeforePoints = renderProfile;
+    renderProfile = function () {
+      profileBeforePoints();
+      const p = points(currentProfile);
+      pointsCard.querySelector("h3").textContent = `⭐ ${p} punten`;
+      framePick.replaceChildren(...FRAMES.map(f => { const o = new Option(p >= f[1] ? f[0] : `${f[0]} (vanaf ${f[1]} punten)`, f[0]); o.disabled = p < f[1]; return o; }));
+      framePick.value = currentProfile.frame || "Geen";
+      visitOn.checked = !!currentProfile.showVisits;
+      document.getElementById("profile-avatar").style.boxShadow = currentProfile.frame && currentProfile.frame !== "Geen" ? frameOf(currentProfile) : "";
+      showVisits();
+    };
+    framePick.addEventListener("change", async () => {
+      await updateDoc(doc(db, "users", currentUser.uid), { frame: framePick.value });
+      currentProfile.frame = framePick.value; renderProfile();
+    });
+    visitOn.addEventListener("change", async () => {
+      await updateDoc(doc(db, "users", currentUser.uid), { showVisits: visitOn.checked });
+      currentProfile.showVisits = visitOn.checked; showVisits();
+    });
+    const previewBeforePoints = openUserProfilePreview;
+    openUserProfilePreview = function (u) {
+      previewBeforePoints(u);
+      if (u.frame && u.frame !== "Geen") modalCard.querySelector("#preview-av").style.boxShadow = frameOf(u);
+      if (currentProfile.showVisits && u.showVisits && u.uid !== currentUser.uid) {
+        setDoc(doc(db, "visits", u.uid), { v: { [currentUser.uid]: Date.now() } }, { merge: true }).catch(() => {});
+      }
+    };
+
+    async function remindStreaks() {
+      if (!currentUser || new Date().getHours() < 18) return;
+      const key = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString("sv-SE"); };
+      for (const id of currentProfile.friends || []) {
+        const flag = `kader-streak-${currentUser.uid}-${id}`;
+        if (localStorage.getItem(flag) === key(0) || isUserBlocked(id)) continue;
+        try {
+          const days = (await getDoc(doc(db, "chats", [currentUser.uid, id].sort().join("_")))).data()?.days || {};
+          const mine = days[currentUser.uid] || [], theirs = days[id] || [];
+          if (!mine.includes(key(1)) || !theirs.includes(key(1)) || mine.includes(key(0))) continue;
+          localStorage.setItem(flag, key(0));
+          const friend = allUsersCache.find(u => u.uid === id);
+          showMsgToast(id, "🔥 Streak bijna voorbij", `Stuur ${friend?.displayName || "je vriend"} vandaag nog een bericht`);
+        } catch (e) {}
+      }
+    }
+    let reminding = false;
+    const beforeReminder = checkFriendBirthdays;
+    checkFriendBirthdays = function () {
+      beforeReminder();
+      if (reminding) return; reminding = true;
+      remindStreaks(); setInterval(remindStreaks, 30 * 60000);
+    };
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
