@@ -2783,6 +2783,150 @@ draw();
       });
     });
 
+    // --- BELFIX: beltoon, korte onderbrekingen, geluid ---
+    let ringCtx = null;
+    stopRingtone = function () {
+      clearInterval(ringtoneTimer); ringtoneTimer = null;
+      if (ringCtx) { ringCtx.close().catch(() => {}); ringCtx = null; }
+    };
+    playRingtoneLoop = function () {
+      stopRingtone();
+      try { ringCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const ring = () => [587.33, 880].forEach((freq, i) => {
+        const osc = ringCtx.createOscillator(), gain = ringCtx.createGain(), t = ringCtx.currentTime + i * 0.22;
+        osc.frequency.value = freq; gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.connect(gain); gain.connect(ringCtx.destination); osc.start(t); osc.stop(t + 0.32);
+      });
+      ring(); ringtoneTimer = setInterval(ring, 1800);
+    };
+
+    const plainPeer = createPeerConnection;
+    createPeerConnection = function (withVideo) {
+      const connection = plainPeer(withVideo);
+      let wait = null;
+      connection.onconnectionstatechange = () => {
+        if (connection !== pc) return;
+        const st = connection.connectionState, el = document.getElementById("fs-call-status");
+        clearTimeout(wait);
+        if (st === "connected") el.textContent = "Verbonden!";
+        else if (st === "connecting") el.textContent = "Verbinden...";
+        else if (st === "failed") el.textContent = "Verbinding mislukt";
+        else if (st === "disconnected") {
+          el.textContent = "Verbinding herstellen...";
+          wait = setTimeout(() => { if (connection === pc && connection.connectionState !== "connected") endCall(true); }, 15000);
+        }
+      };
+      return connection;
+    };
+
+    document.getElementById("fullscreen-call").addEventListener("click", () => {
+      document.getElementById("fs-remote-audio").play().catch(() => {});
+    });
+
+    let callWatch = false;
+    const beforeCallWatch = checkFriendBirthdays;
+    checkFriendBirthdays = function () {
+      beforeCallWatch();
+      if (callWatch) return; callWatch = true;
+      onSnapshot(query(collection(db, "calls"), where("toUid", "==", currentUser.uid)), snap => snap.docChanges().forEach(ch => {
+        if (ch.doc.data().status !== "accepted" || pendingIncomingCall?.id !== ch.doc.id) return;
+        pendingIncomingCall = null; stopRingtone();
+        document.getElementById("incoming-call-banner").classList.add("hidden");
+      }));
+    };
+
+    // --- STREAKS, gemiste oproepen, views, geluid en voortgang ---
+    let outgoing = null;
+    const plainStart = startCall;
+    startCall = async function (withVideo) {
+      const uid = activeChatUid;
+      await plainStart(withVideo);
+      outgoing = activeCallDocId ? { id: activeCallDocId, uid } : null;
+    };
+    const plainEnd = endCall;
+    endCall = async function (notify = true) {
+      const c = outgoing;
+      if (c && pc && activeCallDocId === c.id && !pc.currentRemoteDescription) {
+        outgoing = null;
+        addDoc(collection(db, "chats", [currentUser.uid, c.uid].sort().join("_"), "messages"), { senderUid: currentUser.uid, senderName: currentProfile.username, type: "text", text: "📞 Gemiste oproep", reactions: {}, createdAtMs: Date.now(), createdAt: serverTimestamp() }).catch(() => {});
+      }
+      return plainEnd(notify);
+    };
+    const chatBox = document.getElementById("chat-messages");
+    new MutationObserver(() => chatBox.querySelectorAll(".msg").forEach(msg => {
+      if (msg.dataset.call || msg.querySelector(":scope > span")?.textContent !== "📞 Gemiste oproep") return;
+      msg.dataset.call = "1";
+      const b = document.createElement("button"); b.type = "button"; b.className = "msg-react-btn"; b.textContent = "Terugbellen";
+      b.addEventListener("click", () => startCall(false)); msg.appendChild(b);
+    })).observe(chatBox, { childList: true });
+
+    let soundOff = false;
+    const shortsBeforeViews = renderShortsFeed;
+    renderShortsFeed = function () {
+      shortsBeforeViews();
+      const feed = document.getElementById("video-feed");
+      const list = allVideosCache.filter(v => canViewContent(v.uid));
+      const timers = new Map();
+      const watch = new IntersectionObserver(entries => entries.forEach(entry => {
+        clearTimeout(timers.get(entry.target));
+        if (!entry.isIntersecting) return;
+        const id = entry.target.dataset.id, out = entry.target.querySelector(".views");
+        timers.set(entry.target, setTimeout(async () => {
+          try {
+            const ref = doc(db, "views", id);
+            await setDoc(ref, { users: arrayUnion(currentUser.uid) }, { merge: true });
+            out.textContent = "👁 " + ((await getDoc(ref)).data()?.users || []).length;
+          } catch (e) {}
+        }, 2000));
+      }), { root: feed, threshold: 0.65 });
+      feed.querySelectorAll(".video-slide").forEach((slide, i) => {
+        slide.dataset.id = list[i].id;
+        const video = slide.querySelector("video"); video.muted = soundOff;
+        const views = document.createElement("span"); views.className = "views";
+        slide.querySelector(".short-info-overlay").appendChild(views);
+        const sound = document.createElement("button"); sound.type = "button"; sound.className = "icon-btn"; sound.textContent = soundOff ? "🔇" : "🔊";
+        sound.addEventListener("click", () => {
+          soundOff = !soundOff;
+          feed.querySelectorAll("video").forEach(v => v.muted = soundOff);
+          feed.querySelectorAll(".sound").forEach(b => b.textContent = soundOff ? "🔇" : "🔊");
+        });
+        sound.classList.add("sound"); slide.querySelector(".short-actions-overlay").prepend(sound);
+        const bar = document.createElement("div");
+        bar.style.cssText = "position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--accent);z-index:6;";
+        slide.appendChild(bar);
+        video.addEventListener("timeupdate", () => {
+          const v = list[i], start = v.trimStart || 0, end = v.trimEnd || video.duration;
+          bar.style.width = Math.max(0, Math.min(100, (video.currentTime - start) / (end - start) * 100)) + "%";
+        });
+        watch.observe(slide);
+      });
+    };
+
+    const dayKey = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString("sv-SE"); };
+    const plainSend = sendChatPayload;
+    sendChatPayload = async function (payload) {
+      const id = activeChatId, dm = activeChatType === "dm";
+      await plainSend(payload);
+      if (!dm || !id) return;
+      await setDoc(doc(db, "chats", id), { days: { [currentUser.uid]: arrayUnion(dayKey(0)) } }, { merge: true }).catch(() => {});
+      renderChatThreads();
+    };
+    const threadsBeforeStreak = renderChatThreads;
+    renderChatThreads = async function () {
+      await threadsBeforeStreak();
+      for (const b of [...document.getElementById("chat-threads").children]) {
+        const label = b.querySelector("span");
+        const friend = label && allUsersCache.find(u => label.textContent.replace("📌 ", "") === "@" + u.username);
+        if (!friend) continue;
+        const days = (await getDoc(doc(db, "chats", [currentUser.uid, friend.uid].sort().join("_")))).data()?.days || {};
+        const both = n => (days[currentUser.uid] || []).includes(dayKey(n)) && (days[friend.uid] || []).includes(dayKey(n));
+        let count = both(0) ? 1 : 0, n = 1;
+        while (both(n)) { count++; n++; }
+        if (!count || b.querySelector(".streak")) continue;
+        const s = document.createElement("strong"); s.className = "streak"; s.textContent = "🔥 " + count + (both(0) ? "" : " ⏳"); b.appendChild(s);
+      }
+    };
+
     bindPreferences();
 loadPreferences();
 document.getElementById("btn-logout").addEventListener("click", async () => { await signOut(auth); location.reload(); });
